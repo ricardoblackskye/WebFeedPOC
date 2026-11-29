@@ -337,3 +337,42 @@ describe('Cart drawer controls', () => {
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
   })
 })
+
+describe('App footer', () => {
+  const CREDIT = 'This is Built by the Dark Factory - by the Developer Agent'
+
+  const renderFooter = () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+    return renderApp()
+  }
+
+  it('renders the Dark Factory credit in the footer', () => {
+    renderFooter()
+    expect(screen.getByText(CREDIT)).toBeDefined()
+  })
+
+  it('renders the credit in italics via an em element', () => {
+    renderFooter()
+    expect(screen.getByText(CREDIT).tagName).toBe('EM')
+  })
+
+  it('places the credit next to the copyright text in the same footer paragraph', () => {
+    const { container } = renderFooter()
+    const credit = screen.getByText(CREDIT)
+    const copyright = screen.getByText(/All rights reserved\./)
+    const creditParagraph = credit.closest('p')
+    const copyrightParagraph = copyright.closest('p')
+    expect(creditParagraph).toBe(copyrightParagraph)
+    expect(creditParagraph.closest('.app-footer')).toBe(container.querySelector('.app-footer'))
+  })
+
+  it('leaves the copyright line unchanged', () => {
+    const { container } = renderFooter()
+    expect(screen.getByText(/All rights reserved\./)).toBeDefined()
+    expect(container.querySelectorAll('.app-footer p').length).toBe(1)
+  })
+})
