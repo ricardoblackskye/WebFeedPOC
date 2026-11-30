@@ -337,3 +337,49 @@ describe('Cart drawer controls', () => {
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
   })
 })
+
+describe('Footer credit line', () => {
+  it('renders the Dark Factory credit line in the footer next to the copyright text', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const footer = document.querySelector('.app-footer')
+    expect(footer).not.toBeNull()
+    expect(footer.textContent).toContain('This is Built by the Dark Factory - by the Developer Agent')
+    expect(footer.textContent).toMatch(/All rights reserved\./)
+  })
+
+  it('renders the credit line inside an <em> element', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const line = screen.getByText('This is Built by the Dark Factory - by the Developer Agent')
+    expect(line.tagName).toBe('EM')
+  })
+
+  it('keeps the copyright paragraph and adds exactly one footer paragraph', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const footer = document.querySelector('.app-footer')
+    const paragraphs = footer.querySelectorAll('p')
+    expect(paragraphs).toHaveLength(2)
+    expect(paragraphs[0].textContent).toMatch(/^© \d{4} .+\. All rights reserved\.$/)
+    expect(paragraphs[1].querySelector('em').textContent).toBe('This is Built by the Dark Factory - by the Developer Agent')
+  })
+})
