@@ -251,6 +251,27 @@ describe('App Integration Tests', () => {
     expect(screen.getByText(/All rights reserved/)).toBeDefined()
   })
 
+  it('renders the Dark Factory attribution in the footer next to the copyright line', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const footer = document.querySelector('.app-footer')
+    expect(footer).not.toBeNull()
+
+    const attribution = screen.getByText('This is Built by the Dark Factory - by the Developer Agent')
+    expect(attribution.tagName).toBe('EM')
+    expect(footer.contains(attribution)).toBe(true)
+
+    const copyright = screen.getByText(/All rights reserved/)
+    expect(copyright).toBeDefined()
+    expect(footer.contains(copyright)).toBe(true)
+  })
+
   it('nav-toggle collapses and expands the primary nav', () => {
     vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
       products: [],
