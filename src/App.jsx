@@ -114,7 +114,7 @@ function App({ initialProducts }) {
       </header>
 
       <main className="app-main">
-        <section className="products-section">
+        <section className="products-section" aria-label="Products">
           <Outlet context={{ products, loading, error, categories, productCounts, addToCart }} />
         </section>
 
@@ -148,7 +148,7 @@ function App({ initialProducts }) {
       </main>
 
       <footer className="app-footer">
-        <p>&copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved. <em>Built by the Dark Factory - by the Developer Agent</em></p>
       </footer>
     </div>
   )
