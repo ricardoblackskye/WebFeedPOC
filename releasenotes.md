@@ -1,5 +1,11 @@
 # Release Notes
 
+## v0.0.4 (2026-12-04)
+
+### CI/Infrastructure
+
+- [PR #296]: `chore(deps)` — bumped `react-router` and its ancestor dependency `react-router-dom` together from `7.18.2` to `7.18.7` in `package.json` and `package-lock.json`, because the two packages must move in lockstep and Dependabot therefore cannot update the indirect `react-router` copy without the direct `react-router-dom` entry that pulls it in; the update is patch-level only (five upstream releases) and carries no user-facing behavior change, but it does pick up upstream fixes — `@types/react` declared as an optional peer dependency so the shipped type definitions resolve React types under strict, non-hoisted `node_modules` layouts, `matchPath` now rejecting excessively large optional route path combinations (each pattern limited to 12 `?` markers), streamed `Suspense` hydration in development no longer clearing server-rendered content, consistent `HEAD` response body handling, and tighter path generation and URL validation across `href()`, `generatePath()`, links, forms, fetchers and redirects — so the router packages stay current against future advisories without a behavior change that would need verifying in the catalog UI.
+
 ## v0.0.3 (2026-11-24)
 
 ### Features
