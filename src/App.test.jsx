@@ -337,3 +337,49 @@ describe('Cart drawer controls', () => {
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
   })
 })
+
+describe('Dark Factory footer attribution', () => {
+  it('renders the Dark Factory attribution line beside the copyright text in the footer', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const footer = document.querySelector('.app-footer')
+    expect(footer).not.toBeNull()
+    expect(
+      footer.textContent,
+    ).toContain('This is Built by the Dark Factory - by the Developer Agent')
+    expect(
+      screen.getByText('This is Built by the Dark Factory - by the Developer Agent'),
+    ).toBeDefined()
+    // The pre-existing copyright line remains alongside the attribution.
+    expect(screen.getByText(/©\s*\d{4}\s+.*\.\s*All rights reserved\./)).toBeDefined()
+  })
+
+  it('renders the attribution line inside an <em> element and leaves the copyright text unchanged', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const attribution = screen.getByText(
+      'This is Built by the Dark Factory - by the Developer Agent',
+    )
+    expect(attribution.tagName).toBe('EM')
+    expect(attribution.closest('.app-footer')).not.toBeNull()
+
+    // The copyright paragraph is still rendered with its original wording.
+    const footer = document.querySelector('.app-footer')
+    const copyright = footer.querySelector('p')
+    expect(copyright).not.toBeNull()
+    expect(copyright.textContent).toMatch(/All rights reserved\./)
+    expect(copyright.textContent).not.toContain('Dark Factory')
+  })
+})
