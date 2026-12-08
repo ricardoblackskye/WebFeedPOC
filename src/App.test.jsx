@@ -251,6 +251,38 @@ describe('App Integration Tests', () => {
     expect(screen.getByText(/All rights reserved/)).toBeDefined()
   })
 
+  it('renders the Dark Factory credit in italics next to the copyright', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+
+    const footer = container.querySelector('.app-footer')
+    expect(footer).not.toBeNull()
+
+    const credit = screen.getByText('This is Built by the Dark Factory - by the Developer Agent')
+    expect(credit.tagName).toBe('EM')
+    expect(footer.textContent).toContain('This is Built by the Dark Factory - by the Developer Agent')
+  })
+
+  it('keeps the existing copyright line intact alongside the credit', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+
+    const footer = container.querySelector('.app-footer')
+    expect(footer).not.toBeNull()
+    expect(footer.textContent).toContain('© ' + new Date().getFullYear())
+    expect(footer.textContent).toContain('All rights reserved.')
+  })
+
   it('nav-toggle collapses and expands the primary nav', () => {
     vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
       products: [],
