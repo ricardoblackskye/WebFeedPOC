@@ -149,10 +149,10 @@ function App({ initialProducts }) {
 
       <footer className="app-footer">
         <p>&copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</p>
+        <p style={{ fontStyle: 'italic' }}>This is Built by the Dark Factory - by the Developer Agent</p>
       </footer>
     </div>
-  )
-}
+  )}
 
 App.propTypes = {
   initialProducts: PropTypes.array,
