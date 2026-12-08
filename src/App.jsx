@@ -148,7 +148,7 @@ function App({ initialProducts }) {
       </main>
 
       <footer className="app-footer">
-        <p>&copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved. <span style={{ fontStyle: 'italic' }}>Built by the Dark Factory - by the Developer Agent</span></p>
       </footer>
     </div>
   )
