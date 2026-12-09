@@ -12,13 +12,15 @@ vi.mock('@stripe/stripe-js', () => ({
 }))
 
 function renderApp(initialEntries = ['/']) {
+  const entries = Array.isArray(initialEntries) ? initialEntries : [initialEntries]
   return render(
     <HelmetProvider>
-      <MemoryRouter initialEntries={initialEntries}>
+      <MemoryRouter initialEntries={entries}>
         <Routes>
           <Route path="/" element={<App />}>
             <Route index element={<HomePage />} />
           </Route>
+          <Route path="*" element={<App />} />
         </Routes>
       </MemoryRouter>
     </HelmetProvider>
@@ -335,5 +337,62 @@ describe('Cart drawer controls', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+const CREDIT = 'This is Built by the Dark Factory - by the Developer Agent'
+
+describe('App footer', () => {
+  it('renders the Dark Factory credit text', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    expect(screen.getByText(CREDIT)).toBeDefined()
+  })
+
+  it('renders the credit in italics', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    expect(screen.getByText(CREDIT).tagName).toBe('EM')
+  })
+
+  it('renders the credit next to the copyright text in the same footer paragraph', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const credit = screen.getByText(CREDIT)
+    const footer = credit.closest('footer')
+    expect(footer).not.toBeNull()
+    expect(credit.closest('p')).toBe(footer.querySelector('p'))
+    expect(footer.textContent).toContain('All rights reserved.')
+    expect(footer.textContent).toContain(`${new Date().getFullYear()}`)
+  })
+
+  it('renders the credit in the shell footer on non-home routes', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp('/architecture')
+
+    expect(screen.getByText(CREDIT)).toBeDefined()
   })
 })
