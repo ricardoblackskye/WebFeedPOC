@@ -2,6 +2,8 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import App from './App'
 import HomePage from './pages/HomePage'
 import * as wixHook from './hooks/useWixProducts'
@@ -335,5 +337,53 @@ describe('Cart drawer controls', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('Footer Dark Factory credit', () => {
+  it('renders the Dark Factory credit line in the footer', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const footer = screen.getByRole('contentinfo')
+    const credit = screen.getByText('This is Built by the Dark Factory - by the Developer Agent')
+    expect(footer).toContainElement(credit)
+    expect(credit.tagName).toBe('EM')
+    expect(credit.className).toBe('app-footer-credit')
+  })
+
+  it('renders the credit next to the existing copyright text in the same paragraph', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const credit = screen.getByText('This is Built by the Dark Factory - by the Developer Agent')
+    expect(credit.parentElement.tagName).toBe('P')
+    expect(credit.parentElement).toHaveTextContent(/All rights reserved\./)
+    expect(credit.parentElement.textContent.indexOf('All rights reserved.')).toBeLessThan(
+      credit.parentElement.textContent.indexOf('Dark Factory')
+    )
+  })
+
+  it('styles the footer credit with font-style: italic', () => {
+    const appCss = readFileSync(path.resolve(process.cwd(), 'src/App.css'), 'utf8')
+    const normalizeCss = (css) =>
+      css
+        .replace(/\/\*[\s\S]*?\*\//g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+
+    const rule = normalizeCss(appCss).match(/\.app-footer\s+\.app-footer-credit\s*\{([^}]*)\}/)
+    expect(rule).not.toBeNull()
+    expect(rule[1]).toMatch(/font-style:\s*italic/)
   })
 })
