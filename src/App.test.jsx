@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import App from './App'
@@ -24,6 +24,8 @@ function renderApp(initialEntries = ['/']) {
     </HelmetProvider>
   )
 }
+
+afterEach(cleanup)
 
 describe('App Integration Tests', () => {
   it('renders main components', () => {
@@ -335,5 +337,54 @@ describe('Cart drawer controls', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('App footer', () => {
+  const CREDIT_TEXT = 'This is Built by the Dark Factory - by the Developer Agent'
+
+  it('renders the Dark Factory credit in italics in the footer', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+    const footer = container.querySelector('.app-footer')
+    expect(footer).not.toBeNull()
+
+    const credit = screen.getByText(CREDIT_TEXT)
+    expect(credit.tagName).toBe('EM')
+    expect(footer.contains(credit)).toBe(true)
+  })
+
+  it('renders the credit line directly after the copyright line in the footer', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+    const paragraphs = container.querySelectorAll('.app-footer p')
+    expect(paragraphs).toHaveLength(2)
+    expect(paragraphs[0].textContent).toContain(`© ${new Date().getFullYear()}`)
+    expect(paragraphs[0].textContent).toContain('All rights reserved.')
+    expect(paragraphs[1].textContent).toBe(CREDIT_TEXT)
+  })
+
+  it('keeps the existing copyright line unchanged and renders exactly one credit line', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+    const paragraphs = container.querySelectorAll('.app-footer p')
+    expect(paragraphs).toHaveLength(2)
+    expect(paragraphs[0].querySelector('em')).toBeNull()
+    expect(screen.getAllByText(CREDIT_TEXT)).toHaveLength(1)
   })
 })
