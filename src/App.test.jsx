@@ -2,9 +2,12 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
+import '@testing-library/jest-dom'
 import App from './App'
 import HomePage from './pages/HomePage'
 import * as wixHook from './hooks/useWixProducts'
+
+const CREDIT = 'This is Built by the Dark Factory - by the Developer Agent'
 
 // Mock Stripe
 vi.mock('@stripe/stripe-js', () => ({
@@ -335,5 +338,49 @@ describe('Cart drawer controls', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('Footer credit', () => {
+  it('renders the Dark Factory credit inside the footer, immediately after the copyright line', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const copyright = screen.getByText(/All rights reserved/)
+    const footer = copyright.closest('footer')
+    expect(footer).not.toBeNull()
+    const credit = screen.getByText(CREDIT)
+    expect(footer.contains(credit)).toBe(true)
+    expect(copyright.nextElementSibling).toContainElement(credit)
+  })
+
+  it('renders the Dark Factory credit in italics', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    expect(screen.getByText(CREDIT).tagName).toBe('EM')
+  })
+
+  it('keeps the existing copyright line and adds exactly one credit line', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    expect(screen.getByText(/All rights reserved/)).toBeDefined()
+    expect(screen.getAllByText(CREDIT)).toHaveLength(1)
   })
 })
