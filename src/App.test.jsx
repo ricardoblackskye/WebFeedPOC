@@ -337,3 +337,69 @@ describe('Cart drawer controls', () => {
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
   })
 })
+
+describe('Dark Factory footer line', () => {
+  const DARK_FACTORY_LINE = 'This is Built by the Dark Factory - by the Developer Agent'
+
+  it('renders the Dark Factory footer line with the exact copy', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    expect(screen.getByText(DARK_FACTORY_LINE, { selector: 'em' })).toBeDefined()
+  })
+
+  it('renders the Dark Factory footer line inside an <em> element so it is italic', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const emElement = screen.getByText(DARK_FACTORY_LINE, { selector: 'em' })
+    expect(emElement.tagName).toBe('EM')
+  })
+
+  it('places the Dark Factory line as an adjacent sibling of the copyright line in the app footer', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const footer = document.querySelector('.app-footer')
+    expect(footer).not.toBeNull()
+
+    const paragraphs = footer.querySelectorAll('p')
+    expect(paragraphs.length).toBe(2)
+
+    const copyrightParagraph = paragraphs[0]
+    const darkFactoryParagraph = paragraphs[1]
+
+    expect(copyrightParagraph.textContent).toContain('All rights reserved')
+    expect(darkFactoryParagraph.querySelector('em')).not.toBeNull()
+    expect(darkFactoryParagraph.querySelector('em').textContent).toBe(DARK_FACTORY_LINE)
+    expect(darkFactoryParagraph.previousElementSibling).toBe(copyrightParagraph)
+  })
+
+  it('still renders the unchanged copyright line in the app footer', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const copyright = screen.getByText(/All rights reserved/)
+    expect(copyright.textContent).toMatch(/© \d{4} Antiques Marketplace\. All rights reserved\./)
+  })
+})
