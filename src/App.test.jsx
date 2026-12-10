@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import App from './App'
@@ -18,6 +18,20 @@ function renderApp(initialEntries = ['/']) {
         <Routes>
           <Route path="/" element={<App />}>
             <Route index element={<HomePage />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </HelmetProvider>
+  )
+}
+
+function renderHome() {
+  return render(
+    <HelmetProvider>
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route path="/" element={<App />}>
+            <Route index element={<div data-testid="home-page" />} />
           </Route>
         </Routes>
       </MemoryRouter>
@@ -335,5 +349,52 @@ describe('Cart drawer controls', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('Dark Factory footer credit', () => {
+  it('renders the Dark Factory credit next to the copyright line', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderHome()
+    const footer = container.querySelector('.app-footer')
+
+    expect(footer).not.toBeNull()
+    expect(footer.textContent).toContain('This is Built by the Dark Factory - by the Developer Agent')
+    expect(footer.textContent).toMatch(/All rights reserved\./)
+  })
+
+  it('renders the Dark Factory credit in italics', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderHome()
+    const footer = container.querySelector('.app-footer')
+
+    const credit = within(footer).getByText('This is Built by the Dark Factory - by the Developer Agent')
+    expect(credit.tagName).toBe('EM')
+    expect(credit.closest('.app-footer')).toBe(footer)
+  })
+
+  it('leaves the copyright line and the rest of the home page unchanged', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderHome()
+    const footer = container.querySelector('.app-footer')
+
+    expect(footer.textContent).toMatch(/© \d{4} .* All rights reserved\./)
+    expect(screen.getByTestId('home-page')).toBeDefined()
+    expect(screen.getByRole('heading', { level: 1, name: 'Antiques Marketplace' })).toBeDefined()
   })
 })
