@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App'
 import HomePage from './pages/HomePage'
 import * as wixHook from './hooks/useWixProducts'
@@ -12,16 +13,23 @@ vi.mock('@stripe/stripe-js', () => ({
 }))
 
 function renderApp(initialEntries = ['/']) {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+    },
+  })
   return render(
-    <HelmetProvider>
-      <MemoryRouter initialEntries={initialEntries}>
-        <Routes>
-          <Route path="/" element={<App />}>
-            <Route index element={<HomePage />} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
-    </HelmetProvider>
+    <QueryClientProvider client={queryClient}>
+      <HelmetProvider>
+        <MemoryRouter initialEntries={initialEntries}>
+          <Routes>
+            <Route path="/" element={<App />}>
+              <Route index element={<HomePage />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </HelmetProvider>
+    </QueryClientProvider>
   )
 }
 
@@ -335,5 +343,53 @@ describe('Cart drawer controls', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('Footer attribution', () => {
+  it('renders the Dark Factory attribution in italics in the site footer', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+    const footer = container.querySelector('footer.app-footer')
+    expect(footer).not.toBeNull()
+    const attribution = footer.querySelector('em')
+    expect(attribution).not.toBeNull()
+    expect(attribution.textContent).toBe('This is Built by the Dark Factory - by the Developer Agent')
+  })
+
+  it('places the Dark Factory attribution next to the copyright text', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+    const footer = container.querySelector('footer.app-footer')
+    const copyrightParagraph = footer.querySelector('p')
+    expect(copyrightParagraph.querySelector('em')).not.toBeNull()
+    expect(copyrightParagraph.textContent).toContain('All rights reserved.')
+    expect(copyrightParagraph.textContent).toContain('This is Built by the Dark Factory - by the Developer Agent')
+    expect(copyrightParagraph.textContent.indexOf('All rights reserved.')).toBeLessThan(
+      copyrightParagraph.textContent.indexOf('This is Built by the Dark Factory')
+    )
+  })
+
+  it('preserves the existing copyright notice unchanged', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+    const copyrightParagraph = container.querySelector('footer.app-footer p')
+    expect(copyrightParagraph.textContent).toContain(`\u00A9 ${new Date().getFullYear()}`)
+    expect(copyrightParagraph.textContent).toContain('All rights reserved.')
   })
 })
