@@ -19,6 +19,8 @@ function renderApp(initialEntries = ['/']) {
           <Route path="/" element={<App />}>
             <Route index element={<HomePage />} />
           </Route>
+          <Route path="/about" element={<App />} />
+          <Route path="/products/:slug" element={<App />} />
         </Routes>
       </MemoryRouter>
     </HelmetProvider>
@@ -335,5 +337,49 @@ describe('Cart drawer controls', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('Dark Factory footer credit', () => {
+  it('renders the Dark Factory credit next to the copyright on the home page', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp(['/'])
+
+    const copyright = screen.getByText(/All rights reserved/)
+    const credit = screen.getByText('This is Built by the Dark Factory - by the Developer Agent')
+    expect(copyright.contains(credit)).toBe(true)
+  })
+
+  it('renders the Dark Factory credit in italics with the exact copy', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp(['/'])
+
+    const credit = screen.getByText('This is Built by the Dark Factory - by the Developer Agent')
+    expect(credit.tagName).toBe('EM')
+  })
+
+  it('does not render the Dark Factory credit outside the home page', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { unmount } = renderApp(['/about'])
+    expect(screen.queryByText('This is Built by the Dark Factory - by the Developer Agent')).toBeNull()
+    unmount()
+
+    renderApp(['/products/example'])
+    expect(screen.queryByText('This is Built by the Dark Factory - by the Developer Agent')).toBeNull()
   })
 })

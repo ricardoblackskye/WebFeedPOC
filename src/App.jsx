@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from 'react'
-import { Outlet, Link } from 'react-router-dom'
+import { Outlet, Link, useLocation } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import PropTypes from 'prop-types'
 import Cart from './components/Cart'
@@ -20,6 +20,9 @@ function App({ initialProducts }) {
     updateQuantity,
     totals,
   } = useWixCart()
+
+  const location = useLocation()
+  const isHomePage = location.pathname === '/'
 
   const [navOpen, setNavOpen] = useState(false)
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false)
@@ -148,7 +151,7 @@ function App({ initialProducts }) {
       </main>
 
       <footer className="app-footer">
-        <p>&copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.{' '}{isHomePage && (<em className="footer-dark-factory-credit">This is Built by the Dark Factory - by the Developer Agent</em>)}</p>
       </footer>
     </div>
   )
