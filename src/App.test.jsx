@@ -2,9 +2,11 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
+import { renderToString } from 'react-dom/server'
 import App from './App'
 import HomePage from './pages/HomePage'
 import * as wixHook from './hooks/useWixProducts'
+import { SITE_NAME } from './utils/structuredData'
 
 // Mock Stripe
 vi.mock('@stripe/stripe-js', () => ({
@@ -335,5 +337,68 @@ describe('Cart drawer controls', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+const ATTRIBUTION = 'This is Built by the Dark Factory - by the Developer Agent'
+
+const footerAppRoutes = (
+  <Routes>
+    <Route path="/" element={<App />}>
+      <Route index element={<div>home page body</div>} />
+    </Route>
+  </Routes>
+)
+
+const renderFooterApp = () =>
+  render(
+    <HelmetProvider>
+      <MemoryRouter initialEntries={['/']}>{footerAppRoutes}</MemoryRouter>
+    </HelmetProvider>
+  )
+
+describe('App footer', () => {
+  beforeEach(() => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+  })
+
+  it('renders the Dark Factory attribution text in the footer', () => {
+    renderFooterApp()
+    expect(screen.getByText(ATTRIBUTION)).toBeDefined()
+  })
+
+  it('renders the attribution as italicised emphasis text', () => {
+    renderFooterApp()
+    expect(screen.getByText(ATTRIBUTION).tagName).toBe('EM')
+  })
+
+  it('places the attribution immediately after the copyright line inside the footer', () => {
+    renderFooterApp()
+    const paragraphs = document.querySelector('footer.app-footer').querySelectorAll('p')
+    expect(paragraphs.length).toBe(2)
+    expect(paragraphs[0].textContent).toMatch(/All rights reserved\./)
+    expect(paragraphs[1].querySelector('em').textContent).toBe(ATTRIBUTION)
+  })
+
+  it('keeps the existing copyright line unchanged', () => {
+    renderFooterApp()
+    const copyright = document.querySelector('footer.app-footer p').textContent
+    expect(copyright).toContain('©')
+    expect(copyright).toContain(String(new Date().getFullYear()))
+    expect(copyright).toContain(SITE_NAME)
+    expect(copyright).toContain('All rights reserved.')
+  })
+
+  it('emits the attribution in server-rendered output (prerender path)', () => {
+    const html = renderToString(
+      <HelmetProvider>
+        <MemoryRouter initialEntries={['/']}>{footerAppRoutes}</MemoryRouter>
+      </HelmetProvider>
+    )
+    expect(html).toContain('<em>' + ATTRIBUTION + '</em>')
   })
 })
