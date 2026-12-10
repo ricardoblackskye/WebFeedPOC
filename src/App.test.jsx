@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import App from './App'
@@ -335,5 +335,51 @@ describe('Cart drawer controls', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('site footer', () => {
+  it('renders the Dark Factory credit in italics inside the site footer', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+    const footer = container.querySelector('footer.app-footer')
+    expect(footer).not.toBeNull()
+    const credit = within(footer).getByText('This is Built by the Dark Factory - by the Developer Agent')
+    expect(credit.tagName).toBe('EM')
+  })
+
+  it('places the credit line next to the existing copyright notice in the same footer', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+    const footer = container.querySelector('footer.app-footer')
+    const copyright = within(footer).getByText(/All rights reserved\./)
+    const credit = within(footer).getByText('This is Built by the Dark Factory - by the Developer Agent')
+    expect(credit.parentElement).toBe(footer)
+    expect(copyright.parentElement).toBe(footer)
+    expect(copyright.compareDocumentPosition(credit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('leaves the rest of the footer and shell unchanged', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+    const footer = container.querySelector('footer.app-footer')
+    expect(footer.children.length).toBe(2)
+    expect(within(footer).getByText(/© \d{4} .* All rights reserved\./)).toBeDefined()
+    expect(screen.getByRole('heading', { level: 1, name: 'Antiques Marketplace' })).toBeDefined()
   })
 })
