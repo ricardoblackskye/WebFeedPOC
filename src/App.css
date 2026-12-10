@@ -321,3 +321,19 @@
 .breadcrumb li[aria-current="page"] {
   color: rgb(255 255 255 / 60%);
 }
+
+/* Footer credit layout (additive): lay the copyright line and the Dark Factory
+   credit out as a centred, wrapping flex row so the credit sits next to the
+   copyright text rather than below it. Appended last so it wins the cascade
+   without touching the existing .app-footer declarations above. */
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.app-footer > p {
+  margin: 0;
+}

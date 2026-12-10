@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
@@ -335,5 +335,57 @@ describe('Cart drawer controls', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('App footer credit', () => {
+  const CREDIT_TEXT = 'This is Built by the Dark Factory - by the Developer Agent'
+
+  beforeEach(() => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+  })
+
+  it('renders the Dark Factory credit text in the footer', () => {
+    renderApp()
+
+    expect(screen.getByText(CREDIT_TEXT)).toBeDefined()
+  })
+
+  it('renders the Dark Factory credit inside an <em> element', () => {
+    renderApp()
+
+    const credit = screen.getByText(CREDIT_TEXT)
+    expect(credit.tagName).toBe('EM')
+    expect(credit.textContent).toBe(CREDIT_TEXT)
+  })
+
+  it('places the credit next to the copyright line inside the app footer', () => {
+    const { container } = renderApp()
+
+    const footer = container.querySelector('.app-footer')
+    expect(footer).not.toBeNull()
+
+    const credit = screen.getByText(CREDIT_TEXT)
+    expect(footer.contains(credit)).toBe(true)
+
+    const copyrightParagraph = Array.from(footer.querySelectorAll('p')).find((p) =>
+      p.textContent.includes('All rights reserved.')
+    )
+    expect(copyrightParagraph).toBeDefined()
+    expect(copyrightParagraph.contains(credit)).toBe(false)
+    expect(credit.closest('p').className).toBe('app-footer-credit')
+  })
+
+  it('keeps the rest of the shell unchanged', () => {
+    renderApp()
+
+    expect(screen.getByText('Antiques Marketplace')).toBeDefined()
+    expect(screen.getByRole('link', { name: 'Shop' })).toBeDefined()
+    expect(screen.getByRole('link', { name: 'Architecture' })).toBeDefined()
+    expect(screen.getByText(/All rights reserved/)).toBeDefined()
   })
 })
