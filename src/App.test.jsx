@@ -337,3 +337,51 @@ describe('Cart drawer controls', () => {
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
   })
 })
+
+describe('App footer', () => {
+  it('renders the Dark Factory attribution in italics', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+      refreshing: false,
+    })
+
+    renderApp()
+
+    const attribution = screen.getByText('This is Built by the Dark Factory - by the Developer Agent')
+    expect(attribution.tagName).toBe('EM')
+  })
+
+  it('places the attribution next to the copyright text in the footer', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+      refreshing: false,
+    })
+
+    renderApp()
+
+    const footer = screen.getByRole('contentinfo')
+    const attribution = screen.getByText('This is Built by the Dark Factory - by the Developer Agent')
+    expect(footer.contains(attribution)).toBe(true)
+    expect(footer.textContent).toMatch(/All rights reserved\.\s*This is Built by the Dark Factory - by the Developer Agent$/)
+  })
+
+  it('keeps the existing copyright line and footer structure unchanged', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+      refreshing: false,
+    })
+
+    renderApp()
+
+    const footer = screen.getByRole('contentinfo')
+    expect(footer.textContent).toContain('All rights reserved.')
+    expect(footer.textContent).toContain(String(new Date().getFullYear()))
+    expect(footer.querySelectorAll('p')).toHaveLength(1)
+  })
+})
