@@ -337,3 +337,64 @@ describe('Cart drawer controls', () => {
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
   })
 })
+
+describe('App footer credit', () => {
+  const CREDIT = 'This is Built by the Dark Factory - by the Developer Agent'
+
+  it('renders the Dark Factory credit on the home page footer', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    expect(screen.getByText(CREDIT)).toBeDefined()
+  })
+
+  it('renders the Dark Factory credit in italics', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const credit = screen.getByText(CREDIT)
+    expect(credit.tagName).toBe('EM')
+    expect(credit.className).toBe('app-footer-built-by')
+  })
+
+  it('places the Dark Factory credit next to the copyright text', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+
+    const paragraph = container.querySelector('.app-footer p')
+    expect(paragraph).not.toBeNull()
+    expect(paragraph.contains(screen.getByText(CREDIT))).toBe(true)
+    expect(paragraph.textContent).toContain('All rights reserved.')
+    expect(paragraph.textContent).toContain(String(new Date().getFullYear()))
+  })
+
+  it('keeps the existing copyright line and shell intact', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+
+    expect(container.querySelectorAll('.app-footer em')).toHaveLength(1)
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Antiques Marketplace' })
+    ).toBeDefined()
+  })
+})
