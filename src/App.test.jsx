@@ -337,3 +337,56 @@ describe('Cart drawer controls', () => {
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
   })
 })
+
+describe('App footer', () => {
+  const CREDIT =
+    'This is Built by the Dark Factory - by the Developer Agent'
+
+  it('renders the Dark Factory credit line in italics in the footer', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const credit = screen.getByText(CREDIT)
+    expect(credit.tagName).toBe('EM')
+    expect(credit.closest('footer')).not.toBeNull()
+  })
+
+  it('places the credit line in the same footer element as the copyright text', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const footer = document.querySelector('.app-footer')
+    const credit = screen.getByText(CREDIT)
+    expect(footer).not.toBeNull()
+    expect(footer.contains(credit)).toBe(true)
+    expect(footer.textContent).toContain('All rights reserved.')
+    expect(footer.textContent.indexOf(CREDIT)).toBeGreaterThan(
+      footer.textContent.indexOf('All rights reserved.')
+    )
+  })
+
+  it('keeps the existing copyright line unchanged', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const footer = document.querySelector('.app-footer')
+    const year = new Date().getFullYear()
+    expect(footer.textContent).toContain(`\u00a9 ${year} `)
+    expect(footer.textContent).toContain('All rights reserved.')
+  })
+})
