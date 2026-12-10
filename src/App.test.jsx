@@ -251,6 +251,66 @@ describe('App Integration Tests', () => {
     expect(screen.getByText(/All rights reserved/)).toBeDefined()
   })
 
+  it('renders the Dark Factory credit in the site footer', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    expect(screen.getByText('This is Built by the Dark Factory - by the Developer Agent')).toBeDefined()
+  })
+
+  it('renders the footer credit inside an <em> element so it is italic', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+
+    const credit = container.querySelector('.app-footer em')
+    expect(credit).not.toBeNull()
+    expect(credit.textContent).toBe('This is Built by the Dark Factory - by the Developer Agent')
+  })
+
+  it('renders the footer credit in the same paragraph as the copyright line', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+
+    const footerParagraph = container.querySelector('.app-footer p')
+    expect(footerParagraph).not.toBeNull()
+    expect(footerParagraph.textContent).toContain('All rights reserved.')
+    expect(footerParagraph.textContent).toContain('This is Built by the Dark Factory - by the Developer Agent')
+
+    const credit = container.querySelector('.app-footer em')
+    expect(footerParagraph.contains(credit)).toBe(true)
+  })
+
+  it('leaves the existing copyright and surrounding shell markup unchanged', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    expect(screen.getByText(/All rights reserved/)).toBeDefined()
+    expect(screen.getByText('Antiques Marketplace')).toBeDefined()
+    expect(screen.getByText('Discover unique treasures from the past')).toBeDefined()
+    expect(screen.getByRole('button', { name: /toggle navigation menu/i })).toBeDefined()
+    expect(screen.getByRole('button', { name: /^cart/i })).toBeDefined()
+  })
+
   it('nav-toggle collapses and expands the primary nav', () => {
     vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
       products: [],
