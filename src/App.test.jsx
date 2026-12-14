@@ -251,6 +251,47 @@ describe('App Integration Tests', () => {
     expect(screen.getByText(/All rights reserved/)).toBeDefined()
   })
 
+  it('renders the Dark Factory credit line next to the copyright text', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const credit = screen.getByText('This is Built by the Dark Factory - by the Developer Agent')
+    expect(credit).toBeDefined()
+    const copyright = screen.getByText(/All rights reserved\./)
+    expect(copyright).toBeDefined()
+    expect(credit.parentElement).toBe(copyright)
+    expect(credit.parentElement.tagName).toBe('P')
+  })
+
+  it('renders the Dark Factory credit line in italics', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    expect(screen.getByText('This is Built by the Dark Factory - by the Developer Agent').tagName).toBe('EM')
+  })
+
+  it('keeps the existing copyright line unchanged', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    expect(screen.getByText(new RegExp(`© ${new Date().getFullYear()} Antiques Marketplace\\. All rights reserved\\.`))).toBeDefined()
+  })
+
   it('nav-toggle collapses and expands the primary nav', () => {
     vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
       products: [],
