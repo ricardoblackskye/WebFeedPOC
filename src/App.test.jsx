@@ -337,3 +337,48 @@ describe('Cart drawer controls', () => {
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
   })
 })
+
+describe('App footer — Dark Factory credit', () => {
+  const CREDIT_TEXT = 'This is Built by the Dark Factory - by the Developer Agent'
+
+  function setup() {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+    return renderApp()
+  }
+
+  it('renders the Dark Factory credit line in the footer', () => {
+    setup()
+    expect(screen.getByText(CREDIT_TEXT)).toBeDefined()
+  })
+
+  it('renders the Dark Factory credit line in italics', () => {
+    setup()
+    expect(screen.getByText(CREDIT_TEXT).tagName).toBe('EM')
+  })
+
+  it('renders the credit line next to the copyright text in the footer', () => {
+    const { container } = setup()
+    const footer = container.querySelector('footer.app-footer')
+    const copyright = footer.querySelector('p')
+    expect(copyright.textContent).toContain('All rights reserved.')
+    expect(screen.getByText(CREDIT_TEXT).closest('p')).toBe(copyright.nextElementSibling)
+    expect(footer.querySelectorAll('p')).toHaveLength(2)
+  })
+
+  it('leaves the existing copyright line unchanged (no other changes)', () => {
+    const { container } = setup()
+    const footer = container.querySelector('footer.app-footer')
+    expect(footer.querySelector('p').textContent).toMatch(/^© \d{4} .+\. All rights reserved\.$/)
+  })
+
+  it('does not duplicate the credit line when the shell re-renders', () => {
+    setup()
+    const cartToggle = screen.getByRole('button', { name: /^cart/i })
+    fireEvent.click(cartToggle)
+    expect(screen.getAllByText(CREDIT_TEXT)).toHaveLength(1)
+  })
+})
