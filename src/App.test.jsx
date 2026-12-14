@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import App from './App'
@@ -335,5 +335,68 @@ describe('Cart drawer controls', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('Dark Factory footer credit', () => {
+  it('renders the Dark Factory credit line with the exact copy in the site footer', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const footer = document.querySelector('.app-footer')
+    expect(footer).not.toBeNull()
+    expect(
+      within(footer).getByText('This is Built by the Dark Factory - by the Developer Agent')
+    ).toBeDefined()
+  })
+
+  it('renders the Dark Factory credit line in italics', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const credit = screen.getByText('This is Built by the Dark Factory - by the Developer Agent')
+    expect(credit.tagName).toBe('EM')
+  })
+
+  it('places the credit line next to the unchanged copyright text in the footer', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const footer = document.querySelector('.app-footer')
+    const credit = screen.getByText('This is Built by the Dark Factory - by the Developer Agent')
+    expect(footer.contains(credit)).toBe(true)
+    expect(credit.parentElement.textContent).toMatch(
+      /All rights reserved\.\s+This is Built by the Dark Factory - by the Developer Agent$/
+    )
+  })
+
+  it('does not add any other footer content or change the copyright line', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const footer = document.querySelector('.app-footer')
+    expect(footer.querySelectorAll('p').length).toBe(1)
+    expect(footer.querySelectorAll('em').length).toBe(1)
+    expect(footer.textContent).toMatch(/©\s*\d{4}\s+.+\.\s*All rights reserved\./)
   })
 })
