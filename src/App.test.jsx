@@ -5,6 +5,7 @@ import { HelmetProvider } from 'react-helmet-async'
 import App from './App'
 import HomePage from './pages/HomePage'
 import * as wixHook from './hooks/useWixProducts'
+import * as wixCartHook from './hooks/useWixCart'
 
 // Mock Stripe
 vi.mock('@stripe/stripe-js', () => ({
@@ -335,5 +336,70 @@ describe('Cart drawer controls', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+const CREDIT_TEXT = 'This is Built by the Dark Factory - by the Developer Agent'
+
+const renderAppShell = () => {
+  return render(
+    <HelmetProvider>
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>
+    </HelmetProvider>
+  )
+}
+
+describe('App footer credit', () => {
+  beforeEach(() => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+      refreshing: false,
+    })
+    vi.spyOn(wixCartHook, 'useWixCart').mockReturnValue({
+      cart: [],
+      loading: false,
+      error: null,
+      useWixBackend: false,
+      addToCart: vi.fn(),
+      removeFromCart: vi.fn(),
+      updateQuantity: vi.fn(),
+      totals: { subtotal: 0, discount: 0, shipping: 0, tax: 0, total: 0 },
+    })
+  })
+
+  it('renders the Dark Factory credit line at the bottom of the home page', () => {
+    renderAppShell()
+
+    const credit = screen.getByText(CREDIT_TEXT)
+    expect(credit.textContent).toBe(CREDIT_TEXT)
+    expect(credit.closest('footer.app-footer')).not.toBeNull()
+  })
+
+  it('renders the credit in italics via <em>', () => {
+    renderAppShell()
+
+    expect(screen.getByText(CREDIT_TEXT).tagName).toBe('EM')
+  })
+
+  it('places the credit next to the unchanged copyright line', () => {
+    const { container } = renderAppShell()
+    const footer = container.querySelector('footer.app-footer')
+    const paragraphs = Array.from(footer.children).filter((el) => el.tagName === 'P')
+
+    expect(paragraphs.length).toBe(2)
+    expect(paragraphs[0].textContent).toMatch(/All rights reserved\.$/)
+    expect(paragraphs[1].previousElementSibling).toBe(paragraphs[0])
+    expect(paragraphs[1].textContent).toBe(CREDIT_TEXT)
+  })
+
+  it('leaves the rest of the app shell unchanged', () => {
+    renderAppShell()
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Antiques Marketplace' })).toBeTruthy()
+    expect(screen.getByRole('navigation', { name: 'Site navigation' })).toBeTruthy()
   })
 })
