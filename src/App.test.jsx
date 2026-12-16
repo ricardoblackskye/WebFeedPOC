@@ -249,6 +249,7 @@ describe('App Integration Tests', () => {
     renderApp()
 
     expect(screen.getByText(/All rights reserved/)).toBeDefined()
+    expect(screen.getByText(/build: 801-arm-control/)).toBeDefined()
   })
 
   it('nav-toggle collapses and expands the primary nav', () => {
