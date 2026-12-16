@@ -149,6 +149,7 @@ function App({ initialProducts }) {
 
       <footer className="app-footer">
         <p>&copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</p>
+        <em>build: 801-arm-fixed</em>
       </footer>
     </div>
   )

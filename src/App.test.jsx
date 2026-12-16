@@ -249,6 +249,21 @@ describe('App Integration Tests', () => {
     renderApp()
 
     expect(screen.getByText(/All rights reserved/)).toBeDefined()
+    expect(screen.getByText(/build: 801-arm-fixed/)).toBeDefined()
+  })
+
+  it('renders the build stamp with correct content and style', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+    
+    const buildStamp = screen.getByText('build: 801-arm-fixed')
+    expect(buildStamp).toBeDefined()
+    expect(buildStamp.tagName).toBe('EM')
   })
 
   it('nav-toggle collapses and expands the primary nav', () => {
