@@ -239,7 +239,7 @@ describe('App Integration Tests', () => {
     })
   })
 
-  it('renders footer', () => {
+  it('renders footer with Dark Factory credit', () => {
     vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
       products: [],
       loading: false,
@@ -249,6 +249,8 @@ describe('App Integration Tests', () => {
     renderApp()
 
     expect(screen.getByText(/All rights reserved/)).toBeDefined()
+    expect(screen.getByText(/This is Built by the Dark Factory - by the Developer Agent/)).toBeDefined()
+    expect(screen.getByText(/This is Built by the Dark Factory - by the Developer Agent/).tagName).toBe('EM')
   })
 
   it('nav-toggle collapses and expands the primary nav', () => {
