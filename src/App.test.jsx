@@ -6,6 +6,8 @@ import App from './App'
 import HomePage from './pages/HomePage'
 import * as wixHook from './hooks/useWixProducts'
 
+const CREDIT = 'This is Built by the Dark Factory - by the Developer Agent'
+
 // Mock Stripe
 vi.mock('@stripe/stripe-js', () => ({
   loadStripe: vi.fn(() => Promise.resolve(null)),
@@ -335,5 +337,50 @@ describe('Cart drawer controls', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('Footer credit', () => {
+  it('renders the Dark Factory credit next to the copyright in the footer', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+
+    const footer = container.querySelector('footer.app-footer')
+    expect(footer).not.toBeNull()
+    expect(footer.textContent).toContain('All rights reserved.')
+    expect(footer.textContent).toContain(CREDIT)
+    expect(footer.textContent.indexOf(CREDIT)).toBeGreaterThan(
+      footer.textContent.indexOf('All rights reserved.')
+    )
+  })
+
+  it('renders the Dark Factory credit in italics', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    expect(screen.getByText(CREDIT).tagName).toBe('EM')
+  })
+
+  it('keeps the existing copyright line unchanged', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    const { container } = renderApp()
+
+    const footer = container.querySelector('footer.app-footer')
+    expect(footer.textContent).toMatch(/©\s*\d{4}.*All rights reserved\./)
   })
 })
