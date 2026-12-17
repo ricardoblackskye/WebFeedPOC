@@ -337,3 +337,37 @@ describe('Cart drawer controls', () => {
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
   })
 })
+
+const CREDIT = 'This is Built by the Dark Factory - by the Developer Agent'
+
+describe('App footer', () => {
+  it('renders the Dark Factory credit in italics next to the copyright line', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const credit = screen.getByText(CREDIT)
+    expect(credit.tagName).toBe('EM')
+    expect(credit.closest('footer')).not.toBeNull()
+  })
+
+  it('keeps the existing copyright notice beside the new footer credit', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const footer = screen.getByRole('contentinfo')
+    const currentYear = new Date().getFullYear()
+    expect(footer.textContent).toContain(`\u00A9 ${currentYear}`)
+    expect(footer.textContent).toContain('All rights reserved.')
+    expect(screen.getByText(CREDIT).closest('p')).toBe(footer.querySelector('p'))
+  })
+})
