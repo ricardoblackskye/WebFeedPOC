@@ -7,6 +7,7 @@ import CategoryFilter from '../components/CategoryFilter'
 import SortControls from '../components/SortControls'
 import Pagination from '../components/Pagination'
 import { generateItemListSchema } from '../utils/structuredData'
+import DarkFactoryBadge from './DarkFactoryBadge'
 
 const PRODUCTS_PER_PAGE = 12
 
@@ -99,6 +100,10 @@ function HomePage() {
 
   return (
     <>
+      <header className="home-header">
+        <DarkFactoryBadge />
+      </header>
+
       {itemListSchema && (
         <Helmet>
           <script type="application/ld+json">{JSON.stringify(itemListSchema)}</script>
