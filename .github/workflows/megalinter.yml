@@ -1,0 +1,23 @@
+name: MegaLinter
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    name: MegaLinter
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+      - name: MegaLinter
+        run: npx mega-linter-runner --flavor javascript --release v8
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
