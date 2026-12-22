@@ -13,7 +13,7 @@ import OrderHistory from './pages/OrderHistory.jsx'
 import AboutPage from './pages/AboutPage.jsx'
 import ArchitecturePage from './pages/ArchitecturePage.jsx'
 import ReleasenotesPage from './pages/ReleasenotesPage.jsx'
-import FooterContentPage from './pages/FooterContentPage.jsx'
+import FooterContentPage, { FOOTER_CMS_ROUTES } from './pages/FooterContentPage.jsx'
 import ContactPage from './pages/ContactPage.jsx'
 import './index.css'
 
@@ -41,36 +41,19 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <Route path="about" element={<AboutPage />} />
             <Route path="architecture" element={<ArchitecturePage />} />
             <Route path="releasenotes" element={<ReleasenotesPage />} />
-            <Route
-              path="terms-and-conditions"
-              element={
-                <FooterContentPage
-                  pageTitle="Terms and Conditions"
-                  canonicalPath="/terms-and-conditions"
-                  fallbackDescription="Terms and conditions for shopping with Antiques Marketplace."
-                />
-              }
-            />
-            <Route
-              path="privacy"
-              element={
-                <FooterContentPage
-                  pageTitle="Privacy"
-                  canonicalPath="/privacy"
-                  fallbackDescription="How Antiques Marketplace collects and protects your privacy."
-                />
-              }
-            />
-            <Route
-              path="returns-policy"
-              element={
-                <FooterContentPage
-                  pageTitle="Returns Policy"
-                  canonicalPath="/returns-policy"
-                  fallbackDescription="Returns and refunds policy for Antiques Marketplace orders."
-                />
-              }
-            />
+            {FOOTER_CMS_ROUTES.map(({ path, pageTitle, canonicalPath, fallbackDescription }) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <FooterContentPage
+                    pageTitle={pageTitle}
+                    canonicalPath={canonicalPath}
+                    fallbackDescription={fallbackDescription}
+                  />
+                }
+              />
+            ))}
             <Route path="contact" element={<ContactPage />} />
           </Route>
         </Routes>

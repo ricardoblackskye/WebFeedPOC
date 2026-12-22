@@ -300,7 +300,12 @@
 .footer-nav a:focus-visible {
   color: var(--color-gold-light);
   text-decoration: underline;
-  outline: none;
+}
+
+.footer-nav a:focus-visible {
+  outline: 2px solid var(--color-gold-light);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 @media (prefers-color-scheme: light) {
@@ -319,7 +324,11 @@
 
   .footer-nav a:hover,
   .footer-nav a:focus-visible {
-    color: var(--color-gold-hover);
+    color: #5c4300;
+  }
+
+  .footer-nav a:focus-visible {
+    outline-color: #5c4300;
   }
 }
 

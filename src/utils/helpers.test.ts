@@ -98,6 +98,9 @@ describe('resolveWixImageUrl', () => {
     expect(
       resolveWixImageUrl('wix:image://v1/abc123~mv2.jpg/photo.jpg#originWidth=800&originHeight=600')
     ).toBe(`${WIX_MEDIA_BASE}/abc123~mv2.jpg`)
+    expect(
+      resolveWixImageUrl('wix:image://v1/abc123~mv2.jpg#originWidth=800')
+    ).toBe(`${WIX_MEDIA_BASE}/abc123~mv2.jpg`)
   })
 
   it('returns http and https URLs unchanged', () => {
@@ -113,6 +116,12 @@ describe('resolveWixImageUrl', () => {
     expect(resolveWixImageUrl({ src: 'https://www.antiquesmarketplace.co.uk/b.jpg' })).toBe(
       'https://www.antiquesmarketplace.co.uk/b.jpg'
     )
+    expect(
+      resolveWixImageUrl({
+        url: '',
+        src: 'https://www.antiquesmarketplace.co.uk/fallback.jpg',
+      })
+    ).toBe('https://www.antiquesmarketplace.co.uk/fallback.jpg')
   })
 
   it('returns null for empty, invalid, or unrecognized inputs', () => {

@@ -4,9 +4,9 @@ import PropTypes from 'prop-types'
 import { useWixContent } from '../hooks/useWixContent'
 import { fetchFooterPages, fetchAboutUs } from '../services/wixContentService'
 import { validateContactForm, submitContactForm } from '../services/contactService'
-import { resolveWixImageUrl } from '../utils/helpers'
+import { resolveWixImageUrl, isValidEmail } from '../utils/helpers'
 import { SITE_NAME } from '../utils/structuredData'
-import { findPublishedFooterPage } from './FooterContentPage'
+import { findPublishedFooterPage, extractRichContent } from './FooterContentPage'
 import './ContactPage.css'
 
 const INITIAL_FORM = {
@@ -21,16 +21,14 @@ function ContactPage({ onSubmit = submitContactForm }) {
   const { data: aboutItems } = useWixContent(fetchAboutUs)
 
   const cmsItem = findPublishedFooterPage(footerItems, 'Contact Us')
-  const contactEmail = Array.isArray(aboutItems)
-    ? (aboutItems.find((entry) => typeof entry?.contactEmail === 'string')?.contactEmail ?? null)
+  const validEmailEntry = Array.isArray(aboutItems)
+    ? aboutItems.find(
+        (entry) => typeof entry?.contactEmail === 'string' && isValidEmail(entry.contactEmail.trim())
+      )
     : null
+  const contactEmail = validEmailEntry ? validEmailEntry.contactEmail.trim() : null
   const cmsImageUrl = resolveWixImageUrl(cmsItem?.image)
-  const cmsHtml = typeof cmsItem?.content === 'string'
-    ? cmsItem.content || null
-    : (typeof cmsItem?.content?.html === 'string' && cmsItem.content.html) || null
-  const cmsPlainText = !cmsHtml && typeof cmsItem?.content?.plainText === 'string' && cmsItem.content.plainText
-    ? cmsItem.content.plainText
-    : null
+  const { html: cmsHtml, plainText: cmsPlainText } = extractRichContent(cmsItem?.content)
 
   const [values, setValues] = useState(INITIAL_FORM)
   const [errors, setErrors] = useState({})
@@ -59,6 +57,7 @@ function ContactPage({ onSubmit = submitContactForm }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    if (submitting) return
     setSubmitError(null)
 
     const validationErrors = validateContactForm(values)

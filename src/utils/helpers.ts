@@ -81,12 +81,15 @@ export function resolveWixImageUrl (raw: unknown): string | null {
   if (!raw) return null
   if (typeof raw === 'object') {
     const media = raw as { url?: unknown, src?: unknown }
-    if (typeof media.url === 'string') return resolveWixImageUrl(media.url)
+    if (typeof media.url === 'string') {
+      const resolved = resolveWixImageUrl(media.url)
+      if (resolved) return resolved
+    }
     if (typeof media.src === 'string') return resolveWixImageUrl(media.src)
     return null
   }
   if (typeof raw !== 'string') return null
   if (raw.startsWith('http://') || raw.startsWith('https://')) return raw
-  const match = /wix:image:\/\/v1\/([^/]+)/.exec(raw)
+  const match = /^wix:image:\/\/v1\/([^/#?]+)/.exec(raw)
   return match ? `https://static.wixstatic.com/media/${match[1]}` : null
 }

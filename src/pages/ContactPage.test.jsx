@@ -110,6 +110,30 @@ describe('ContactPage', () => {
     expect(emailLink.getAttribute('href')).toBe('mailto:hello@antiques.co.uk')
   })
 
+  it('skips empty or invalid contactEmail entries in favor of a valid trimmed one', () => {
+    vi.spyOn(contentHook, 'useWixContent').mockImplementation((fn) => {
+      if (fn.name === 'fetchAboutUs') {
+        return {
+          data: [
+            { _id: 'about-1', contactEmail: '' },
+            { _id: 'about-2', contactEmail: '   ' },
+            { _id: 'about-3', contactEmail: 'not-an-email' },
+            { _id: 'about-4', contactEmail: '  hello@antiques.co.uk  ' },
+          ],
+          loading: false,
+          refreshing: false,
+          error: null,
+        }
+      }
+      return { data: [], loading: false, refreshing: false, error: null }
+    })
+
+    renderContact()
+
+    const emailLink = screen.getByRole('link', { name: 'hello@antiques.co.uk' })
+    expect(emailLink.getAttribute('href')).toBe('mailto:hello@antiques.co.uk')
+  })
+
   it('renders plainText CMS intro safely as literal text without HTML injection', () => {
     vi.spyOn(contentHook, 'useWixContent').mockImplementation((fn) => {
       if (fn.name === 'fetchFooterPages') {

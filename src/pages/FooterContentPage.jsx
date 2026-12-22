@@ -8,6 +8,27 @@ import './FooterContentPage.css'
 
 const fetchFooterPagesStable = fetchFooterPages
 
+export const FOOTER_CMS_ROUTES = [
+  {
+    path: 'terms-and-conditions',
+    pageTitle: 'Terms and Conditions',
+    canonicalPath: '/terms-and-conditions',
+    fallbackDescription: 'Terms and conditions for shopping with Antiques Marketplace.',
+  },
+  {
+    path: 'privacy',
+    pageTitle: 'Privacy',
+    canonicalPath: '/privacy',
+    fallbackDescription: 'How Antiques Marketplace collects and protects your privacy.',
+  },
+  {
+    path: 'returns-policy',
+    pageTitle: 'Returns Policy',
+    canonicalPath: '/returns-policy',
+    fallbackDescription: 'Returns and refunds policy for Antiques Marketplace orders.',
+  },
+]
+
 export function findPublishedFooterPage(items, pageTitle) {
   if (!Array.isArray(items) || typeof pageTitle !== 'string' || !pageTitle.trim()) return null
   const target = pageTitle.trim().toLowerCase()
@@ -21,15 +42,15 @@ export function findPublishedFooterPage(items, pageTitle) {
   )
 }
 
-function extractRichContent(rawContent) {
+export function extractRichContent(rawContent) {
   if (typeof rawContent === 'string') {
-    return { html: rawContent || null, plainText: null }
+    return { html: rawContent.trim() ? rawContent : null, plainText: null }
   }
   if (rawContent && typeof rawContent === 'object') {
-    if (typeof rawContent.html === 'string' && rawContent.html) {
+    if (typeof rawContent.html === 'string' && rawContent.html.trim()) {
       return { html: rawContent.html, plainText: null }
     }
-    if (typeof rawContent.plainText === 'string' && rawContent.plainText) {
+    if (typeof rawContent.plainText === 'string' && rawContent.plainText.trim()) {
       return { html: null, plainText: rawContent.plainText }
     }
   }

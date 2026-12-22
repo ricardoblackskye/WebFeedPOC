@@ -129,6 +129,10 @@
     border-color: #f5c6c6;
     color: #991b1b;
   }
+
+  .contact-fallback a {
+    color: #5c4300;
+  }
 }
 
 @media (width <= 768px) {

@@ -154,4 +154,28 @@ describe('FooterContentPage', () => {
     expect(paragraph).not.toBeNull()
     expect(paragraph.textContent).toBe('Terms <draft> & conditions')
   })
+
+  it('falls back to plainText when html is whitespace-only', () => {
+    vi.spyOn(contentHook, 'useWixContent').mockReturnValue({
+      data: [
+        {
+          _id: 'fp-4',
+          _publishStatus: 'PUBLISHED',
+          title: 'Privacy',
+          content: { html: '   ', plainText: 'Fallback text' },
+        },
+      ],
+      loading: false,
+      refreshing: false,
+      error: null,
+    })
+
+    renderPage()
+
+    const body = document.querySelector('.footer-page-body')
+    expect(body).not.toBeNull()
+    const paragraph = body.querySelector('p')
+    expect(paragraph).not.toBeNull()
+    expect(paragraph.textContent).toBe('Fallback text')
+  })
 })
