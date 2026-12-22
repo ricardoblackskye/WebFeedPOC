@@ -73,3 +73,20 @@ export function truncateWords (text: string | null | undefined, maxWords: number
   if (words.length <= maxWords) return text
   return words.slice(0, maxWords).join(' ') + '...'
 }
+
+/**
+ * Converts a Wix media URI (wix:image://v1/<id>/...) or object to an HTTPS image URL.
+ */
+export function resolveWixImageUrl (raw: unknown): string | null {
+  if (!raw) return null
+  if (typeof raw === 'object') {
+    const media = raw as { url?: unknown, src?: unknown }
+    if (typeof media.url === 'string') return resolveWixImageUrl(media.url)
+    if (typeof media.src === 'string') return resolveWixImageUrl(media.src)
+    return null
+  }
+  if (typeof raw !== 'string') return null
+  if (raw.startsWith('http://') || raw.startsWith('https://')) return raw
+  const match = /wix:image:\/\/v1\/([^/]+)/.exec(raw)
+  return match ? `https://static.wixstatic.com/media/${match[1]}` : null
+}

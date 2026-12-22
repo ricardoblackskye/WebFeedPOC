@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { fetchCollection, fetchAboutUs } from '../services/wixContentService'
+import { fetchCollection, fetchAboutUs, fetchFooterPages } from '../services/wixContentService'
 
 // Mock the @wix/sdk and @wix/data modules
 vi.mock('@wix/sdk', () => ({
@@ -105,6 +105,21 @@ describe('wixContentService', () => {
       expect(Array.isArray(result)).toBe(true)
       expect(result[0]).toHaveProperty('ownerName')
       expect(result[0]).toHaveProperty('ownerBio')
+    })
+  })
+
+  describe('fetchFooterPages', () => {
+    it('queries the FooterPages collection', async () => {
+      const footerMock = [
+        { _id: 'fp-1', _publishStatus: 'PUBLISHED', title: 'Privacy', content: '<p>Privacy</p>' },
+      ]
+      const fakeClient = makeFakeClient(footerMock)
+      createClient.mockReturnValue(fakeClient)
+
+      const result = await fetchFooterPages()
+
+      expect(fakeClient.items.query).toHaveBeenCalledWith('FooterPages')
+      expect(result).toEqual(footerMock)
     })
   })
 })

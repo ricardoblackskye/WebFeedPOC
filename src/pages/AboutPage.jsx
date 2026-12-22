@@ -2,6 +2,7 @@ import { Helmet } from 'react-helmet-async'
 import PropTypes from 'prop-types'
 import { useWixContent } from '../hooks/useWixContent'
 import { fetchAboutUs } from '../services/wixContentService'
+import { resolveWixImageUrl } from '../utils/helpers'
 import { SITE_NAME } from '../utils/structuredData'
 import './AboutPage.css'
 
@@ -61,16 +62,6 @@ function AboutPage() {
       )}
     </div>
   )
-}
-
-/** Convert a wix:image://v1/abc~mv2.jpg/... URI to a usable https URL */
-function resolveWixImageUrl(raw) {
-  if (!raw) return null
-  if (typeof raw === 'object') return raw.url || raw.src || null
-  if (typeof raw !== 'string') return null
-  if (raw.startsWith('http')) return raw
-  const match = /wix:image:\/\/v1\/([^/]+)/.exec(raw)
-  return match ? `https://static.wixstatic.com/media/${match[1]}` : null
 }
 
 function AboutItem({ item }) {
