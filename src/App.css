@@ -268,6 +268,61 @@
   overflow-wrap: break-word;
 }
 
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.footer-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.footer-nav-sep {
+  color: rgb(255 255 255 / 35%);
+  user-select: none;
+}
+
+.footer-nav a {
+  font-family: var(--font-secondary);
+  font-size: 0.9rem;
+  color: rgb(255 255 255 / 80%);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer-nav a:hover,
+.footer-nav a:focus-visible {
+  color: var(--color-gold-light);
+  text-decoration: underline;
+  outline: none;
+}
+
+@media (prefers-color-scheme: light) {
+  .app-footer {
+    border-top-color: rgb(44 36 22 / 15%);
+    color: rgb(44 36 22 / 70%);
+  }
+
+  .footer-nav-sep {
+    color: rgb(44 36 22 / 35%);
+  }
+
+  .footer-nav a {
+    color: #2c2416;
+  }
+
+  .footer-nav a:hover,
+  .footer-nav a:focus-visible {
+    color: var(--color-gold-hover);
+  }
+}
+
 /* Background-refresh progress bar */
 .refresh-bar {
   display: block;

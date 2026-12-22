@@ -8,6 +8,13 @@ import { useWixCart } from './hooks/useWixCart'
 import { generateOrganizationSchema, generateWebSiteSchema, SITE_NAME } from './utils/structuredData'
 import './App.css'
 
+const FOOTER_LINKS = [
+  { to: '/terms-and-conditions', label: 'Terms and Conditions' },
+  { to: '/privacy', label: 'Privacy' },
+  { to: '/returns-policy', label: 'Returns Policy' },
+  { to: '/contact', label: 'Contact Us' },
+]
+
 function App({ initialProducts }) {
   const { products, loading, error, refreshing } = useWixProducts(initialProducts)
   const { 
@@ -148,6 +155,16 @@ function App({ initialProducts }) {
       </main>
 
       <footer className="app-footer">
+        <nav className="footer-nav" aria-label="Footer navigation">
+          {FOOTER_LINKS.map((link, index) => (
+            <span key={link.to} className="footer-nav-item">
+              {index > 0 && (
+                <span className="footer-nav-sep" aria-hidden="true">|</span>
+              )}
+              <Link to={link.to}>{link.label}</Link>
+            </span>
+          ))}
+        </nav>
         <p>&copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</p>
       </footer>
     </div>
