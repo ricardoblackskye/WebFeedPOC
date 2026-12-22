@@ -9,12 +9,12 @@ import './FooterContentPage.css'
 const fetchFooterPagesStable = fetchFooterPages
 
 export function findPublishedFooterPage(items, pageTitle) {
-  if (!Array.isArray(items) || !pageTitle) return null
+  if (!Array.isArray(items) || typeof pageTitle !== 'string' || !pageTitle.trim()) return null
   const target = pageTitle.trim().toLowerCase()
   return (
     items.find((item) => {
       if (!item || typeof item.title !== 'string') return false
-      const status = typeof item._publishStatus === 'string' ? item._publishStatus.toUpperCase() : null
+      const status = typeof item._publishStatus === 'string' ? item._publishStatus.trim().toUpperCase() : null
       if (status && status !== 'PUBLISHED') return false
       return item.title.trim().toLowerCase() === target
     }) ?? null
@@ -22,11 +22,18 @@ export function findPublishedFooterPage(items, pageTitle) {
 }
 
 function extractRichContent(rawContent) {
-  if (typeof rawContent === 'string') return rawContent
-  if (rawContent && typeof rawContent === 'object') {
-    return rawContent.html || rawContent.plainText || null
+  if (typeof rawContent === 'string') {
+    return { html: rawContent || null, plainText: null }
   }
-  return null
+  if (rawContent && typeof rawContent === 'object') {
+    if (typeof rawContent.html === 'string' && rawContent.html) {
+      return { html: rawContent.html, plainText: null }
+    }
+    if (typeof rawContent.plainText === 'string' && rawContent.plainText) {
+      return { html: null, plainText: rawContent.plainText }
+    }
+  }
+  return { html: null, plainText: null }
 }
 
 function FooterContentPage({ pageTitle, canonicalPath, fallbackDescription = '' }) {
@@ -37,7 +44,7 @@ function FooterContentPage({ pageTitle, canonicalPath, fallbackDescription = '' 
   const description = typeof item?.description === 'string' ? item.description.trim() : ''
   const metaDescription = description || fallbackDescription || `${displayTitle} for ${SITE_NAME}.`
   const showDescription = Boolean(description) && description.toLowerCase() !== displayTitle.toLowerCase()
-  const bodyHtml = extractRichContent(item?.content)
+  const { html: bodyHtml, plainText: bodyPlainText } = extractRichContent(item?.content)
   const imageUrl = resolveWixImageUrl(item?.image)
   const imageAlt = (typeof item?.imageAltText === 'string' && item.imageAltText.trim()) || displayTitle
 
@@ -99,6 +106,12 @@ function FooterContentPage({ pageTitle, canonicalPath, fallbackDescription = '' 
               className="footer-page-body"
               dangerouslySetInnerHTML={{ __html: bodyHtml }}
             />
+          )}
+
+          {!bodyHtml && bodyPlainText && (
+            <div className="footer-page-body">
+              <p>{bodyPlainText}</p>
+            </div>
           )}
         </article>
       )}

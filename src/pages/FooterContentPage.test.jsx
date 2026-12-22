@@ -129,4 +129,29 @@ describe('FooterContentPage', () => {
     expect(document.querySelector('.footer-page-description')).toBeNull()
     expect(screen.getByText('Body text')).toBeDefined()
   })
+
+  it('renders plainText content safely as literal text without HTML injection', () => {
+    vi.spyOn(contentHook, 'useWixContent').mockReturnValue({
+      data: [
+        {
+          _id: 'fp-3',
+          _publishStatus: '  published  ',
+          title: 'Privacy',
+          content: { plainText: 'Terms <draft> & conditions' },
+        },
+      ],
+      loading: false,
+      refreshing: false,
+      error: null,
+    })
+
+    renderPage()
+
+    const body = document.querySelector('.footer-page-body')
+    expect(body).not.toBeNull()
+    expect(body.querySelector('draft')).toBeNull()
+    const paragraph = body.querySelector('p')
+    expect(paragraph).not.toBeNull()
+    expect(paragraph.textContent).toBe('Terms <draft> & conditions')
+  })
 })
