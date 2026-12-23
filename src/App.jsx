@@ -98,8 +98,8 @@ function App({ initialProducts }) {
               className="brand-seal"
               aria-hidden="true"
             />
-            <span className="brand-title-group">
-              <span className="brand-title-row">
+            <div className="brand-title-group">
+              <div className="brand-title-row">
                 <img
                   src="/images/leaf-flourish.svg"
                   alt=""
@@ -117,9 +117,9 @@ function App({ initialProducts }) {
                   className="brand-flourish brand-flourish-right"
                   aria-hidden="true"
                 />
-              </span>
+              </div>
               <p>Curated Antiques · Homeware · Objects of Curiosity</p>
-            </span>
+            </div>
           </Link>
           <div className="header-actions">
             <button

@@ -165,7 +165,7 @@ export function generateOrganizationSchema (): OrganizationSchema {
     '@type': 'Organization',
     name: SITE_NAME,
     url: SITE_URL,
-    description: 'Discover unique antiques and vintage treasures. Curated collection of furniture, timepieces, decorative arts, and more.'
+    description: "Curated 18th & 19th century antiques, homeware, and objects of curiosity from L'Écrin Maison."
   }
 }
 
