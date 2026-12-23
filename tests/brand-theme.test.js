@@ -144,10 +144,12 @@ describe('Warm Stone tile surface & dark-ink tokens (#417)', () => {
     const aboutSkeletonBlock = aboutCss.match(/\.about-loading \.skeleton\s*\{[^}]*\}/)?.[0] ?? ''
     expect(aboutSkeletonBlock).toMatch(/var\(--color-linen\)\s*50%/)
     expect(aboutSkeletonBlock).not.toMatch(/var\(--color-stone\)\s*50%/)
+    expect(aboutCss).not.toMatch(/rgb\(239 233 220 \/ 12%\)/)
 
     const footerPageCss = read('src/pages/FooterContentPage.css')
     const footerSkeletonBlock = footerPageCss.match(/\.footer-skeleton\s*\{[^}]*\}/)?.[0] ?? ''
     expect(footerSkeletonBlock).toMatch(/var\(--color-linen\)\s*50%/)
     expect(footerSkeletonBlock).not.toMatch(/var\(--color-stone\)\s*50%/)
+    expect(footerPageCss).not.toMatch(/rgb\(239 233 220 \/ 12%\)/)
   })
 })
