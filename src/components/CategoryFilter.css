@@ -1,5 +1,6 @@
 .category-filter {
-  background: rgb(0 0 0 / 3%);
+  background: var(--color-forest-slate);
+  border: 1px solid rgb(178 148 91 / 35%);
   border-radius: 12px;
   padding: 1.5rem;
   margin-bottom: 2rem;
@@ -9,7 +10,7 @@
   font-size: 1.25rem;
   margin: 0 0 1rem;
   color: var(--color-gold);
-  font-family: var(--font-primary);
+  font-family: var(--font-display);
   font-weight: 700;
 }
 
@@ -22,11 +23,11 @@
 .category-btn {
   padding: 0.6rem 1rem;
   background: transparent;
-  border: 1px solid rgb(212 175 55 / 40%);
+  border: 1px solid rgb(178 148 91 / 40%);
   border-radius: 4px;
   color: var(--color-gold);
   cursor: pointer;
-  transition: all 0.3s;
+  transition: border-color 0.3s, background-color 0.3s, color 0.3s;
   font-size: 0.85rem;
   display: flex;
   align-items: center;
@@ -47,11 +48,12 @@
 .category-btn.active {
   background: var(--color-gold);
   border-color: var(--color-gold);
-  color: #1a1a1a;
+  color: #1c1e1f;
 }
 
 .category-count {
-  background: rgb(0 0 0 / 8%);
+  background: rgb(239 233 220 / 12%);
+  color: var(--color-linen);
   padding: 0.25rem 0.5rem;
   border-radius: 12px;
   font-size: 0.85rem;
@@ -61,7 +63,8 @@
 }
 
 .category-btn.active .category-count {
-  background: rgb(0 0 0 / 15%);
+  background: rgb(28 30 31 / 15%);
+  color: #1c1e1f;
 }
 
 /* The 'All Items (106)' heading lives in HomePage.jsx (outside this change set).

@@ -205,7 +205,7 @@ describe('CategoryFilter', () => {
     expect(activeButtons[0].textContent).toContain('Furniture')
 
     const activeDecls = getDeclarations('.category-btn.active')
-    expect(activeDecls).toMatch(/color:\s*#1a1a1a/i)
+    expect(activeDecls).toMatch(/color:\s*(#1a1a1a|#1c1e1f)/i)
     expect(hasGold(activeDecls)).toBe(true)
   })
 
