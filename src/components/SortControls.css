@@ -3,8 +3,8 @@
   gap: 1rem;
   margin-bottom: 1.5rem;
   padding: 1rem 1.25rem;
-  background: var(--color-forest-slate);
-  border: 1px solid rgb(178 148 91 / 35%);
+  background: var(--color-surface);
+  border: 1px solid var(--color-tile-border);
   border-radius: 8px;
   align-items: center;
   flex-wrap: wrap;
@@ -18,11 +18,11 @@
 .search-input {
   width: 100%;
   padding: 0.7rem 1rem;
-  border: 1px solid rgb(178 148 91 / 40%);
+  border: 1px solid rgb(42 51 46 / 35%);
   border-radius: 4px;
-  background-color: rgb(28 30 31 / 25%);
-  color: var(--color-gold);
-  caret-color: var(--color-gold);
+  background-color: var(--color-linen);
+  color: var(--color-tile-text);
+  caret-color: var(--color-tile-text);
   font-weight: 700;
 
   /* 16px minimum prevents iOS Safari auto-zoom on focus (issue #111) */
@@ -36,14 +36,14 @@
 }
 
 .search-input::placeholder {
-  color: var(--color-gold);
+  color: var(--color-tile-muted);
   font-weight: 700;
   opacity: 1;
 }
 
 .search-input:focus {
-  border-color: var(--color-gold);
-  background-color: rgb(28 30 31 / 35%);
+  border-color: var(--color-forest-slate);
+  background-color: #f7f3ea;
 }
 
 .sort-box {
@@ -56,7 +56,7 @@
 .sort-label {
   /* Not a focus-zoom target; keep compact but legible (issue #111) */
   font-size: 0.8rem;
-  color: var(--color-gold);
+  color: var(--color-tile-text);
   white-space: nowrap;
   font-family: var(--font-secondary);
   font-weight: 700;
@@ -66,10 +66,10 @@
 
 .sort-select {
   padding: 0.7rem 0.8rem;
-  border: 1px solid rgb(178 148 91 / 40%);
+  border: 1px solid rgb(42 51 46 / 35%);
   border-radius: 4px;
-  background-color: rgb(28 30 31 / 25%);
-  color: var(--color-gold);
+  background-color: var(--color-linen);
+  color: var(--color-tile-text);
   font-weight: 700;
 
   /* 16px minimum prevents iOS Safari auto-zoom on focus (issue #111) */
@@ -84,8 +84,8 @@
 }
 
 .sort-select:focus {
-  border-color: var(--color-gold);
-  background-color: rgb(28 30 31 / 35%);
+  border-color: var(--color-forest-slate);
+  background-color: #f7f3ea;
 }
 
 .sort-select option {
