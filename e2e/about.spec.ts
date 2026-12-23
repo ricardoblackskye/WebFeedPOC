@@ -24,7 +24,7 @@ test.describe('About page', () => {
   })
 
   test('renders the site header with nav links', async ({ page }) => {
-    await expect(page.locator('header h1')).toContainText('Antiques Marketplace')
+    await expect(page.locator('header h1')).toContainText("L'Écrin Maison")
     // The nav is collapsed behind a hamburger on mobile (<=640px); reveal it
     // first so this assertion holds at every breakpoint (#108 responsive nav).
     await revealPrimaryNav(page)
@@ -97,7 +97,7 @@ test.describe('About page — accessibility', () => {
   test('has a single h1 (site header)', async ({ page }) => {
     const h1s = page.locator('h1')
     await expect(h1s).toHaveCount(1)
-    await expect(h1s).toContainText('Antiques Marketplace')
+    await expect(h1s).toContainText("L'Écrin Maison")
   })
 
   test('error alert has role="alert" when shown', async ({ page }) => {
