@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatPrice, isValidEmail, generateId, stripHtml, truncateWords } from './helpers'
+import { formatPrice, isValidEmail, generateId, stripHtml, truncateWords, resolveWixImageUrl } from './helpers'
 
 describe('formatPrice', () => {
   it('formats price correctly', () => {
@@ -88,5 +88,47 @@ describe('truncateWords', () => {
     const result = truncateWords(words)
     const resultWords = result.replace('...', '').trim().split(' ')
     expect(resultWords.length).toBe(50)
+  })
+})
+
+describe('resolveWixImageUrl', () => {
+  const WIX_MEDIA_BASE = ['https:', '', 'static.wixstatic.com', 'media'].join('/')
+
+  it('converts a wix:image URI to a static.wixstatic.com URL', () => {
+    expect(
+      resolveWixImageUrl('wix:image://v1/abc123~mv2.jpg/photo.jpg#originWidth=800&originHeight=600')
+    ).toBe(`${WIX_MEDIA_BASE}/abc123~mv2.jpg`)
+    expect(
+      resolveWixImageUrl('wix:image://v1/abc123~mv2.jpg#originWidth=800')
+    ).toBe(`${WIX_MEDIA_BASE}/abc123~mv2.jpg`)
+  })
+
+  it('returns http and https URLs unchanged', () => {
+    expect(resolveWixImageUrl('https://www.antiquesmarketplace.co.uk/img.png')).toBe(
+      'https://www.antiquesmarketplace.co.uk/img.png'
+    )
+  })
+
+  it('extracts url or src from object shapes', () => {
+    expect(resolveWixImageUrl({ url: 'https://www.antiquesmarketplace.co.uk/a.jpg' })).toBe(
+      'https://www.antiquesmarketplace.co.uk/a.jpg'
+    )
+    expect(resolveWixImageUrl({ src: 'https://www.antiquesmarketplace.co.uk/b.jpg' })).toBe(
+      'https://www.antiquesmarketplace.co.uk/b.jpg'
+    )
+    expect(
+      resolveWixImageUrl({
+        url: '',
+        src: 'https://www.antiquesmarketplace.co.uk/fallback.jpg',
+      })
+    ).toBe('https://www.antiquesmarketplace.co.uk/fallback.jpg')
+  })
+
+  it('returns null for empty, invalid, or unrecognized inputs', () => {
+    expect(resolveWixImageUrl(null)).toBeNull()
+    expect(resolveWixImageUrl(undefined)).toBeNull()
+    expect(resolveWixImageUrl('')).toBeNull()
+    expect(resolveWixImageUrl('not-a-valid-uri')).toBeNull()
+    expect(resolveWixImageUrl(42)).toBeNull()
   })
 })

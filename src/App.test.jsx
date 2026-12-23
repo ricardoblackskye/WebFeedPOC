@@ -337,3 +337,40 @@ describe('Cart drawer controls', () => {
     expect(cartToggle.getAttribute('aria-expanded')).toBe('false')
   })
 })
+
+describe('Footer navigation', () => {
+  it('renders the four footer menu links inside footer above the copyright text', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    const footer = document.querySelector('footer.app-footer')
+    expect(footer).not.toBeNull()
+
+    const footerNav = screen.getByRole('navigation', { name: 'Footer navigation' })
+    expect(footer.contains(footerNav)).toBe(true)
+
+    const expectedLinks = [
+      ['Terms and Conditions', '/terms-and-conditions'],
+      ['Privacy', '/privacy'],
+      ['Returns Policy', '/returns-policy'],
+      ['Contact Us', '/contact'],
+    ]
+
+    expectedLinks.forEach(([label, href]) => {
+      const link = screen.getByRole('link', { name: label })
+      expect(footerNav.contains(link)).toBe(true)
+      expect(link.getAttribute('href')).toBe(href)
+    })
+
+    const copyright = footer.querySelector('p')
+    expect(copyright).not.toBeNull()
+    expect(
+      footerNav.compareDocumentPosition(copyright) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+  })
+})

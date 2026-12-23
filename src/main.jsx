@@ -13,6 +13,8 @@ import OrderHistory from './pages/OrderHistory.jsx'
 import AboutPage from './pages/AboutPage.jsx'
 import ArchitecturePage from './pages/ArchitecturePage.jsx'
 import ReleasenotesPage from './pages/ReleasenotesPage.jsx'
+import FooterContentPage, { FOOTER_CMS_ROUTES } from './pages/FooterContentPage.jsx'
+import ContactPage from './pages/ContactPage.jsx'
 import './index.css'
 
 const queryClient = new QueryClient({
@@ -39,6 +41,20 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <Route path="about" element={<AboutPage />} />
             <Route path="architecture" element={<ArchitecturePage />} />
             <Route path="releasenotes" element={<ReleasenotesPage />} />
+            {FOOTER_CMS_ROUTES.map(({ path, pageTitle, canonicalPath, fallbackDescription }) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <FooterContentPage
+                    pageTitle={pageTitle}
+                    canonicalPath={canonicalPath}
+                    fallbackDescription={fallbackDescription}
+                  />
+                }
+              />
+            ))}
+            <Route path="contact" element={<ContactPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

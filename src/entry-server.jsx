@@ -1,7 +1,6 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
-import { StaticRouter } from 'react-router'
-import { Routes, Route } from 'react-router-dom'
+import { StaticRouter, Routes, Route } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App.jsx'
@@ -9,6 +8,8 @@ import HomePage from './pages/HomePage.jsx'
 import ProductPageWrapper from './pages/ProductPageWrapper.jsx'
 import CategoryPage from './pages/CategoryPage.jsx'
 import ArchitecturePage from './pages/ArchitecturePage.jsx'
+import FooterContentPage, { FOOTER_CMS_ROUTES } from './pages/FooterContentPage.jsx'
+import ContactPage from './pages/ContactPage.jsx'
 
 // Re-export for the prerender script to use
 export { fetchWixProducts } from './services/wixService.js'
@@ -38,6 +39,20 @@ export function render(url, data = {}) {
             <Route path="products/:slug" element={<ProductPageWrapper />} />
             <Route path="category/:categoryName" element={<CategoryPage />} />
             <Route path="architecture" element={<ArchitecturePage />} />
+            {FOOTER_CMS_ROUTES.map(({ path, pageTitle, canonicalPath, fallbackDescription }) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <FooterContentPage
+                    pageTitle={pageTitle}
+                    canonicalPath={canonicalPath}
+                    fallbackDescription={fallbackDescription}
+                  />
+                }
+              />
+            ))}
+            <Route path="contact" element={<ContactPage />} />
           </Route>
           </Routes>
         </StaticRouter>

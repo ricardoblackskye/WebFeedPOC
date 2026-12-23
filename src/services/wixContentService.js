@@ -52,3 +52,11 @@ export async function fetchCollection(collectionId) {
 export async function fetchAboutUs() {
   return fetchCollection('AboutUs')
 }
+
+/**
+ * Fetches the "FooterPages" CMS collection from the content site.
+ * Returns an array of footer content page items (Terms and Conditions, Privacy, Returns Policy, etc.).
+ */
+export async function fetchFooterPages() {
+  return fetchCollection('FooterPages')
+}

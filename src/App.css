@@ -66,6 +66,14 @@
   overflow-wrap: anywhere;
 }
 
+.footer-nav a {
+  font-family: var(--font-secondary);
+  font-size: 0.9rem;
+  color: rgb(255 255 255 / 80%);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
 .app-nav a:hover {
   opacity: 1;
 }
@@ -266,6 +274,62 @@
   color: rgb(255 255 255 / 50%);
   font-size: 0.9rem;
   overflow-wrap: break-word;
+}
+
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.footer-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.footer-nav-sep {
+  color: rgb(255 255 255 / 35%);
+  user-select: none;
+}
+
+.footer-nav a:hover,
+.footer-nav a:focus-visible {
+  color: var(--color-gold-light);
+  text-decoration: underline;
+}
+
+.footer-nav a:focus-visible {
+  outline: 2px solid var(--color-gold-light);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+@media (prefers-color-scheme: light) {
+  .app-footer {
+    border-top-color: rgb(44 36 22 / 15%);
+    color: rgb(44 36 22 / 70%);
+  }
+
+  .footer-nav-sep {
+    color: rgb(44 36 22 / 35%);
+  }
+
+  .footer-nav a {
+    color: #2c2416;
+  }
+
+  .footer-nav a:hover,
+  .footer-nav a:focus-visible {
+    color: #5c4300;
+  }
+
+  .footer-nav a:focus-visible {
+    outline-color: #5c4300;
+  }
 }
 
 /* Background-refresh progress bar */
