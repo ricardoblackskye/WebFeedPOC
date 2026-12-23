@@ -67,16 +67,25 @@
   color: #1c1e1f;
 }
 
+.product-count {
+  color: inherit;
+  font-weight: 700;
+}
+
 /* The 'All Items (106)' heading lives in HomePage.jsx (outside this change set).
    .product-count is the unique marker span rendered inside that heading, so :has()
    anchors the gold treatment to that single heading without touching HomePage. */
 .products-section h2:has(> .product-count) {
   color: var(--color-gold);
   font-weight: 700;
+  background: var(--color-forest-slate);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: 1px solid rgb(178 148 91 / 35%);
 }
 
-.product-count {
-  font-weight: 700;
+.products-section h2:has(> .product-count) .product-count {
+  color: var(--color-gold-light);
 }
 
 @media (width <= 768px) {

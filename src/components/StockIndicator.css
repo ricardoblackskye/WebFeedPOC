@@ -19,40 +19,37 @@
   line-height: 1;
 }
 
-/* In stock - green */
+/* In stock - green (Linen-first) */
 .stock-available {
-  background: rgb(34 197 94 / 15%);
-  color: #22c55e;
-  border: 1px solid rgb(34 197 94 / 30%);
+  background: rgb(22 101 52 / 10%);
+  color: #166534;
+  border: 1px solid rgb(22 101 52 / 35%);
 }
 
-/* Low stock - amber/gold warning */
+/* Low stock - Antique Brass Gold warning */
 .stock-low {
-  background: rgb(212 175 55 / 15%);
-  color: var(--color-gold);
-  border: 1px solid rgb(212 175 55 / 40%);
+  background: rgb(178 148 91 / 15%);
+  color: var(--color-accent-link);
+  border: 1px solid rgb(178 148 91 / 50%);
 }
 
 /* Out of stock - red */
 .stock-out {
-  background: rgb(239 68 68 / 15%);
-  color: #ef4444;
-  border: 1px solid rgb(239 68 68 / 30%);
+  background: rgb(185 28 28 / 10%);
+  color: #991b1b;
+  border: 1px solid rgb(185 28 28 / 35%);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   .stock-available {
-    background: rgb(34 197 94 / 10%);
-    color: #16a34a;
-  }
-
-  .stock-low {
-    background: rgb(212 175 55 / 10%);
-    color: #b8941f;
+    background: rgb(134 239 172 / 12%);
+    color: #86efac;
+    border-color: rgb(134 239 172 / 35%);
   }
 
   .stock-out {
-    background: rgb(239 68 68 / 10%);
-    color: #dc2626;
+    background: rgb(248 113 113 / 12%);
+    color: #fca5a5;
+    border-color: rgb(248 113 113 / 35%);
   }
 }

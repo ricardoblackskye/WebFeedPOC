@@ -80,7 +80,7 @@
   color: var(--color-linen);
 }
 
-.order-date {
+.order-card-header .order-date {
   color: var(--color-stone);
   font-size: 0.875rem;
   margin: 0;
