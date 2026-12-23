@@ -187,7 +187,7 @@ export default function ArchitecturePage() {
         <title>Architecture | {SITE_NAME}</title>
         <meta
           name="description"
-          content="System architecture, module map, sequence flows, and component hierarchies for Antiques Marketplace."
+          content={`System architecture, module map, sequence flows, and component hierarchies for ${SITE_NAME}.`}
         />
         <link rel="canonical" href="/architecture" />
       </Helmet>

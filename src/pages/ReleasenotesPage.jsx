@@ -17,7 +17,7 @@ export default function ReleasenotesPage() {
         <title>Release Notes | {SITE_NAME}</title>
         <meta
           name="description"
-          content="Release notes and changelog for Antiques Marketplace."
+          content={`Release notes and changelog for ${SITE_NAME}.`}
         />
         <link rel="canonical" href="/releasenotes" />
       </Helmet>
