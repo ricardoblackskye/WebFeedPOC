@@ -45,3 +45,26 @@ describe("L'Écrin Maison palette & typography tokens in src/index.css (#415)", 
     expect(indexCss).toMatch(/background-color:\s*var\(--color-bg\)/)
   })
 })
+
+describe('Warm Stone tile surface & dark-ink tokens (#417)', () => {
+  const indexCss = read('src/index.css')
+
+  it('sets --color-surface to Warm Stone and defines invariant --color-tile-* tokens', () => {
+    expect(indexCss).toMatch(/--color-surface:\s*var\(--color-stone\)/)
+    expect(indexCss).toMatch(/--color-surface-subtle:\s*rgb\(42 51 46 \/ 8%\)/)
+    expect(indexCss).toMatch(/--color-tile-text:\s*var\(--color-charcoal\)/)
+    expect(indexCss).toMatch(/--color-tile-heading:\s*var\(--color-forest-slate\)/)
+    expect(indexCss).toMatch(/--color-tile-muted:\s*#4a4f4c/i)
+    expect(indexCss).toMatch(/--color-tile-accent:\s*#5c4300/i)
+    expect(indexCss).toMatch(/--color-tile-border:\s*#bfb6a6/i)
+    expect(indexCss).toMatch(/--color-border:\s*var\(--color-tile-border\)/)
+  })
+
+  it('keeps --color-surface Warm Stone in dark mode (does not flip back to dark slate)', () => {
+    const darkBlockMatch = indexCss.match(/@media\s*\(prefers-color-scheme:\s*dark\)\s*\{[\s\S]*$/)
+    expect(darkBlockMatch).not.toBeNull()
+    const darkBlock = darkBlockMatch[0]
+    expect(darkBlock).not.toMatch(/--color-surface\s*:/)
+    expect(darkBlock).not.toMatch(/--color-surface-subtle\s*:/)
+  })
+})

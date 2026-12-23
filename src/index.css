@@ -15,15 +15,22 @@
   --color-charcoal: #1c1e1f;
   --color-stone: #d8d1c4;
 
-  /* Semantic Surface & Text Tokens (Linen-first core canvas) */
+  /* Semantic Canvas Tokens (adapt between Light Linen and Dark Charcoal) */
   --color-bg: var(--color-linen);
-  --color-surface: #f7f3ea;
-  --color-surface-subtle: rgb(42 51 46 / 5%);
   --color-text: var(--color-charcoal);
   --color-text-heading: var(--color-forest-slate);
   --color-text-muted: #4a4f4c;
-  --color-border: var(--color-stone);
+  --color-border: var(--color-tile-border);
   --color-accent-link: #5c4300;
+
+  /* Invariant Warm Stone Tile Tokens (#417 — shared across light & dark OS modes) */
+  --color-surface: var(--color-stone);
+  --color-surface-subtle: rgb(42 51 46 / 8%);
+  --color-tile-text: var(--color-charcoal);
+  --color-tile-heading: var(--color-forest-slate);
+  --color-tile-muted: #4a4f4c;
+  --color-tile-accent: #5c4300;
+  --color-tile-border: #bfb6a6;
 
   /* Responsive breakpoint scale (px) — documentation reference */
   --bp-phone-max: 479px;
@@ -106,8 +113,6 @@ button:focus-visible {
 @media (prefers-color-scheme: dark) {
   :root {
     --color-bg: var(--color-charcoal);
-    --color-surface: #252b27;
-    --color-surface-subtle: rgb(239 233 220 / 6%);
     --color-text: var(--color-linen);
     --color-text-heading: var(--color-linen);
     --color-text-muted: var(--color-stone);
