@@ -64,7 +64,7 @@ export default {
 
       const response = route
         ? await invokeVercelHandler(route.handler, request, env, route.extraQuery)
-        : new Response(JSON.stringify({ error: 'Not found' }), {
+        : new globalThis.Response(JSON.stringify({ error: 'Not found' }), {
           status: 404,
           headers: { 'content-type': 'application/json; charset=utf-8' }
         })
@@ -84,6 +84,6 @@ export default {
       return env.ASSETS.fetch(request)
     }
 
-    return new Response('Not Found', { status: 404 })
+    return new globalThis.Response('Not Found', { status: 404 })
   }
 }

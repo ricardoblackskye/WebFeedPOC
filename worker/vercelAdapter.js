@@ -82,7 +82,7 @@ export async function createVercelRequest (request, env = {}, extraQuery = {}) {
 
 export function createVercelResponse () {
   let statusCode = 200
-  const headers = new Headers()
+  const headers = new globalThis.Headers()
   let responseBody = null
 
   const res = {
@@ -128,7 +128,7 @@ export function createVercelResponse () {
       return res
     },
     toResponse () {
-      return new Response(responseBody, {
+      return new globalThis.Response(responseBody, {
         status: statusCode,
         headers
       })
@@ -146,7 +146,7 @@ export async function invokeVercelHandler (handler, request, env = {}, extraQuer
     return res.toResponse()
   } catch (error) {
     if (error instanceof InvalidJsonError) {
-      return new Response(JSON.stringify({ error: error.message }), {
+      return new globalThis.Response(JSON.stringify({ error: error.message }), {
         status: 400,
         headers: { 'content-type': 'application/json; charset=utf-8' }
       })
@@ -160,7 +160,7 @@ export async function invokeVercelHandler (handler, request, env = {}, extraQuer
       error: error instanceof Error ? error.message : String(error)
     }))
 
-    return new Response(JSON.stringify({ error: 'Internal server error' }), {
+    return new globalThis.Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,
       headers: { 'content-type': 'application/json; charset=utf-8' }
     })

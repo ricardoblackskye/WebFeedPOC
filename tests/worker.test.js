@@ -76,6 +76,7 @@ function loadWranglerConfig () {
   const withoutComments = raw
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/^\s*\/\/.*$/gm, '')
+    .replace(/,\s*([}\]])/g, '$1')
   return JSON.parse(withoutComments)
 }
 
@@ -142,7 +143,7 @@ describe('invokeVercelHandler', () => {
       res.status(200).json({ ok: true })
     }
 
-    const request = new Request('https://www.lecrinmaison.co.uk/api/wix-cart?action=update&foo=bar', {
+    const request = new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-cart?action=update&foo=bar', {
       method: 'GET',
       headers: {
         'X-Wix-Tokens': '{"accessToken":{"value":"tok"}}',
@@ -187,7 +188,7 @@ describe('invokeVercelHandler', () => {
     }
 
     for (const method of ['POST', 'PUT', 'DELETE']) {
-      const req = new Request('https://www.lecrinmaison.co.uk/api/wix-cart', {
+      const req = new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-cart', {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ method, quantity: 2 })
@@ -197,7 +198,7 @@ describe('invokeVercelHandler', () => {
       expect(await res.json()).toEqual({ received: { method, quantity: 2 } })
     }
 
-    const emptyPost = new Request('https://www.lecrinmaison.co.uk/api/wix-auth', {
+    const emptyPost = new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: '   '
@@ -216,7 +217,7 @@ describe('invokeVercelHandler', () => {
 
   it('returns 400 JSON on malformed JSON request body instead of 500', async () => {
     const handler = vi.fn()
-    const request = new Request('https://www.lecrinmaison.co.uk/api/wix-cart', {
+    const request = new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-cart', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: '{"broken":'
@@ -241,7 +242,7 @@ describe('invokeVercelHandler', () => {
       res.status(200).json({ success: true })
     }
 
-    const request = new Request('https://www.lecrinmaison.co.uk/api/wix-auth', {
+    const request = new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-auth', {
       method: 'POST'
     })
     const response = await invokeVercelHandler(handler, request)
@@ -257,7 +258,7 @@ describe('invokeVercelHandler', () => {
         throw new Error('Upstream failure')
       }
 
-      const request = new Request('https://www.lecrinmaison.co.uk/api/wix-checkout?token=secret-query', {
+      const request = new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-checkout?token=secret-query', {
         method: 'POST',
         headers: {
           'X-Wix-Tokens': 'super-secret-header-token',
@@ -523,7 +524,7 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
 
   it('routes GET /api/testapi (including trailing slash) to 200 JSON and POST /api/testapi to 405', async () => {
     const getRes = await worker.fetch(
-      new Request('https://www.lecrinmaison.co.uk/api/testapi', { method: 'GET' }),
+      new globalThis.Request('https://www.lecrinmaison.co.uk/api/testapi', { method: 'GET' }),
       {}
     )
     expect(getRes.status).toBe(200)
@@ -534,7 +535,7 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     }))
 
     const trailingRes = await worker.fetch(
-      new Request('https://www.lecrinmaison.co.uk/api/testapi/', { method: 'GET' }),
+      new globalThis.Request('https://www.lecrinmaison.co.uk/api/testapi/', { method: 'GET' }),
       {}
     )
     expect(trailingRes.status).toBe(200)
@@ -544,7 +545,7 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     }))
 
     const postRes = await worker.fetch(
-      new Request('https://www.lecrinmaison.co.uk/api/testapi', { method: 'POST' }),
+      new globalThis.Request('https://www.lecrinmaison.co.uk/api/testapi', { method: 'POST' }),
       {}
     )
     expect(postRes.status).toBe(405)
@@ -559,7 +560,7 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     wixMocks.generateVisitorTokens.mockResolvedValue(mockTokens)
 
     const okRes = await worker.fetch(
-      new Request('https://www.lecrinmaison.co.uk/api/wix-auth', { method: 'POST' }),
+      new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-auth', { method: 'POST' }),
       { WIX_CLIENT_ID: 'test-wix-client-id' }
     )
     expect(okRes.status).toBe(200)
@@ -576,7 +577,7 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     try {
       const missingRes = await worker.fetch(
-        new Request('https://www.lecrinmaison.co.uk/api/wix-auth', { method: 'POST' }),
+        new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-auth', { method: 'POST' }),
         {}
       )
       expect(missingRes.status).toBe(500)
@@ -597,7 +598,7 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     }
 
     const headerRes = await worker.fetch(
-      new Request('https://www.lecrinmaison.co.uk/api/wix-cart?action=get', {
+      new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-cart?action=get', {
         method: 'GET',
         headers: { 'X-Wix-Tokens': JSON.stringify(headerTokens) }
       }),
@@ -611,7 +612,7 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     })
 
     const cookieRes = await worker.fetch(
-      new Request('https://www.lecrinmaison.co.uk/api/wix-cart?action=get', {
+      new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-cart?action=get', {
         method: 'GET',
         headers: { Cookie: 'wix_visitor_token=ck-access; wix_refresh_token=ck-refresh' }
       }),
@@ -641,7 +642,7 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     }
 
     const addRes = await worker.fetch(
-      new Request('https://www.lecrinmaison.co.uk/api/wix-cart/add', {
+      new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-cart/add', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ productId: 'prod-42', quantity: 3 })
@@ -662,7 +663,7 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     expect(await addRes.json()).toEqual({ success: true, cart: updatedCart })
 
     const updateRes = await worker.fetch(
-      new Request('https://www.lecrinmaison.co.uk/api/wix-cart/update', {
+      new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-cart/update', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ lineItemId: 'li-2', newQuantity: 5 })
@@ -675,7 +676,7 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     ])
 
     const removeRes = await worker.fetch(
-      new Request('https://www.lecrinmaison.co.uk/api/wix-cart/remove', {
+      new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-cart/remove', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ lineItemId: 'li-2' })
@@ -686,7 +687,7 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     expect(wixMocks.removeLineItemsFromCurrentCart).toHaveBeenCalledWith(['li-2'])
 
     const clearRes = await worker.fetch(
-      new Request('https://www.lecrinmaison.co.uk/api/wix-cart/clear', {
+      new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-cart/clear', {
         method: 'DELETE'
       }),
       env
@@ -713,7 +714,7 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     }
 
     const checkoutRes = await worker.fetch(
-      new Request('https://www.lecrinmaison.co.uk/api/wix-checkout', {
+      new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({})
@@ -737,7 +738,7 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     })
 
     const orderRes = await worker.fetch(
-      new Request('https://www.lecrinmaison.co.uk/api/wix-checkout/order?orderId=ord-1', {
+      new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-checkout/order?orderId=ord-1', {
         method: 'GET'
       }),
       env
@@ -747,7 +748,7 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     expect(await orderRes.json()).toEqual({ success: true, order: { _id: 'ord-1' } })
 
     const ordersRes = await worker.fetch(
-      new Request('https://www.lecrinmaison.co.uk/api/wix-checkout/orders?limit=5&offset=2', {
+      new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-checkout/orders?limit=5&offset=2', {
         method: 'GET'
       }),
       env
@@ -772,7 +773,7 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
 
     for (const pathname of ['/api/unknown', '/api']) {
       const response = await worker.fetch(
-        new Request(`https://www.lecrinmaison.co.uk${pathname}`, { method: 'GET' }),
+        new globalThis.Request(`https://www.lecrinmaison.co.uk${pathname}`, { method: 'GET' }),
         env
       )
       expect(response.status).toBe(404)
@@ -784,12 +785,12 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
   })
 
   it('delegates non-/api/* requests to env.ASSETS.fetch and returns 404 when ASSETS is absent', async () => {
-    const assetResponse = new Response('<html>About</html>', {
+    const assetResponse = new globalThis.Response('<html>About</html>', {
       status: 200,
       headers: { 'content-type': 'text/html' }
     })
     const assetsFetch = vi.fn().mockResolvedValue(assetResponse)
-    const request = new Request('https://www.lecrinmaison.co.uk/about', { method: 'GET' })
+    const request = new globalThis.Request('https://www.lecrinmaison.co.uk/about', { method: 'GET' })
 
     const response = await worker.fetch(request, { ASSETS: { fetch: assetsFetch } })
     expect(assetsFetch).toHaveBeenCalledTimes(1)
@@ -804,7 +805,7 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
   it('emits structured JSON observability log on /api/* requests without logging secrets, cookies, or tokens', async () => {
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
     try {
-      const request = new Request('https://www.lecrinmaison.co.uk/api/testapi?token=secret-query-token', {
+      const request = new globalThis.Request('https://www.lecrinmaison.co.uk/api/testapi?token=secret-query-token', {
         method: 'GET',
         headers: {
           'X-Wix-Tokens': 'secret-header-tokens',
