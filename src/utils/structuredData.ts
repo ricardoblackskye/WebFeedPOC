@@ -5,8 +5,8 @@
 
 import { stripHtml } from './helpers'
 
-const SITE_NAME = 'Antiques Marketplace'
-const SITE_URL = 'https://www.antiquesmarketplace.co.uk' // Update with real domain
+const SITE_NAME = "L'Écrin Maison"
+const SITE_URL = 'https://www.lecrinmaison.co.uk'
 
 export { SITE_NAME, SITE_URL }
 
@@ -165,7 +165,7 @@ export function generateOrganizationSchema (): OrganizationSchema {
     '@type': 'Organization',
     name: SITE_NAME,
     url: SITE_URL,
-    description: 'Discover unique antiques and vintage treasures. Curated collection of furniture, timepieces, decorative arts, and more.'
+    description: "Curated 18th & 19th century antiques, homeware, and objects of curiosity from L'Écrin Maison."
   }
 }
 

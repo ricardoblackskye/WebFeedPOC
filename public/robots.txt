@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://www.antiquesmarketplace.co.uk/sitemap.xml
+Sitemap: https://www.lecrinmaison.co.uk/sitemap.xml

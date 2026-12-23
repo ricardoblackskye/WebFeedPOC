@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" role="img" aria-label="L'Écrin Maison — Curated Antiques and Homeware">
+  <defs>
+    <path id="topArcLight" d="M 38,110 A 72,72 0 1,1 182,110" />
+    <path id="bottomArcLight" d="M 34,112 A 76,76 0 0,0 186,112" />
+  </defs>
+  <circle cx="110" cy="110" r="102" fill="#efe9dc" stroke="#b2945b" stroke-width="4" />
+  <circle cx="110" cy="110" r="94" fill="none" stroke="#b2945b" stroke-width="1.5" />
+  <circle cx="110" cy="110" r="56" fill="none" stroke="#b2945b" stroke-width="1.5" />
+  <text fill="#2a332e" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="600" letter-spacing="2.8">
+    <textPath href="#topArcLight" startOffset="50%" text-anchor="middle">L'ÉCRIN MAISON</textPath>
+  </text>
+  <text fill="#2a332e" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.6">
+    <textPath href="#bottomArcLight" startOffset="50%" text-anchor="middle">CURATED ANTIQUES &amp; HOMEWARE</textPath>
+  </text>
+  <path d="M110 66 L112.5 72 L118.5 74.5 L112.5 77 L110 83 L107.5 77 L101.5 74.5 L107.5 72 Z" fill="#b2945b" />
+  <path d="M110 137 L112.5 143 L118.5 145.5 L112.5 148 L110 154 L107.5 148 L101.5 145.5 L107.5 143 Z" fill="#b2945b" />
+  <path d="M40 105 L41.8 109.2 L46 111 L41.8 112.8 L40 117 L38.2 112.8 L34 111 L38.2 109.2 Z" fill="#b2945b" />
+  <path d="M180 105 L181.8 109.2 L186 111 L181.8 112.8 L180 117 L178.2 112.8 L174 111 L178.2 109.2 Z" fill="#b2945b" />
+  <text x="110" y="124" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="500" fill="#2a332e" letter-spacing="1">L'É</text>
+</svg>

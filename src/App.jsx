@@ -72,52 +72,76 @@ function App({ initialProducts }) {
         <output className="refresh-bar" aria-label="Refreshing products" />
       )}
       <Helmet>
-        <title>{SITE_NAME} — Discover Unique Antiques &amp; Vintage Treasures</title>
-        <meta name="description" content="Browse our curated collection of authentic antiques and vintage treasures. Furniture, timepieces, decorative arts, ceramics, and more. Free delivery on selected items." />
+        <title>{SITE_NAME} — Curated Antiques, Homeware &amp; Objects of Curiosity</title>
+        <meta name="description" content="Discover curated 18th & 19th century antiques, homeware, and objects of curiosity from L'Écrin Maison." />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href="/" />
         <meta property="og:site_name" content={SITE_NAME} />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content={`${SITE_NAME} — Discover Unique Antiques & Vintage Treasures`} />
-        <meta property="og:description" content="Browse our curated collection of authentic antiques and vintage treasures. Furniture, timepieces, decorative arts, ceramics, and more." />
+        <meta property="og:title" content={`${SITE_NAME} — Curated Antiques, Homeware & Objects of Curiosity`} />
+        <meta property="og:description" content="Discover curated antiques, homeware, and objects of curiosity from L'Écrin Maison." />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={SITE_NAME} />
-        <meta name="twitter:description" content="Discover unique antiques and vintage treasures." />
+        <meta name="twitter:description" content="Curated antiques, homeware, and objects of curiosity." />
         <script type="application/ld+json">{JSON.stringify(orgSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(webSiteSchema)}</script>
       </Helmet>
 
       <header className="app-header">
-        <Link to="/" className="app-header-link">
-          <h1>Antiques Marketplace</h1>
-          <p>Discover unique treasures from the past</p>
-        </Link>
-        <button
-          type="button"
-          className="nav-toggle"
-          aria-expanded={navOpen}
-          aria-controls="primary-nav"
-          aria-label="Toggle navigation menu"
-          onClick={() => setNavOpen((open) => !open)}
-        >
-          &#9776;
-        </button>
-        <button
-          type="button"
-          className="cart-btn"
-          aria-expanded={cartDrawerOpen}
-          aria-controls="cart-drawer"
-          aria-label={`Cart, ${totalCartItems} item${totalCartItems === 1 ? '' : 's'}`}
-          onClick={() => setCartDrawerOpen((open) => !open)}
-        >
-          <span aria-hidden="true">&#128722;</span>
-          <span className="cart-badge" aria-hidden="true">{totalCartItems}</span>
-        </button>
-        <nav id="primary-nav" className="app-nav" data-open={navOpen} aria-label="Site navigation">
-          <Link to="/">Shop</Link>
-          <Link to="/about">About</Link>
-          <Link to="/architecture">Architecture</Link>
-        </nav>
+        <div className="app-header-banner">
+          <Link to="/" className="app-header-link">
+            <img
+              src="/images/logo-seal.svg"
+              alt=""
+              width="72"
+              height="72"
+              className="brand-seal"
+              aria-hidden="true"
+            />
+            <div className="brand-title-group">
+              <h1 className="brand-wordmark-heading">
+                <img
+                  src="/images/brand-wordmark.png"
+                  alt=""
+                  width="974"
+                  height="238"
+                  className="brand-wordmark"
+                  aria-hidden="true"
+                />
+                <span className="sr-only">L&apos;Écrin Maison</span>
+              </h1>
+              <p>Curated Antiques · Homeware · Objects of Curiosity</p>
+            </div>
+          </Link>
+          <div className="header-actions">
+            <button
+              type="button"
+              className="nav-toggle"
+              aria-expanded={navOpen}
+              aria-controls="primary-nav"
+              aria-label="Toggle navigation menu"
+              onClick={() => setNavOpen((open) => !open)}
+            >
+              &#9776;
+            </button>
+            <button
+              type="button"
+              className="cart-btn"
+              aria-expanded={cartDrawerOpen}
+              aria-controls="cart-drawer"
+              aria-label={`Cart, ${totalCartItems} item${totalCartItems === 1 ? '' : 's'}`}
+              onClick={() => setCartDrawerOpen((open) => !open)}
+            >
+              <span aria-hidden="true">&#128722;</span>
+              <span className="cart-badge" aria-hidden="true">{totalCartItems}</span>
+            </button>
+          </div>
+          <nav id="primary-nav" className="app-nav" data-open={navOpen} aria-label="Site navigation">
+            <Link to="/">Shop</Link>
+            <Link to="/about">About</Link>
+            <Link to="/architecture">Architecture</Link>
+          </nav>
+        </div>
       </header>
 
       <main className="app-main">

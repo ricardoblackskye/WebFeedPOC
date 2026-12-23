@@ -2,31 +2,31 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: 1rem 0 4rem;
-  color: #2c2416;
+  color: var(--color-text);
 }
 
 .architecture-h1 {
   font-size: 2.5rem;
-  font-family: var(--font-primary);
-  color: #2c2416;
+  font-family: var(--font-display);
+  color: var(--color-text-heading);
   margin: 0 0 1rem;
   font-weight: 600;
 }
 
 .architecture-h2 {
   font-size: 1.8rem;
-  font-family: var(--font-primary);
-  color: #2c2416;
+  font-family: var(--font-display);
+  color: var(--color-text-heading);
   margin: 2.5rem 0 1rem;
-  border-bottom: 2px solid rgb(212 175 55 / 30%);
+  border-bottom: 2px solid rgb(178 148 91 / 35%);
   padding-bottom: 0.5rem;
   font-weight: 600;
 }
 
 .architecture-h3 {
   font-size: 1.3rem;
-  font-family: var(--font-primary);
-  color: #2c2416;
+  font-family: var(--font-display);
+  color: var(--color-text-heading);
   margin: 1.5rem 0 0.75rem;
   font-weight: 600;
 }
@@ -35,14 +35,14 @@
   font-family: var(--font-secondary);
   font-size: 1rem;
   line-height: 1.7;
-  color: #2c2416;
+  color: var(--color-text);
   margin: 0 0 1rem;
 }
 
 .architecture-hr {
   border: 0;
   height: 1px;
-  background: rgb(212 175 55 / 20%);
+  background: var(--color-border);
   margin: 2.5rem 0;
 }
 
@@ -50,8 +50,8 @@
   overflow-x: auto;
   margin: 1.5rem 0;
   border-radius: 8px;
-  border: 1px solid rgb(212 175 55 / 30%);
-  background: #faf8f3;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .architecture-table {
@@ -63,17 +63,17 @@
 }
 
 .architecture-table th {
-  background: rgb(212 175 55 / 15%);
-  color: #2c2416;
+  background: rgb(178 148 91 / 16%);
+  color: var(--color-text-heading);
   padding: 0.75rem 1rem;
   font-weight: 700;
-  border-bottom: 2px solid rgb(212 175 55 / 40%);
+  border-bottom: 2px solid rgb(178 148 91 / 40%);
 }
 
 .architecture-table td {
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid rgb(212 175 55 / 15%);
-  color: #2c2416;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
 }
 
 .architecture-table tr:last-child td {
@@ -83,13 +83,13 @@
 .architecture-chart-container {
   margin: 1.5rem 0 2rem;
   padding: 1.5rem;
-  background: #faf8f3;
-  border: 1px solid rgb(212 175 55 / 40%);
+  background: var(--color-surface);
+  border: 1px solid rgb(178 148 91 / 40%);
   border-radius: 8px;
   overflow-x: auto;
   display: flex;
   justify-content: center;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 3%);
+  box-shadow: 0 4px 12px rgb(28 30 31 / 6%);
 }
 
 .mermaid-svg-wrapper {
@@ -105,12 +105,12 @@
 
 .mermaid-code-fallback {
   width: 100%;
-  background: rgb(0 0 0 / 3%);
+  background: var(--color-surface-subtle);
   padding: 1rem;
   border-radius: 4px;
   font-family: monospace;
   font-size: 0.85rem;
-  color: #2c2416;
+  color: var(--color-text);
   overflow-x: auto;
   white-space: pre;
 }

@@ -119,13 +119,13 @@ function loadMermaidCDN() {
               startOnLoad: false,
               theme: 'neutral',
               themeVariables: {
-                primaryColor: '#faf8f3',
-                primaryTextColor: '#2c2416',
-                primaryBorderColor: '#D4AF37',
-                lineColor: '#B8941F',
-                secondaryColor: '#f4ece1',
+                primaryColor: '#f7f3ea',
+                primaryTextColor: '#1c1e1f',
+                primaryBorderColor: '#b2945b',
+                lineColor: '#977942',
+                secondaryColor: '#efe9dc',
                 tertiaryColor: '#fff',
-                fontFamily: 'Lato, sans-serif',
+                fontFamily: 'Montserrat, sans-serif',
               },
               securityLevel: 'loose',
             })
@@ -187,7 +187,7 @@ export default function ArchitecturePage() {
         <title>Architecture | {SITE_NAME}</title>
         <meta
           name="description"
-          content="System architecture, module map, sequence flows, and component hierarchies for Antiques Marketplace."
+          content={`System architecture, module map, sequence flows, and component hierarchies for ${SITE_NAME}.`}
         />
         <link rel="canonical" href="/architecture" />
       </Helmet>

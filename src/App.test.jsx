@@ -35,8 +35,10 @@ describe('App Integration Tests', () => {
 
     renderApp()
 
-    expect(screen.getByText('Antiques Marketplace')).toBeDefined()
-    expect(screen.getByText('Discover unique treasures from the past')).toBeDefined()
+    expect(screen.getByRole('heading', { level: 1, name: /L'Écrin Maison/i })).toBeDefined()
+    expect(screen.getByText(/Curated Antiques · Homeware · Objects of Curiosity/i)).toBeDefined()
+    expect(document.querySelector('img[src="/images/logo-seal.svg"]')).not.toBeNull()
+    expect(document.querySelector('img[src="/images/brand-wordmark.png"]')).not.toBeNull()
     expect(screen.getByText('Shopping Cart')).toBeDefined()
   })
 

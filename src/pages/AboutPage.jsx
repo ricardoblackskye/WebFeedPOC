@@ -16,7 +16,7 @@ function AboutPage() {
     <div className="about-page">
       <Helmet>
         <title>About Us | {SITE_NAME}</title>
-        <meta name="description" content="Learn more about Antiques Marketplace — our story, our passion for antiques, and the team behind the collection." />
+        <meta name="description" content={`Learn more about ${SITE_NAME} — our story, our passion for curated antiques, homeware, and objects of curiosity, and the team behind the collection.`} />
         <link rel="canonical" href="/about" />
       </Helmet>
 

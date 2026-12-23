@@ -2,6 +2,10 @@
   display: flex;
   gap: 1rem;
   margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--color-forest-slate);
+  border: 1px solid rgb(178 148 91 / 35%);
+  border-radius: 8px;
   align-items: center;
   flex-wrap: wrap;
 }
@@ -14,9 +18,9 @@
 .search-input {
   width: 100%;
   padding: 0.7rem 1rem;
-  border: 1px solid rgb(212 175 55 / 30%);
+  border: 1px solid rgb(178 148 91 / 40%);
   border-radius: 4px;
-  background-color: rgb(0 0 0 / 2%);
+  background-color: rgb(28 30 31 / 25%);
   color: var(--color-gold);
   caret-color: var(--color-gold);
   font-weight: 700;
@@ -27,7 +31,7 @@
   /* WCAG 2.5.5: touch targets must be at least 44x44px */
   min-height: 44px;
   outline: none;
-  transition: border-color 0.3s;
+  transition: border-color 0.3s, background-color 0.3s;
   font-family: var(--font-secondary);
 }
 
@@ -39,7 +43,7 @@
 
 .search-input:focus {
   border-color: var(--color-gold);
-  background-color: rgb(0 0 0 / 4%);
+  background-color: rgb(28 30 31 / 35%);
 }
 
 .sort-box {
@@ -62,9 +66,9 @@
 
 .sort-select {
   padding: 0.7rem 0.8rem;
-  border: 1px solid rgb(212 175 55 / 30%);
+  border: 1px solid rgb(178 148 91 / 40%);
   border-radius: 4px;
-  background-color: rgb(0 0 0 / 2%);
+  background-color: rgb(28 30 31 / 25%);
   color: var(--color-gold);
   font-weight: 700;
 
@@ -75,17 +79,18 @@
   min-height: 44px;
   cursor: pointer;
   outline: none;
-  transition: border-color 0.3s;
+  transition: border-color 0.3s, background-color 0.3s;
   font-family: var(--font-secondary);
 }
 
 .sort-select:focus {
   border-color: var(--color-gold);
+  background-color: rgb(28 30 31 / 35%);
 }
 
 .sort-select option {
-  background-color: #faf8f3;
-  color: #2c2416;
+  background-color: var(--color-linen);
+  color: var(--color-charcoal);
 }
 
 /* Issue #111 — phone tier (<=479px, per src/App.css breakpoint convention):

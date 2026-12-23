@@ -12,7 +12,7 @@ import { build } from 'vite'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
-const SITE_URL = 'https://www.antiquesmarketplace.co.uk'
+const SITE_URL = 'https://www.lecrinmaison.co.uk'
 
 // ── helpers ──────────────────────────────────────────────────────
 

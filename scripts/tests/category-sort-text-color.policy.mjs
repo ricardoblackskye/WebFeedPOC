@@ -70,7 +70,7 @@ test('CategoryFilter active button retains clear high contrast with gold backgro
   );
   assert.match(
     activeBlock,
-    /color:\s*(#1a1a1a|#000|#2c2416)/,
+    /color:\s*(#1a1a1a|#1c1e1f|#000|#2c2416)/,
     'expected .category-btn.active to have high-contrast dark text on gold',
   );
 });

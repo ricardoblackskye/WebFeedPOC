@@ -12,10 +12,10 @@
   border: 1px solid var(--color-gold);
   border-radius: 4px;
   background-color: transparent;
-  color: var(--color-gold);
+  color: var(--color-accent-link);
   font-size: 0.85rem;
   cursor: pointer;
-  transition: all 0.3s;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
   font-family: var(--font-secondary);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -29,7 +29,7 @@
 
 .pagination-btn:hover:not(:disabled) {
   background-color: var(--color-gold);
-  color: #1a1a1a;
+  color: var(--color-charcoal);
   border-color: var(--color-gold);
 }
 
@@ -48,10 +48,10 @@
   border: 1px solid var(--color-gold);
   border-radius: 4px;
   background-color: transparent;
-  color: var(--color-gold);
+  color: var(--color-accent-link);
   font-size: 0.9rem;
   cursor: pointer;
-  transition: all 0.3s;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
   font-family: var(--font-secondary);
   text-transform: none;
   letter-spacing: normal;
@@ -60,19 +60,19 @@
 
 .pagination-page:hover {
   background-color: var(--color-gold);
-  color: #1a1a1a;
+  color: var(--color-charcoal);
   border-color: var(--color-gold);
 }
 
 .pagination-page.active {
   background-color: var(--color-gold);
   border-color: var(--color-gold);
-  color: #1a1a1a;
+  color: var(--color-charcoal);
   font-weight: 600;
 }
 
 .pagination-ellipsis {
   width: 36px;
   text-align: center;
-  color: rgb(255 255 255 / 40%);
+  color: var(--color-text-muted);
 }

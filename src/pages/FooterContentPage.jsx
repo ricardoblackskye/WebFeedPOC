@@ -13,19 +13,19 @@ export const FOOTER_CMS_ROUTES = [
     path: 'terms-and-conditions',
     pageTitle: 'Terms and Conditions',
     canonicalPath: '/terms-and-conditions',
-    fallbackDescription: 'Terms and conditions for shopping with Antiques Marketplace.',
+    fallbackDescription: `Terms and conditions for shopping with ${SITE_NAME}.`,
   },
   {
     path: 'privacy',
     pageTitle: 'Privacy',
     canonicalPath: '/privacy',
-    fallbackDescription: 'How Antiques Marketplace collects and protects your privacy.',
+    fallbackDescription: `How ${SITE_NAME} collects and protects your privacy.`,
   },
   {
     path: 'returns-policy',
     pageTitle: 'Returns Policy',
     canonicalPath: '/returns-policy',
-    fallbackDescription: 'Returns and refunds policy for Antiques Marketplace orders.',
+    fallbackDescription: `Returns and refunds policy for ${SITE_NAME} orders.`,
   },
 ]
 
