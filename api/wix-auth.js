@@ -21,10 +21,9 @@ export default async function handler(req, res) {
     const clientId = req.env?.WIX_CLIENT_ID ?? process.env.WIX_CLIENT_ID
     
     if (!clientId) {
-      console.error('Wix client ID not configured')
+      console.error('WIX_CLIENT_ID environment variable not set')
       return res.status(500).json({ 
-        error: 'Wix configuration missing',
-        details: 'WIX_CLIENT_ID environment variable not set. Set WIX_CLIENT_ID in your deployment runtime environment (without VITE_ prefix)'
+        error: 'Wix backend not configured'
       })
     }
 

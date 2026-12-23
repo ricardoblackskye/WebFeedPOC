@@ -18,7 +18,8 @@ function createWixClient(tokens, env) {
   const clientId = env?.WIX_CLIENT_ID ?? process.env.WIX_CLIENT_ID
   
   if (!clientId) {
-    throw new Error('WIX_CLIENT_ID environment variable not set. Set WIX_CLIENT_ID in your deployment runtime environment (without VITE_ prefix)')
+    console.error('WIX_CLIENT_ID environment variable not set')
+    throw new Error('Wix backend not configured')
   }
 
   return createClient({

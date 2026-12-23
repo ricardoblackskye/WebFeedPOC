@@ -382,6 +382,39 @@ describe('Wix API handlers — request-scoped req.env & safe body access (#414)'
         expiresAt: expect.any(Number)
       })
     })
+    it('returns generic 500 JSON without leaking env-var names when WIX_CLIENT_ID is missing', async () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+      try {
+        const authRes = createVercelResponse()
+        await wixAuthHandler({ method: 'POST', headers: {}, body: {}, env: {} }, authRes)
+        const authResponse = authRes.toResponse()
+        const authBody = JSON.stringify(await authResponse.json())
+        expect(authResponse.status).toBe(500)
+        expect(authBody).toContain('not configured')
+        expect(authBody).not.toContain('WIX_CLIENT_ID')
+        expect(authBody).not.toContain('VITE_')
+
+        const cartRes = createVercelResponse()
+        await wixCartHandler({ method: 'GET', headers: {}, cookies: {}, query: { action: 'get' }, body: {}, env: {} }, cartRes)
+        const cartResponse = cartRes.toResponse()
+        const cartBody = JSON.stringify(await cartResponse.json())
+        expect(cartResponse.status).toBe(500)
+        expect(cartBody).toContain('not configured')
+        expect(cartBody).not.toContain('WIX_CLIENT_ID')
+        expect(cartBody).not.toContain('VITE_')
+
+        const checkoutRes = createVercelResponse()
+        await wixCheckoutHandler({ method: 'POST', url: '/api/wix-checkout', headers: {}, cookies: {}, query: {}, body: {}, env: {} }, checkoutRes)
+        const checkoutResponse = checkoutRes.toResponse()
+        const checkoutBody = JSON.stringify(await checkoutResponse.json())
+        expect(checkoutResponse.status).toBe(500)
+        expect(checkoutBody).toContain('not configured')
+        expect(checkoutBody).not.toContain('WIX_CLIENT_ID')
+        expect(checkoutBody).not.toContain('VITE_')
+      } finally {
+        errorSpy.mockRestore()
+      }
+    })
   })
 
   describe('api/wix-cart.js', () => {
@@ -450,6 +483,76 @@ describe('Wix API handlers — request-scoped req.env & safe body access (#414)'
         expect(response.status).toBe(400)
         expect(await response.json()).toEqual({ error: expectedError })
       }
+    })
+    it('validates positive integer quantities, non-empty string IDs, and plain object options', async () => {
+      const invalidQuantities = [0, -1, 1.5, 'abc', '2.5', '', null]
+      for (const badQty of invalidQuantities) {
+        const addRes = createVercelResponse()
+        await wixCartHandler({
+          method: 'POST',
+          headers: {},
+          cookies: {},
+          query: { action: 'add' },
+          body: { productId: 'prod-1', quantity: badQty },
+          env: { WIX_CLIENT_ID: 'test-wix-client-id' }
+        }, addRes)
+        expect(addRes.toResponse().status).toBe(400)
+        expect(await addRes.toResponse().json()).toEqual({ error: 'Quantity must be a positive integer' })
+
+        const updateRes = createVercelResponse()
+        await wixCartHandler({
+          method: 'PUT',
+          headers: {},
+          cookies: {},
+          query: { action: 'update' },
+          body: { lineItemId: 'li-1', newQuantity: badQty },
+          env: { WIX_CLIENT_ID: 'test-wix-client-id' }
+        }, updateRes)
+        expect(updateRes.toResponse().status).toBe(400)
+        expect(await updateRes.toResponse().json()).toEqual({ error: 'Quantity must be a positive integer' })
+      }
+
+      for (const badId of ['   ', 123, { id: 'x' }]) {
+        const addRes = createVercelResponse()
+        await wixCartHandler({
+          method: 'POST',
+          headers: {},
+          cookies: {},
+          query: { action: 'add' },
+          body: { productId: badId, quantity: 1 },
+          env: { WIX_CLIENT_ID: 'test-wix-client-id' }
+        }, addRes)
+        expect(addRes.toResponse().status).toBe(400)
+
+        const removeRes = createVercelResponse()
+        await wixCartHandler({
+          method: 'DELETE',
+          headers: {},
+          cookies: {},
+          query: { action: 'remove' },
+          body: { lineItemId: badId },
+          env: { WIX_CLIENT_ID: 'test-wix-client-id' }
+        }, removeRes)
+        expect(removeRes.toResponse().status).toBe(400)
+      }
+
+      for (const badOptions of [['arr'], 'str', null]) {
+        const addRes = createVercelResponse()
+        await wixCartHandler({
+          method: 'POST',
+          headers: {},
+          cookies: {},
+          query: { action: 'add' },
+          body: { productId: 'prod-1', quantity: 1, options: badOptions },
+          env: { WIX_CLIENT_ID: 'test-wix-client-id' }
+        }, addRes)
+        expect(addRes.toResponse().status).toBe(400)
+        expect(await addRes.toResponse().json()).toEqual({ error: 'Options must be an object' })
+      }
+
+      expect(wixMocks.addToCurrentCart).not.toHaveBeenCalled()
+      expect(wixMocks.updateCurrentCartLineItemQuantity).not.toHaveBeenCalled()
+      expect(wixMocks.removeLineItemsFromCurrentCart).not.toHaveBeenCalled()
     })
   })
 
@@ -581,9 +684,9 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
         {}
       )
       expect(missingRes.status).toBe(500)
-      expect(await missingRes.json()).toEqual(expect.objectContaining({
-        error: 'Wix configuration missing'
-      }))
+      expect(await missingRes.json()).toEqual({
+        error: 'Wix backend not configured'
+      })
     } finally {
       errorSpy.mockRestore()
     }
