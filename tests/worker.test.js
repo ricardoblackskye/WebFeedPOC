@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseCookies, createVercelResponse, invokeVercelHandler } from '../worker/vercelAdapter.js'
+import worker from '../worker/index.js'
 import wixAuthHandler from '../api/wix-auth.js'
 import wixCartHandler from '../api/wix-cart.js'
 import wixCheckoutHandler from '../api/wix-checkout.js'
@@ -495,5 +496,343 @@ describe('Wix API handlers — request-scoped req.env & safe body access (#414)'
         checkoutUrl: 'https://checkout.wix.com/session/chk-123'
       })
     })
+  })
+})
+
+describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
+  const originalEnv = {}
+  const envKeys = ['WIX_CLIENT_ID', 'VITE_WIX_STORES_APP_ID', 'WIX_SITE_URL']
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    for (const key of envKeys) {
+      originalEnv[key] = process.env[key]
+      delete process.env[key]
+    }
+  })
+
+  afterEach(() => {
+    for (const key of envKeys) {
+      if (originalEnv[key] === undefined) {
+        delete process.env[key]
+      } else {
+        process.env[key] = originalEnv[key]
+      }
+    }
+  })
+
+  it('routes GET /api/testapi (including trailing slash) to 200 JSON and POST /api/testapi to 405', async () => {
+    const getRes = await worker.fetch(
+      new Request('https://www.lecrinmaison.co.uk/api/testapi', { method: 'GET' }),
+      {}
+    )
+    expect(getRes.status).toBe(200)
+    expect(await getRes.json()).toEqual(expect.objectContaining({
+      success: true,
+      message: 'TestAPI is working',
+      version: '1.0.0'
+    }))
+
+    const trailingRes = await worker.fetch(
+      new Request('https://www.lecrinmaison.co.uk/api/testapi/', { method: 'GET' }),
+      {}
+    )
+    expect(trailingRes.status).toBe(200)
+    expect(await trailingRes.json()).toEqual(expect.objectContaining({
+      success: true,
+      message: 'TestAPI is working'
+    }))
+
+    const postRes = await worker.fetch(
+      new Request('https://www.lecrinmaison.co.uk/api/testapi', { method: 'POST' }),
+      {}
+    )
+    expect(postRes.status).toBe(405)
+    expect(await postRes.json()).toEqual({ error: 'Method not allowed' })
+  })
+
+  it('routes POST /api/wix-auth to 200 JSON with 2 separate Set-Cookie headers, and 500 when WIX_CLIENT_ID is missing', async () => {
+    const mockTokens = {
+      accessToken: { value: 'worker-access-token', expiresAt: 1999999999 },
+      refreshToken: { value: 'worker-refresh-token', role: 'visitor' }
+    }
+    wixMocks.generateVisitorTokens.mockResolvedValue(mockTokens)
+
+    const okRes = await worker.fetch(
+      new Request('https://www.lecrinmaison.co.uk/api/wix-auth', { method: 'POST' }),
+      { WIX_CLIENT_ID: 'test-wix-client-id' }
+    )
+    expect(okRes.status).toBe(200)
+    expect(await okRes.json()).toEqual({
+      success: true,
+      tokens: mockTokens,
+      expiresAt: expect.any(Number)
+    })
+    const setCookies = okRes.headers.getSetCookie()
+    expect(setCookies).toHaveLength(2)
+    expect(setCookies[0]).toContain('wix_visitor_token=worker-access-token')
+    expect(setCookies[1]).toContain('wix_refresh_token=worker-refresh-token')
+
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const missingRes = await worker.fetch(
+        new Request('https://www.lecrinmaison.co.uk/api/wix-auth', { method: 'POST' }),
+        {}
+      )
+      expect(missingRes.status).toBe(500)
+      expect(await missingRes.json()).toEqual(expect.objectContaining({
+        error: 'Wix configuration missing'
+      }))
+    } finally {
+      errorSpy.mockRestore()
+    }
+  })
+
+  it('routes GET /api/wix-cart?action=get and forwards X-Wix-Tokens header or Cookie header', async () => {
+    const cart = { lineItems: [{ _id: 'li-1', quantity: 1 }] }
+    wixMocks.getCurrentCart.mockResolvedValue(cart)
+    const headerTokens = {
+      accessToken: { value: 'hdr-access', expiresAt: 1999999999 },
+      refreshToken: { value: 'hdr-refresh', role: 'visitor' }
+    }
+
+    const headerRes = await worker.fetch(
+      new Request('https://www.lecrinmaison.co.uk/api/wix-cart?action=get', {
+        method: 'GET',
+        headers: { 'X-Wix-Tokens': JSON.stringify(headerTokens) }
+      }),
+      { WIX_CLIENT_ID: 'test-wix-client-id' }
+    )
+    expect(headerRes.status).toBe(200)
+    expect(await headerRes.json()).toEqual({ success: true, cart })
+    expect(wixMocks.OAuthStrategy).toHaveBeenLastCalledWith({
+      clientId: 'test-wix-client-id',
+      tokens: headerTokens
+    })
+
+    const cookieRes = await worker.fetch(
+      new Request('https://www.lecrinmaison.co.uk/api/wix-cart?action=get', {
+        method: 'GET',
+        headers: { Cookie: 'wix_visitor_token=ck-access; wix_refresh_token=ck-refresh' }
+      }),
+      { WIX_CLIENT_ID: 'test-wix-client-id' }
+    )
+    expect(cookieRes.status).toBe(200)
+    expect(await cookieRes.json()).toEqual({ success: true, cart })
+    expect(wixMocks.OAuthStrategy).toHaveBeenLastCalledWith({
+      clientId: 'test-wix-client-id',
+      tokens: {
+        accessToken: 'ck-access',
+        refreshToken: 'ck-refresh'
+      }
+    })
+  })
+
+  it('maps /api/wix-cart/add, /update, /remove, and /clear sub-paths to cart actions', async () => {
+    const updatedCart = { lineItems: [{ _id: 'li-2', quantity: 3 }] }
+    wixMocks.addToCurrentCart.mockResolvedValue({ cart: updatedCart })
+    wixMocks.updateCurrentCartLineItemQuantity.mockResolvedValue({ cart: updatedCart })
+    wixMocks.removeLineItemsFromCurrentCart.mockResolvedValue({ cart: { lineItems: [] } })
+    wixMocks.deleteCurrentCart.mockResolvedValue({})
+
+    const env = {
+      WIX_CLIENT_ID: 'test-wix-client-id',
+      VITE_WIX_STORES_APP_ID: 'test-stores-app-id'
+    }
+
+    const addRes = await worker.fetch(
+      new Request('https://www.lecrinmaison.co.uk/api/wix-cart/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: 'prod-42', quantity: 3 })
+      }),
+      env
+    )
+    expect(addRes.status).toBe(200)
+    expect(wixMocks.addToCurrentCart).toHaveBeenCalledWith({
+      lineItems: [{
+        catalogReference: {
+          catalogItemId: 'prod-42',
+          appId: 'test-stores-app-id',
+          options: {}
+        },
+        quantity: 3
+      }]
+    })
+    expect(await addRes.json()).toEqual({ success: true, cart: updatedCart })
+
+    const updateRes = await worker.fetch(
+      new Request('https://www.lecrinmaison.co.uk/api/wix-cart/update', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lineItemId: 'li-2', newQuantity: 5 })
+      }),
+      env
+    )
+    expect(updateRes.status).toBe(200)
+    expect(wixMocks.updateCurrentCartLineItemQuantity).toHaveBeenCalledWith([
+      { _id: 'li-2', quantity: 5 }
+    ])
+
+    const removeRes = await worker.fetch(
+      new Request('https://www.lecrinmaison.co.uk/api/wix-cart/remove', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lineItemId: 'li-2' })
+      }),
+      env
+    )
+    expect(removeRes.status).toBe(200)
+    expect(wixMocks.removeLineItemsFromCurrentCart).toHaveBeenCalledWith(['li-2'])
+
+    const clearRes = await worker.fetch(
+      new Request('https://www.lecrinmaison.co.uk/api/wix-cart/clear', {
+        method: 'DELETE'
+      }),
+      env
+    )
+    expect(clearRes.status).toBe(200)
+    expect(wixMocks.deleteCurrentCart).toHaveBeenCalledTimes(1)
+    expect(await clearRes.json()).toEqual({ success: true, message: 'Cart cleared' })
+  })
+
+  it('routes POST /api/wix-checkout, GET /api/wix-checkout/order, and GET /api/wix-checkout/orders', async () => {
+    wixMocks.createCheckoutFromCurrentCart.mockResolvedValue({ checkoutId: 'chk-999' })
+    wixMocks.createRedirectSession.mockResolvedValue({
+      redirectSession: { fullUrl: 'https://checkout.wix.com/session/chk-999' }
+    })
+    wixMocks.getOrder.mockResolvedValue({ order: { _id: 'ord-1' } })
+    wixMocks.searchOrders.mockResolvedValue({
+      orders: [{ _id: 'ord-1' }],
+      totalCount: 1
+    })
+
+    const env = {
+      WIX_CLIENT_ID: 'test-wix-client-id',
+      WIX_SITE_URL: 'https://www.lecrinmaison.co.uk'
+    }
+
+    const checkoutRes = await worker.fetch(
+      new Request('https://www.lecrinmaison.co.uk/api/wix-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      }),
+      env
+    )
+    expect(checkoutRes.status).toBe(200)
+    expect(wixMocks.createRedirectSession).toHaveBeenCalledWith({
+      ecomCheckout: { checkoutId: 'chk-999' },
+      callbacks: {
+        thankYouPageUrl: 'https://www.lecrinmaison.co.uk/order-confirmation',
+        postFlowUrl: 'https://www.lecrinmaison.co.uk',
+        cartPageUrl: 'https://www.lecrinmaison.co.uk',
+        checkoutPageUrl: 'https://www.lecrinmaison.co.uk/'
+      }
+    })
+    expect(await checkoutRes.json()).toEqual({
+      success: true,
+      checkout: { _id: 'chk-999' },
+      checkoutUrl: 'https://checkout.wix.com/session/chk-999'
+    })
+
+    const orderRes = await worker.fetch(
+      new Request('https://www.lecrinmaison.co.uk/api/wix-checkout/order?orderId=ord-1', {
+        method: 'GET'
+      }),
+      env
+    )
+    expect(orderRes.status).toBe(200)
+    expect(wixMocks.getOrder).toHaveBeenCalledWith('ord-1')
+    expect(await orderRes.json()).toEqual({ success: true, order: { _id: 'ord-1' } })
+
+    const ordersRes = await worker.fetch(
+      new Request('https://www.lecrinmaison.co.uk/api/wix-checkout/orders?limit=5&offset=2', {
+        method: 'GET'
+      }),
+      env
+    )
+    expect(ordersRes.status).toBe(200)
+    expect(wixMocks.searchOrders).toHaveBeenCalledWith({
+      search: {
+        paging: { limit: 5, offset: 2 },
+        sort: [{ fieldName: '_createdDate', order: 'DESC' }]
+      }
+    })
+    expect(await ordersRes.json()).toEqual({
+      success: true,
+      orders: [{ _id: 'ord-1' }],
+      totalCount: 1
+    })
+  })
+
+  it('returns 404 JSON for unknown /api routes and never invokes env.ASSETS.fetch', async () => {
+    const assetsFetch = vi.fn()
+    const env = { ASSETS: { fetch: assetsFetch } }
+
+    for (const pathname of ['/api/unknown', '/api']) {
+      const response = await worker.fetch(
+        new Request(`https://www.lecrinmaison.co.uk${pathname}`, { method: 'GET' }),
+        env
+      )
+      expect(response.status).toBe(404)
+      expect(response.headers.get('content-type')).toContain('application/json')
+      expect(await response.json()).toEqual({ error: 'Not found' })
+    }
+
+    expect(assetsFetch).not.toHaveBeenCalled()
+  })
+
+  it('delegates non-/api/* requests to env.ASSETS.fetch and returns 404 when ASSETS is absent', async () => {
+    const assetResponse = new Response('<html>About</html>', {
+      status: 200,
+      headers: { 'content-type': 'text/html' }
+    })
+    const assetsFetch = vi.fn().mockResolvedValue(assetResponse)
+    const request = new Request('https://www.lecrinmaison.co.uk/about', { method: 'GET' })
+
+    const response = await worker.fetch(request, { ASSETS: { fetch: assetsFetch } })
+    expect(assetsFetch).toHaveBeenCalledTimes(1)
+    expect(assetsFetch).toHaveBeenCalledWith(request)
+    expect(response.status).toBe(200)
+    expect(await response.text()).toBe('<html>About</html>')
+
+    const noAssetsResponse = await worker.fetch(request, {})
+    expect(noAssetsResponse.status).toBe(404)
+  })
+
+  it('emits structured JSON observability log on /api/* requests without logging secrets, cookies, or tokens', async () => {
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
+    try {
+      const request = new Request('https://www.lecrinmaison.co.uk/api/testapi?token=secret-query-token', {
+        method: 'GET',
+        headers: {
+          'X-Wix-Tokens': 'secret-header-tokens',
+          Cookie: 'wix_visitor_token=secret-cookie-value'
+        }
+      })
+      const env = { WIX_CLIENT_ID: 'secret-client-id-value' }
+
+      const response = await worker.fetch(request, env)
+      expect(response.status).toBe(200)
+
+      expect(logSpy).toHaveBeenCalledTimes(1)
+      const loggedRaw = logSpy.mock.calls[0][0]
+      const logged = JSON.parse(loggedRaw)
+      expect(logged).toEqual({
+        event: 'api_request',
+        method: 'GET',
+        path: '/api/testapi',
+        status: 200,
+        durationMs: expect.any(Number)
+      })
+      expect(logged.durationMs).toBeGreaterThanOrEqual(0)
+      expect(loggedRaw).not.toContain('secret-client-id-value')
+      expect(loggedRaw).not.toContain('secret-header-tokens')
+      expect(loggedRaw).not.toContain('secret-cookie-value')
+      expect(loggedRaw).not.toContain('secret-query-token')
+    } finally {
+      logSpy.mockRestore()
+    }
   })
 })
