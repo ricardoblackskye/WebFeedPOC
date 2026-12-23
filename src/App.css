@@ -66,6 +66,14 @@
   overflow-wrap: anywhere;
 }
 
+.footer-nav a {
+  font-family: var(--font-secondary);
+  font-size: 0.9rem;
+  color: rgb(255 255 255 / 80%);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
 .app-nav a:hover {
   opacity: 1;
 }
@@ -286,14 +294,6 @@
 .footer-nav-sep {
   color: rgb(255 255 255 / 35%);
   user-select: none;
-}
-
-.footer-nav a {
-  font-family: var(--font-secondary);
-  font-size: 0.9rem;
-  color: rgb(255 255 255 / 80%);
-  text-decoration: none;
-  transition: color 0.2s ease;
 }
 
 .footer-nav a:hover,
