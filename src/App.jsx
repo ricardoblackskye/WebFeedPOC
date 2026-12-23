@@ -91,7 +91,7 @@ function App({ initialProducts }) {
         <div className="app-header-banner">
           <Link to="/" className="app-header-link">
             <img
-              src="/images/logo-seal-dark.svg"
+              src="/images/logo-seal.svg"
               alt=""
               width="72"
               height="72"
@@ -99,25 +99,17 @@ function App({ initialProducts }) {
               aria-hidden="true"
             />
             <div className="brand-title-group">
-              <div className="brand-title-row">
+              <h1 className="brand-wordmark-heading">
                 <img
-                  src="/images/leaf-flourish.svg"
+                  src="/images/brand-wordmark.png"
                   alt=""
-                  width="24"
-                  height="32"
-                  className="brand-flourish brand-flourish-left"
+                  width="974"
+                  height="238"
+                  className="brand-wordmark"
                   aria-hidden="true"
                 />
-                <h1>L&apos;Écrin Maison</h1>
-                <img
-                  src="/images/leaf-flourish.svg"
-                  alt=""
-                  width="24"
-                  height="32"
-                  className="brand-flourish brand-flourish-right"
-                  aria-hidden="true"
-                />
-              </div>
+                <span className="sr-only">L&apos;Écrin Maison</span>
+              </h1>
               <p>Curated Antiques · Homeware · Objects of Curiosity</p>
             </div>
           </Link>

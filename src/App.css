@@ -22,13 +22,13 @@
 }
 
 .app-header-banner {
-  background-color: var(--color-forest-slate);
-  color: var(--color-linen);
+  background-color: var(--color-stone);
+  color: var(--color-forest-slate);
   border: 2px solid var(--color-gold);
   box-shadow:
-    inset 0 0 0 5px var(--color-forest-slate),
+    inset 0 0 0 5px var(--color-stone),
     inset 0 0 0 6px var(--color-gold),
-    0 4px 20px rgb(28 30 31 / 12%);
+    0 4px 20px rgb(28 30 31 / 10%);
   border-radius: 4px;
   padding: 1.75rem 2rem 1.5rem;
 }
@@ -64,24 +64,30 @@
   max-width: 100%;
 }
 
-.brand-title-row {
-  display: inline-flex;
-  align-items: center;
+.brand-wordmark-heading {
+  margin: 0;
+  line-height: 1;
+  width: 100%;
+  display: flex;
   justify-content: center;
-  gap: 0.75rem;
-  max-width: 100%;
 }
 
-.brand-flourish {
+.brand-wordmark {
   display: block;
-  width: 24px;
-  height: 32px;
-  flex-shrink: 0;
-  opacity: 0.9;
+  width: min(100%, 460px);
+  height: auto;
 }
 
-.brand-flourish-left {
-  transform: scaleX(-1);
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .app-header h1 {
@@ -90,7 +96,7 @@
   font-family: var(--font-display);
   font-weight: 500;
   letter-spacing: 0.04em;
-  color: var(--color-gold-light);
+  color: var(--color-forest-slate);
   line-height: 1.1;
 }
 
@@ -101,8 +107,8 @@
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-linen);
-  opacity: 0.92;
+  color: var(--color-charcoal);
+  opacity: 0.9;
 }
 
 .header-actions {
@@ -115,7 +121,7 @@
   gap: 2rem;
   margin-top: 1.25rem;
   padding-top: 1rem;
-  border-top: 1px solid rgb(178 148 91 / 30%);
+  border-top: 1px solid rgb(178 148 91 / 45%);
 }
 
 /* Stylelint no-descending-specificity: keep all (0, 1, 1) anchor rules
@@ -123,12 +129,12 @@
 .app-nav a {
   font-family: var(--font-secondary);
   font-size: 0.85rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--color-linen);
-  opacity: 0.88;
+  color: var(--color-forest-slate);
+  opacity: 0.9;
   transition: color 0.2s ease, opacity 0.2s ease;
 }
 
@@ -150,12 +156,12 @@
 
 .app-nav a:hover,
 .app-nav a:focus-visible {
-  color: var(--color-gold-light);
+  color: #5c4300;
   opacity: 1;
 }
 
 .app-nav a:focus-visible {
-  outline: 2px solid var(--color-gold-light);
+  outline: 2px solid #5c4300;
   outline-offset: 4px;
   border-radius: 2px;
 }
@@ -187,8 +193,8 @@
   display: none;
   margin: 0;
   background: transparent;
-  border: 1px solid var(--color-gold);
-  color: var(--color-gold-light);
+  border: 1px solid var(--color-forest-slate);
+  color: var(--color-forest-slate);
   font-size: 1.4rem;
   line-height: 1;
   padding: 0.3rem 0.8rem;
@@ -197,13 +203,13 @@
 }
 
 .nav-toggle:hover {
-  background: var(--color-gold);
-  color: var(--color-charcoal);
+  background: var(--color-forest-slate);
+  color: var(--color-linen);
 }
 
 .nav-toggle:focus,
 .nav-toggle:focus-visible {
-  outline: 2px solid var(--color-gold-light);
+  outline: 2px solid #5c4300;
   outline-offset: 2px;
 }
 
@@ -234,10 +240,6 @@
   .brand-seal {
     width: 56px;
     height: 56px;
-  }
-
-  .brand-flourish {
-    display: none;
   }
 
   .app-header p {
@@ -306,8 +308,8 @@
   justify-content: center;
   gap: 0.25rem;
   background: transparent;
-  border: 1px solid var(--color-gold);
-  color: var(--color-gold-light);
+  border: 1px solid var(--color-forest-slate);
+  color: var(--color-forest-slate);
   font-size: 1.3rem;
   line-height: 1;
   padding: 0.3rem 0.7rem;
@@ -316,13 +318,13 @@
 }
 
 .cart-btn:hover {
-  background: var(--color-gold);
-  color: var(--color-charcoal);
+  background: var(--color-forest-slate);
+  color: var(--color-linen);
 }
 
 .cart-btn:focus,
 .cart-btn:focus-visible {
-  outline: 2px solid var(--color-gold-light);
+  outline: 2px solid #5c4300;
   outline-offset: 2px;
 }
 
