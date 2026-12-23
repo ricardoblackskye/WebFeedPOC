@@ -8,9 +8,11 @@ https://github.com/ricardoblackskye/WebFeedPOC/issues/
 # Placeholder vendor and demonstration domains
 https://yoursite.wix.com/
 https://www.antiquesmarketplace.co.uk/
+https://www.lecrinmaison.co.uk/
 
 # Root-relative HTML links in static template check
 /vite.svg
+/favicon.svg
 https://www.patreon.com/feross
 
 # Remote webhook endpoints that return 405 Method Not Allowed for GET/HEAD checks
