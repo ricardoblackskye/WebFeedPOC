@@ -29,7 +29,7 @@
 }
 
 .footer-skeleton {
-  background: linear-gradient(90deg, var(--color-surface) 25%, var(--color-stone) 50%, var(--color-surface) 75%);
+  background: linear-gradient(90deg, var(--color-surface) 25%, var(--color-linen) 50%, var(--color-surface) 75%);
   background-size: 200% 100%;
   animation: footer-skeleton-shimmer 1.4s ease-in-out infinite;
   border-radius: 4px;

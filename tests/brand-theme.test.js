@@ -67,4 +67,87 @@ describe('Warm Stone tile surface & dark-ink tokens (#417)', () => {
     expect(darkBlock).not.toMatch(/--color-surface\s*:/)
     expect(darkBlock).not.toMatch(/--color-surface-subtle\s*:/)
   })
+
+  it('uses Warm Stone and dark tile ink on .app-footer and orders .footer-nav a before .app-nav a:hover', () => {
+    const appCss = read('src/App.css')
+    const footerBlock = appCss.match(/\.app-footer\s*\{[^}]*\}/)?.[0] ?? ''
+    const footerNavLinkBlock = appCss.match(/\.footer-nav a\s*\{[^}]*\}/)?.[0] ?? ''
+
+    expect(footerBlock).toMatch(/background-color:\s*var\(--color-surface\)/)
+    expect(footerBlock).toMatch(/color:\s*var\(--color-tile-text\)/)
+    expect(footerBlock).not.toMatch(/var\(--color-forest-slate\)/)
+
+    expect(footerNavLinkBlock).toMatch(/color:\s*var\(--color-tile-heading\)/)
+    expect(footerNavLinkBlock).not.toMatch(/var\(--color-linen\)/)
+
+    const footerNavIndex = appCss.indexOf('.footer-nav a {')
+    const appNavHoverIndex = appCss.indexOf('.app-nav a:hover')
+    expect(footerNavIndex).toBeGreaterThan(-1)
+    expect(appNavHoverIndex).toBeGreaterThan(footerNavIndex)
+  })
+
+  it('uses Warm Stone surface and dark ink on CategoryFilter and SortControls tiles', () => {
+    const categoryCss = read('src/components/CategoryFilter.css')
+    const categoryFilterBlock = categoryCss.match(/\.category-filter\s*\{[^}]*\}/)?.[0] ?? ''
+    const productsHeadingBlock = categoryCss.match(/\.products-section h2:has\(> \.product-count\)\s*\{[^}]*\}/)?.[0] ?? ''
+    const categoryCountBlock = categoryCss.match(/\.category-count\s*\{[^}]*\}/)?.[0] ?? ''
+
+    expect(categoryFilterBlock).toMatch(/background:\s*var\(--color-surface\)/)
+    expect(productsHeadingBlock).toMatch(/background:\s*var\(--color-surface\)/)
+    expect(categoryCountBlock).not.toMatch(/var\(--color-linen\)/)
+
+    const sortCss = read('src/components/SortControls.css')
+    const sortControlsBlock = sortCss.match(/\.sort-controls\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(sortControlsBlock).toMatch(/background:\s*var\(--color-surface\)/)
+  })
+
+  it('uses Warm Stone surface without linen text on order header tiles', () => {
+    const confirmationCss = read('src/components/OrderConfirmation.css')
+    const orderHeaderBlock = confirmationCss.match(/\.order-header\s*\{[^}]*\}/)?.[0] ?? ''
+    const orderHeaderH1Block = confirmationCss.match(/\.order-header h1\s*\{[^}]*\}/)?.[0] ?? ''
+
+    expect(orderHeaderBlock).toMatch(/background:\s*var\(--color-surface\)/)
+    expect(orderHeaderBlock).not.toMatch(/color:\s*var\(--color-linen\)/)
+    expect(orderHeaderH1Block).not.toMatch(/color:\s*var\(--color-linen\)/)
+
+    const historyCss = read('src/pages/OrderHistory.css')
+    const orderCardHeaderBlock = historyCss.match(/\.order-card-header\s*\{[^}]*\}/)?.[0] ?? ''
+    const orderCardHeaderH3Block = historyCss.match(/\.order-card-header h3\s*\{[^}]*\}/)?.[0] ?? ''
+
+    expect(orderCardHeaderBlock).toMatch(/background:\s*var\(--color-surface\)/)
+    expect(orderCardHeaderBlock).not.toMatch(/color:\s*var\(--color-linen\)/)
+    expect(orderCardHeaderH3Block).not.toMatch(/color:\s*var\(--color-linen\)/)
+  })
+
+  it('removes dark-mode pastel overrides from ProductCard, Cart, and ProductModal tiles', () => {
+    const tileCssFiles = [
+      'src/components/ProductCard.css',
+      'src/components/Cart.css',
+      'src/components/ProductModal.css'
+    ]
+    for (const file of tileCssFiles) {
+      const css = read(file)
+      expect(css).not.toMatch(/@media\s*\(prefers-color-scheme:\s*dark\)/)
+      expect(css).not.toMatch(/#fca5a5/i)
+      expect(css).not.toMatch(/#86efac/i)
+    }
+  })
+
+  it('uses dark tile ink on ContactPage form fields', () => {
+    const contactCss = read('src/pages/ContactPage.css')
+    const fieldBlock = contactCss.match(/\.contact-field input,\s*\.contact-field textarea\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(fieldBlock).toMatch(/color:\s*var\(--color-tile-text\)/)
+  })
+
+  it('uses var(--color-linen) midpoint on AboutPage and FooterContentPage shimmer gradients', () => {
+    const aboutCss = read('src/pages/AboutPage.css')
+    const aboutSkeletonBlock = aboutCss.match(/\.about-loading \.skeleton\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(aboutSkeletonBlock).toMatch(/var\(--color-linen\)\s*50%/)
+    expect(aboutSkeletonBlock).not.toMatch(/var\(--color-stone\)\s*50%/)
+
+    const footerPageCss = read('src/pages/FooterContentPage.css')
+    const footerSkeletonBlock = footerPageCss.match(/\.footer-skeleton\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(footerSkeletonBlock).toMatch(/var\(--color-linen\)\s*50%/)
+    expect(footerSkeletonBlock).not.toMatch(/var\(--color-stone\)\s*50%/)
+  })
 })

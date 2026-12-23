@@ -277,7 +277,9 @@
 }
 
 .btn-secondary:hover {
-  background: var(--color-surface-subtle);
+  background: var(--color-linen);
+  color: var(--color-tile-accent);
+  border-color: var(--color-gold-hover);
 }
 
 .order-footer {

@@ -13,9 +13,9 @@
 
 .releasenotes-content pre {
   background: var(--color-surface);
-  color: var(--color-text);
+  color: var(--color-tile-text);
   padding: 1.5rem;
   border-radius: 4px;
   overflow-x: auto;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-tile-border);
 }
