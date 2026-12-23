@@ -33,8 +33,8 @@
   --btn-disabled-color: #991b1b;
 
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  color: var(--color-text);
+  border: 1px solid var(--color-tile-border);
+  color: var(--color-tile-text);
   border-radius: 16px;
   max-width: 900px;
   width: 100%;
@@ -69,7 +69,7 @@
   font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
-  color: var(--color-accent-link);
+  color: var(--color-tile-accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -113,12 +113,12 @@
   width: 100%;
   height: 400px;
   background: var(--color-surface-subtle);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-tile-border);
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-text-muted);
+  color: var(--color-tile-muted);
   font-size: 1.1rem;
 }
 
@@ -169,7 +169,7 @@
 .modal-title {
   font-size: 2rem;
   margin: 0;
-  color: var(--color-text-heading);
+  color: var(--color-tile-heading);
   line-height: 1.2;
   font-family: var(--font-display);
   font-weight: 600;
@@ -178,26 +178,26 @@
 .modal-price {
   font-size: 2.5rem;
   font-weight: 700;
-  color: var(--color-accent-link);
+  color: var(--color-tile-accent);
   font-family: var(--font-primary);
 }
 
 .modal-description {
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-tile-border);
   padding-top: 1.5rem;
 }
 
 .modal-description h3 {
   font-size: 1.2rem;
   margin: 0 0 0.75rem;
-  color: var(--color-text-heading);
+  color: var(--color-tile-heading);
   font-family: var(--font-display);
   font-weight: 600;
 }
 
 .modal-description p {
   line-height: 1.7;
-  color: var(--color-text);
+  color: var(--color-tile-text);
   margin: 0;
 }
 
@@ -205,12 +205,12 @@
   display: flex;
   gap: 0.5rem;
   padding: 0.75rem 0;
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-text);
+  border-bottom: 1px solid var(--color-tile-border);
+  color: var(--color-tile-text);
 }
 
 .modal-info strong {
-  color: var(--color-text-muted);
+  color: var(--color-tile-muted);
   min-width: 100px;
 }
 
@@ -281,12 +281,23 @@
   background: rgb(178 148 91 / 75%);
 }
 
-@media (prefers-color-scheme: dark) {
-  .modal-content {
-    --btn-disabled-bg: rgb(239 68 68 / 18%);
-    --btn-disabled-border: #f87171;
-    --btn-disabled-color: #fca5a5;
-  }
+/* Ensure StockIndicator keeps high-contrast dark ink on the Warm Stone modal in all OS modes */
+.modal-content .stock-available {
+  background: rgb(20 83 45 / 12%);
+  color: #14532d;
+  border-color: rgb(20 83 45 / 35%);
+}
+
+.modal-content .stock-low {
+  background: rgb(178 148 91 / 18%);
+  color: var(--color-tile-accent);
+  border-color: rgb(178 148 91 / 50%);
+}
+
+.modal-content .stock-out {
+  background: rgb(185 28 28 / 12%);
+  color: #991b1b;
+  border-color: rgb(185 28 28 / 35%);
 }
 
 /* Responsive */

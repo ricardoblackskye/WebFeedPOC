@@ -29,7 +29,7 @@ test('CategoryFilter title does not use hardcoded white text and defines readabl
   );
   assert.match(
     titleBlock,
-    /color:\s*(#2c2416|inherit|rgb\(44\s+36\s+22|\bvar\(--color-text\b)/,
+    /color:\s*(#2c2416|inherit|rgb\(44\s+36\s+22|\bvar\(--color-(?:text|tile-text|tile-heading)\b)/,
     'expected .category-filter-title to define dark/theme text color',
   );
 });
@@ -52,7 +52,7 @@ test('CategoryFilter button (inactive state) does not use hardcoded white text a
   );
   assert.match(
     btnBlock,
-    /color:\s*(#2c2416|inherit|rgb\(44\s+36\s+22|\bvar\(--color-text\b)/,
+    /color:\s*(#2c2416|inherit|rgb\(44\s+36\s+22|\bvar\(--color-(?:text|tile-text|tile-heading)\b)/,
     'expected .category-btn to define dark/theme text color',
   );
 });
@@ -70,7 +70,7 @@ test('CategoryFilter active button retains clear high contrast with gold backgro
   );
   assert.match(
     activeBlock,
-    /color:\s*(#1a1a1a|#1c1e1f|#000|#2c2416)/,
+    /color:\s*(#1a1a1a|#1c1e1f|#000|#2c2416|var\(--color-charcoal\))/,
     'expected .category-btn.active to have high-contrast dark text on gold',
   );
 });
@@ -93,7 +93,7 @@ test('SortControls sort-label does not use hardcoded white text and defines read
   );
   assert.match(
     sortLabelBlock,
-    /color:\s*(#2c2416|inherit|rgb\(44\s+36\s+22|\bvar\(--color-text\b)/,
+    /color:\s*(#2c2416|inherit|rgb\(44\s+36\s+22|\bvar\(--color-(?:text|tile-text|tile-heading)\b)/,
     'expected .sort-label to define dark/theme text color',
   );
 });

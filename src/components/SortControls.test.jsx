@@ -102,11 +102,11 @@ describe('SortControls responsive CSS contract (#111)', () => {
 })
 
 // ---------------------------------------------------------------------------
-// Story #242 — Consistent Yellow Text (bold gold navigation labels)
+// Issue #417 — Warm Stone tile surface & inverted dark-ink typography
 // Combines DOM presence assertions (the hooks exist) with stylesheet
-// assertions (the rules carry the gold token + font-weight 700).
+// assertions (Warm Stone surface + Linen inputs + dark tile-ink text).
 // ---------------------------------------------------------------------------
-describe('SortControls gold navigation text (#242)', () => {
+describe('SortControls Warm Stone tile contrast (#417)', () => {
   const defaultProps = {
     sortBy: 'name-asc',
     onSortChange: vi.fn(),
@@ -135,50 +135,56 @@ describe('SortControls gold navigation text (#242)', () => {
     return declarations.join(' ')
   }
 
-  const hasGold = (text) => /var\(--color-gold\)|#d4af37/i.test(text)
+  const hasTileText = (text) => /color:\s*var\(--color-tile-text\)/i.test(text)
+
+  it('uses Warm Stone surface token on the sort-controls bar', () => {
+    const decls = getDeclarations('.sort-controls')
+    expect(decls).toMatch(/background:\s*var\(--color-surface\)/i)
+  })
 
   it("search box still exposes the 'Search Products' placeholder", () => {
     render(<SortControls {...defaultProps} />)
     expect(screen.getByPlaceholderText(/search products/i)).toBeDefined()
   })
 
-  it('placeholder is bold gold', () => {
+  it('placeholder uses bold muted dark tile ink with full opacity', () => {
     const decls = getDeclarations('.search-input::placeholder')
-    expect(hasGold(decls)).toBe(true)
+    expect(decls).toMatch(/color:\s*var\(--color-tile-muted\)/i)
     expect(decls).toMatch(/font-weight:\s*700/)
     expect(decls).toMatch(/opacity:\s*1/)
   })
 
-  it('typed search text matches the placeholder treatment', () => {
+  it('typed search input uses Linen fill and bold dark tile text', () => {
     const decls = getDeclarations('.search-input')
-    expect(hasGold(decls)).toBe(true)
+    expect(decls).toMatch(/background-color:\s*var\(--color-linen\)/i)
+    expect(hasTileText(decls)).toBe(true)
     expect(decls).toMatch(/font-weight:\s*700/)
   })
 
-  it("the 'Sort by' label is bold gold", () => {
+  it("the 'Sort by' label uses bold dark tile text", () => {
     render(<SortControls {...defaultProps} />)
     expect(screen.getByText(/sort by/i)).toBeDefined()
 
     const decls = getDeclarations('.sort-label')
-    expect(hasGold(decls)).toBe(true)
+    expect(hasTileText(decls)).toBe(true)
     expect(decls).toMatch(/font-weight:\s*700/)
   })
 
-  it('the sort select value is bold gold', () => {
+  it('the sort select uses Linen fill and bold dark tile text', () => {
     render(<SortControls {...defaultProps} />)
     const select = screen.getByRole('combobox')
     expect(select.value).toBe('name-asc')
 
     const decls = getDeclarations('.sort-select')
-    expect(hasGold(decls)).toBe(true)
+    expect(decls).toMatch(/background-color:\s*var\(--color-linen\)/i)
+    expect(hasTileText(decls)).toBe(true)
     expect(decls).toMatch(/font-weight:\s*700/)
   })
 
-  it('the sort arrow is rendered in the same gold (native chevron noted)', () => {
+  it('the sort arrow uses dark ink if customized (native chevron noted)', () => {
     // This file does not define a custom arrow; the select uses the native
-    // browser chevron. Native chevrons cannot be recoloured via CSS without
-    // restructuring the control, so per the execution plan we leave it and
-    // note the limitation here rather than forcing appearance: none.
+    // browser chevron. Native chevrons inherit dark contrast on Linen without
+    // forcing appearance: none.
     const hasCustomArrow =
       /\.sort-select::(?:after|before)/.test(cssRaw) || /background-image/.test(cssRaw)
     if (!hasCustomArrow) {
@@ -189,6 +195,6 @@ describe('SortControls gold navigation text (#242)', () => {
       getDeclarations('.sort-select::after') +
       getDeclarations('.sort-select::before') +
       getDeclarations('.sort-select')
-    expect(hasGold(arrowCss)).toBe(true)
+    expect(hasTileText(arrowCss)).toBe(true)
   })
 })

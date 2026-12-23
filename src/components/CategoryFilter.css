@@ -1,6 +1,6 @@
 .category-filter {
-  background: var(--color-forest-slate);
-  border: 1px solid rgb(178 148 91 / 35%);
+  background: var(--color-surface);
+  border: 1px solid var(--color-tile-border);
   border-radius: 12px;
   padding: 1.5rem;
   margin-bottom: 2rem;
@@ -9,7 +9,7 @@
 .category-filter-title {
   font-size: 1.25rem;
   margin: 0 0 1rem;
-  color: var(--color-gold);
+  color: var(--color-tile-heading);
   font-family: var(--font-display);
   font-weight: 700;
 }
@@ -23,9 +23,9 @@
 .category-btn {
   padding: 0.6rem 1rem;
   background: transparent;
-  border: 1px solid rgb(178 148 91 / 40%);
+  border: 1px solid rgb(42 51 46 / 35%);
   border-radius: 4px;
-  color: var(--color-gold);
+  color: var(--color-tile-text);
   cursor: pointer;
   transition: border-color 0.3s, background-color 0.3s, color 0.3s;
   font-size: 0.85rem;
@@ -39,21 +39,21 @@
 }
 
 .category-btn:hover {
-  background: transparent;
-  border-color: var(--color-gold);
-  color: var(--color-gold);
+  background: rgb(42 51 46 / 10%);
+  border-color: var(--color-forest-slate);
+  color: var(--color-tile-text);
   font-weight: 700;
 }
 
 .category-btn.active {
   background: var(--color-gold);
   border-color: var(--color-gold);
-  color: #1c1e1f;
+  color: var(--color-charcoal);
 }
 
 .category-count {
-  background: rgb(239 233 220 / 12%);
-  color: var(--color-linen);
+  background: rgb(42 51 46 / 12%);
+  color: var(--color-tile-text);
   padding: 0.25rem 0.5rem;
   border-radius: 12px;
   font-size: 0.85rem;
@@ -64,7 +64,7 @@
 
 .category-btn.active .category-count {
   background: rgb(28 30 31 / 15%);
-  color: #1c1e1f;
+  color: var(--color-charcoal);
 }
 
 .product-count {
@@ -72,20 +72,20 @@
   font-weight: 700;
 }
 
-/* The 'All Items (106)' heading lives in HomePage.jsx (outside this change set).
+/* The 'All Items (N)' heading lives in HomePage.jsx.
    .product-count is the unique marker span rendered inside that heading, so :has()
-   anchors the gold treatment to that single heading without touching HomePage. */
+   anchors the Warm Stone tile treatment to that single heading without touching HomePage. */
 .products-section h2:has(> .product-count) {
-  color: var(--color-gold);
+  color: var(--color-tile-text);
   font-weight: 700;
-  background: var(--color-forest-slate);
+  background: var(--color-surface);
   padding: 0.5rem 1rem;
   border-radius: 6px;
-  border: 1px solid rgb(178 148 91 / 35%);
+  border: 1px solid var(--color-tile-border);
 }
 
 .products-section h2:has(> .product-count) .product-count {
-  color: var(--color-gold-light);
+  color: var(--color-tile-heading);
 }
 
 @media (width <= 768px) {

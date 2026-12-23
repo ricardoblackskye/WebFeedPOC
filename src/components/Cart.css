@@ -8,7 +8,7 @@
   --cart-danger-color-hover: #7f1d1d;
 
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-tile-border);
   border-radius: 12px;
   padding: 1.5rem;
   position: sticky;
@@ -18,7 +18,7 @@
 .cart h2 {
   margin: 0;
   font-size: 1.5rem;
-  color: var(--color-text-heading);
+  color: var(--color-tile-heading);
   font-family: var(--font-display);
   font-weight: 600;
 }
@@ -42,7 +42,7 @@
   line-height: 1;
   background: transparent;
   border: 1px solid var(--color-gold);
-  color: var(--color-accent-link);
+  color: var(--color-tile-accent);
   border-radius: 4px;
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s, border-color 0.2s;
@@ -62,7 +62,7 @@
 .cart-empty {
   text-align: center;
   padding: 2rem;
-  color: var(--color-text-muted);
+  color: var(--color-tile-muted);
 }
 
 .cart-items {
@@ -71,7 +71,7 @@
 
 .cart-item {
   padding: 1rem;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-tile-border);
 }
 
 .cart-item:last-child {
@@ -81,12 +81,12 @@
 .cart-item-info h4 {
   margin-bottom: 0.25rem;
   font-size: 1rem;
-  color: var(--color-text-heading);
+  color: var(--color-tile-heading);
   font-family: var(--font-primary);
 }
 
 .cart-item-price {
-  color: var(--color-accent-link);
+  color: var(--color-tile-accent);
   font-weight: 600;
   margin-bottom: 0.75rem;
   font-family: var(--font-primary);
@@ -115,7 +115,7 @@
   background: transparent;
   border: 1px solid var(--color-gold);
   border-radius: 4px;
-  color: var(--color-accent-link);
+  color: var(--color-tile-accent);
   cursor: pointer;
   transition: background-color 0.3s, color 0.3s, border-color 0.3s;
   text-transform: none;
@@ -132,7 +132,7 @@
   min-width: 32px;
   text-align: center;
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--color-tile-text);
 }
 
 .remove-btn {
@@ -154,13 +154,13 @@
 
 .cart-total {
   padding-top: 1rem;
-  border-top: 2px solid var(--color-border);
+  border-top: 2px solid var(--color-tile-border);
 }
 
 .cart-total h3 {
   margin-bottom: 1rem;
   font-size: 1.5rem;
-  color: var(--color-text-heading);
+  color: var(--color-tile-heading);
   font-family: var(--font-display);
   font-weight: 600;
 }
@@ -192,7 +192,7 @@
 .checkout-btn:disabled {
   background: rgb(178 148 91 / 30%);
   border-color: rgb(178 148 91 / 30%);
-  color: var(--color-text-muted);
+  color: var(--color-tile-muted);
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
@@ -202,7 +202,7 @@
 .checkout-btn:disabled:hover {
   background: rgb(178 148 91 / 30%);
   border-color: rgb(178 148 91 / 30%);
-  color: var(--color-text-muted);
+  color: var(--color-tile-muted);
   transform: none;
   box-shadow: none;
 }
@@ -218,7 +218,7 @@
   gap: 0.25rem;
   padding: 0.25rem 0.75rem;
   background: rgb(178 148 91 / 15%);
-  color: var(--color-accent-link);
+  color: var(--color-tile-accent);
   border: 1px solid rgb(178 148 91 / 35%);
   border-radius: 4px;
   font-size: 0.75rem;
@@ -232,7 +232,7 @@
 .cart-loading {
   padding: 1rem;
   text-align: center;
-  color: var(--color-text-muted);
+  color: var(--color-tile-muted);
   font-family: var(--font-secondary);
   font-size: 0.9rem;
 }
@@ -240,7 +240,7 @@
 .cart-loading-small {
   padding: 0.5rem;
   text-align: center;
-  color: var(--color-accent-link);
+  color: var(--color-tile-accent);
   font-family: var(--font-secondary);
   font-size: 0.85rem;
   margin-bottom: 0.5rem;
@@ -278,12 +278,12 @@
   justify-content: space-between;
   padding: 0.5rem 0;
   font-size: 0.95rem;
-  color: var(--color-text-muted);
+  color: var(--color-tile-muted);
   font-family: var(--font-secondary);
 }
 
 .cart-discount {
-  color: var(--color-accent-link);
+  color: var(--color-tile-accent);
 }
 
 .discount-amount {
@@ -296,7 +296,7 @@
   align-items: center;
   padding-top: 0.75rem;
   margin-top: 0.75rem;
-  border-top: 2px solid var(--color-border);
+  border-top: 2px solid var(--color-tile-border);
 }
 
 .cart-total-line h3 {
@@ -313,21 +313,9 @@
   background: rgb(178 148 91 / 12%);
   border: 1px solid rgb(178 148 91 / 35%);
   border-radius: 4px;
-  color: var(--color-accent-link);
+  color: var(--color-tile-accent);
   font-size: 0.75rem;
   font-family: var(--font-secondary);
   text-align: center;
   line-height: 1.4;
-}
-
-@media (prefers-color-scheme: dark) {
-  .cart {
-    --cart-header-border: var(--color-gold);
-    --cart-danger-bg: rgb(248 113 113 / 15%);
-    --cart-danger-bg-hover: rgb(248 113 113 / 25%);
-    --cart-danger-border: rgb(248 113 113 / 50%);
-    --cart-danger-border-hover: #fca5a5;
-    --cart-danger-color: #fca5a5;
-    --cart-danger-color-hover: #fee2e2;
-  }
 }

@@ -50,6 +50,11 @@ describe('CategoryFilter', () => {
   }
 
   const hasGold = (text) => /var\(--color-gold\)|#d4af37/i.test(text)
+  const hasWarmStoneSurface = (text) =>
+    /background(?:-color)?:\s*var\(--color-(?:surface|stone)\)/i.test(text)
+  const hasTileHeadingOrText = (text) =>
+    /color:\s*var\(--color-tile-(?:heading|text)\)/i.test(text)
+  const hasTileText = (text) => /color:\s*var\(--color-tile-text\)/i.test(text)
 
   it('renders all categories', () => {
     render(
@@ -143,7 +148,13 @@ describe('CategoryFilter', () => {
     expect(screen.getByText(/All Items/i)).toBeDefined()
   })
 
-  it("renders the 'Categories' heading in bold gold", () => {
+  it('uses Warm Stone surface on the category filter container (#417)', () => {
+    const decls = getDeclarations('.category-filter')
+    expect(hasWarmStoneSurface(decls)).toBe(true)
+    expect(decls).toMatch(/background:\s*var\(--color-surface\)/i)
+  })
+
+  it("renders the 'Categories' heading in bold dark tile ink (#417)", () => {
     render(
       <CategoryFilter
         categories={mockCategories}
@@ -156,18 +167,24 @@ describe('CategoryFilter', () => {
     expect(screen.getByText('Categories')).toBeDefined()
 
     const decls = getDeclarations('.category-filter-title')
-    expect(hasGold(decls)).toBe(true)
+    expect(hasTileHeadingOrText(decls)).toBe(true)
     expect(decls).toMatch(/font-weight:\s*700/)
   })
 
-  it('resting category buttons use the same bold gold as their hover state', () => {
+  it('resting and hovered category buttons use bold dark tile text (#417)', () => {
     const base = getDeclarations('.category-btn')
     const hover = getDeclarations('.category-btn:hover')
 
-    expect(hasGold(base)).toBe(true)
+    expect(hasTileText(base)).toBe(true)
     expect(base).toMatch(/font-weight:\s*700/)
-    expect(hasGold(hover)).toBe(true)
+    expect(hasTileText(hover)).toBe(true)
     expect(hover).toMatch(/font-weight:\s*700/)
+  })
+
+  it('category count pill uses dark tile text and never white linen (#417)', () => {
+    const decls = getDeclarations('.category-count')
+    expect(hasTileText(decls)).toBe(true)
+    expect(decls).not.toMatch(/var\(--color-linen\)/i)
   })
 
   it('category buttons still render their labels and counts (no regression)', () => {
@@ -190,7 +207,7 @@ describe('CategoryFilter', () => {
     expect(screen.getByText('7')).toBeDefined()
   })
 
-  it('the active category keeps its distinct gold-fill treatment', () => {
+  it('the active category keeps its distinct gold-fill treatment with dark charcoal text', () => {
     const { container } = render(
       <CategoryFilter
         categories={mockCategories}
@@ -205,14 +222,19 @@ describe('CategoryFilter', () => {
     expect(activeButtons[0].textContent).toContain('Furniture')
 
     const activeDecls = getDeclarations('.category-btn.active')
-    expect(activeDecls).toMatch(/color:\s*(#1a1a1a|#1c1e1f)/i)
+    expect(activeDecls).toMatch(/color:\s*(#1a1a1a|#1c1e1f|var\(--color-charcoal\))/i)
     expect(hasGold(activeDecls)).toBe(true)
   })
 
-  it('home-page item-count heading is styled with the nav gold token', () => {
+  it('home-page item-count heading uses Warm Stone surface and bold dark tile ink (#417)', () => {
     const decls = getDeclarations('.products-section h2:has(> .product-count)')
-    expect(hasGold(decls)).toBe(true)
+    expect(decls).toMatch(/background:\s*var\(--color-surface\)/i)
+    expect(hasTileText(decls)).toBe(true)
     expect(decls).toMatch(/font-weight:\s*700/)
+
+    const countDecls = getDeclarations('.products-section h2:has(> .product-count) .product-count')
+    expect(countDecls).toMatch(/color:\s*var\(--color-tile-heading\)/i)
+    expect(countDecls).not.toMatch(/var\(--color-gold-light\)/i)
   })
 
   it('the count span itself is bold', () => {
