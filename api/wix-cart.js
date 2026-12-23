@@ -15,11 +15,11 @@ import { currentCart } from '@wix/ecom'
 import { products } from '@wix/stores'
 
 // Helper to create authenticated Wix client
-function createWixClient(tokens) {
-  const clientId = process.env.WIX_CLIENT_ID
+function createWixClient(tokens, env) {
+  const clientId = env?.WIX_CLIENT_ID ?? process.env.WIX_CLIENT_ID
   
   if (!clientId) {
-    throw new Error('WIX_CLIENT_ID environment variable not set. Set in Vercel dashboard (without VITE_ prefix)')
+    throw new Error('WIX_CLIENT_ID environment variable not set. Set WIX_CLIENT_ID in your deployment runtime environment (without VITE_ prefix)')
   }
 
   return createClient({
@@ -60,7 +60,7 @@ function getTokens(req) {
 export default async function handler(req, res) {
   try {
     const tokens = getTokens(req)
-    const wixClient = createWixClient(tokens)
+    const wixClient = createWixClient(tokens, req.env)
 
     // Parse action from query parameter or method
     const action = req.query.action || req.method.toLowerCase()
@@ -83,7 +83,8 @@ export default async function handler(req, res) {
       case 'add':
       case 'POST': {
         // Add item to cart
-        const { productId, quantity = 1, options } = req.body
+        const body = req.body || {}
+        const { productId, quantity = 1, options } = body
         
         if (!productId) {
           return res.status(400).json({ error: 'Product ID required' })
@@ -93,7 +94,7 @@ export default async function handler(req, res) {
           lineItems: [{
             catalogReference: {
               catalogItemId: productId,
-              appId: process.env.VITE_WIX_STORES_APP_ID || '1380b703-ce81-ff05-f115-39571d94dfcd',
+              appId: req.env?.VITE_WIX_STORES_APP_ID ?? process.env.VITE_WIX_STORES_APP_ID ?? '1380b703-ce81-ff05-f115-39571d94dfcd',
               options: options || {}
             },
             quantity: Number.parseInt(quantity, 10)
@@ -109,7 +110,8 @@ export default async function handler(req, res) {
       case 'update':
       case 'PUT': {
         // Update cart item quantity
-        const { lineItemId, newQuantity } = req.body
+        const body = req.body || {}
+        const { lineItemId, newQuantity } = body
         
         if (!lineItemId || newQuantity === undefined) {
           return res.status(400).json({ error: 'Line item ID and quantity required' })
@@ -138,7 +140,8 @@ export default async function handler(req, res) {
         }
 
         // Remove specific item
-        const itemId = req.body.lineItemId || req.query.lineItemId
+        const body = req.body || {}
+        const itemId = body.lineItemId || req.query.lineItemId
         
         if (!itemId) {
           return res.status(400).json({ error: 'Line item ID required' })

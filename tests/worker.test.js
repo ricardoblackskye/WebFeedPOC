@@ -1,7 +1,74 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { parseCookies, invokeVercelHandler } from '../worker/vercelAdapter.js'
+import { parseCookies, createVercelResponse, invokeVercelHandler } from '../worker/vercelAdapter.js'
+import wixAuthHandler from '../api/wix-auth.js'
+import wixCartHandler from '../api/wix-cart.js'
+import wixCheckoutHandler from '../api/wix-checkout.js'
+
+const wixMocks = vi.hoisted(() => {
+  const generateVisitorTokens = vi.fn()
+  const getCurrentCart = vi.fn()
+  const addToCurrentCart = vi.fn()
+  const updateCurrentCartLineItemQuantity = vi.fn()
+  const removeLineItemsFromCurrentCart = vi.fn()
+  const deleteCurrentCart = vi.fn()
+  const createCheckoutFromCurrentCart = vi.fn()
+  const createRedirectSession = vi.fn()
+  const getCheckout = vi.fn()
+  const getOrder = vi.fn()
+  const searchOrders = vi.fn()
+  const OAuthStrategy = vi.fn((config) => ({ type: 'oauth', ...config }))
+  const createClient = vi.fn(() => ({
+    auth: { generateVisitorTokens },
+    currentCart: {
+      getCurrentCart,
+      addToCurrentCart,
+      updateCurrentCartLineItemQuantity,
+      removeLineItemsFromCurrentCart,
+      deleteCurrentCart,
+      createCheckoutFromCurrentCart
+    },
+    checkout: { getCheckout },
+    orders: { getOrder, searchOrders },
+    redirects: { createRedirectSession }
+  }))
+
+  return {
+    generateVisitorTokens,
+    getCurrentCart,
+    addToCurrentCart,
+    updateCurrentCartLineItemQuantity,
+    removeLineItemsFromCurrentCart,
+    deleteCurrentCart,
+    createCheckoutFromCurrentCart,
+    createRedirectSession,
+    getCheckout,
+    getOrder,
+    searchOrders,
+    OAuthStrategy,
+    createClient
+  }
+})
+
+vi.mock('@wix/sdk', () => ({
+  createClient: wixMocks.createClient,
+  OAuthStrategy: wixMocks.OAuthStrategy
+}))
+
+vi.mock('@wix/ecom', () => ({
+  currentCart: { name: 'currentCart' },
+  checkout: { name: 'checkout' },
+  orders: { name: 'orders' }
+}))
+
+vi.mock('@wix/stores', () => ({
+  products: { name: 'products' }
+}))
+
+vi.mock('@wix/redirects', () => ({
+  redirects: { name: 'redirects' }
+}))
 
 function loadWranglerConfig () {
   const raw = readFileSync(path.resolve(process.cwd(), 'wrangler.jsonc'), 'utf8')
@@ -220,5 +287,213 @@ describe('invokeVercelHandler', () => {
     } finally {
       errorSpy.mockRestore()
     }
+  })
+})
+
+describe('Wix API handlers — request-scoped req.env & safe body access (#414)', () => {
+  const originalEnv = {}
+  const envKeys = ['WIX_CLIENT_ID', 'VITE_WIX_STORES_APP_ID', 'WIX_SITE_URL']
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    for (const key of envKeys) {
+      originalEnv[key] = process.env[key]
+      delete process.env[key]
+    }
+  })
+
+  afterEach(() => {
+    for (const key of envKeys) {
+      if (originalEnv[key] === undefined) {
+        delete process.env[key]
+      } else {
+        process.env[key] = originalEnv[key]
+      }
+    }
+  })
+
+  describe('api/wix-auth.js', () => {
+    it('reads req.env.WIX_CLIENT_ID when process.env is unset, tolerates empty/missing req.body, and sets two Set-Cookie headers', async () => {
+      const mockTokens = {
+        accessToken: { value: 'visitor-access-token', expiresAt: 1999999999 },
+        refreshToken: { value: 'visitor-refresh-token', role: 'visitor' }
+      }
+      wixMocks.generateVisitorTokens.mockResolvedValue(mockTokens)
+
+      for (const body of [undefined, {}]) {
+        const req = {
+          method: 'POST',
+          headers: {},
+          body,
+          env: { WIX_CLIENT_ID: 'test-wix-client-id' }
+        }
+        const res = createVercelResponse()
+
+        await wixAuthHandler(req, res)
+        const response = res.toResponse()
+        const payload = await response.json()
+
+        expect(response.status).toBe(200)
+        expect(wixMocks.OAuthStrategy).toHaveBeenCalledWith({
+          clientId: 'test-wix-client-id',
+          tokens: undefined
+        })
+        expect(payload).toEqual({
+          success: true,
+          tokens: mockTokens,
+          expiresAt: expect.any(Number)
+        })
+
+        const setCookies = response.headers.getSetCookie()
+        expect(setCookies).toHaveLength(2)
+        expect(setCookies[0]).toContain('wix_visitor_token=visitor-access-token')
+        expect(setCookies[1]).toContain('wix_refresh_token=visitor-refresh-token')
+      }
+    })
+
+    it('falls back to process.env.WIX_CLIENT_ID when req.env is absent (Vercel compatibility)', async () => {
+      process.env.WIX_CLIENT_ID = 'vercel-process-client-id'
+      const mockTokens = {
+        accessToken: { value: 'vercel-access-token', expiresAt: 1999999999 },
+        refreshToken: { value: 'vercel-refresh-token', role: 'visitor' }
+      }
+      wixMocks.generateVisitorTokens.mockResolvedValue(mockTokens)
+
+      const req = {
+        method: 'POST',
+        headers: {},
+        body: undefined
+      }
+      const res = createVercelResponse()
+
+      await wixAuthHandler(req, res)
+      const response = res.toResponse()
+
+      expect(response.status).toBe(200)
+      expect(wixMocks.OAuthStrategy).toHaveBeenCalledWith({
+        clientId: 'vercel-process-client-id',
+        tokens: undefined
+      })
+      expect(await response.json()).toEqual({
+        success: true,
+        tokens: mockTokens,
+        expiresAt: expect.any(Number)
+      })
+    })
+  })
+
+  describe('api/wix-cart.js', () => {
+    it('uses req.env.WIX_CLIENT_ID and req.env.VITE_WIX_STORES_APP_ID when provided', async () => {
+      const updatedCart = { lineItems: [{ _id: 'li-1', quantity: 2 }] }
+      wixMocks.addToCurrentCart.mockResolvedValue({ cart: updatedCart })
+
+      const req = {
+        method: 'POST',
+        headers: {},
+        cookies: {},
+        query: { action: 'add' },
+        body: { productId: 'prod-123', quantity: 2 },
+        env: {
+          WIX_CLIENT_ID: 'test-wix-client-id',
+          VITE_WIX_STORES_APP_ID: 'test-stores-app-id'
+        }
+      }
+      const res = createVercelResponse()
+
+      await wixCartHandler(req, res)
+      const response = res.toResponse()
+
+      expect(response.status).toBe(200)
+      expect(wixMocks.OAuthStrategy).toHaveBeenCalledWith({
+        clientId: 'test-wix-client-id',
+        tokens: undefined
+      })
+      expect(wixMocks.addToCurrentCart).toHaveBeenCalledWith({
+        lineItems: [{
+          catalogReference: {
+            catalogItemId: 'prod-123',
+            appId: 'test-stores-app-id',
+            options: {}
+          },
+          quantity: 2
+        }]
+      })
+      expect(await response.json()).toEqual({
+        success: true,
+        cart: updatedCart
+      })
+    })
+
+    it('returns 400 validation JSON when req.body is undefined on POST, PUT, and DELETE', async () => {
+      const cases = [
+        { method: 'POST', action: 'add', expectedError: 'Product ID required' },
+        { method: 'PUT', action: 'update', expectedError: 'Line item ID and quantity required' },
+        { method: 'DELETE', action: 'remove', expectedError: 'Line item ID required' }
+      ]
+
+      for (const { method, action, expectedError } of cases) {
+        const req = {
+          method,
+          headers: {},
+          cookies: {},
+          query: { action },
+          body: undefined,
+          env: { WIX_CLIENT_ID: 'test-wix-client-id' }
+        }
+        const res = createVercelResponse()
+
+        await wixCartHandler(req, res)
+        const response = res.toResponse()
+
+        expect(response.status).toBe(400)
+        expect(await response.json()).toEqual({ error: expectedError })
+      }
+    })
+  })
+
+  describe('api/wix-checkout.js', () => {
+    it('uses req.env.WIX_CLIENT_ID and req.env.WIX_SITE_URL for createRedirectSession callbacks', async () => {
+      wixMocks.createCheckoutFromCurrentCart.mockResolvedValue({ checkoutId: 'chk-123' })
+      wixMocks.createRedirectSession.mockResolvedValue({
+        redirectSession: { fullUrl: 'https://checkout.wix.com/session/chk-123' }
+      })
+
+      const req = {
+        method: 'POST',
+        url: '/api/wix-checkout',
+        headers: {},
+        cookies: {},
+        query: {},
+        body: {},
+        env: {
+          WIX_CLIENT_ID: 'test-wix-client-id',
+          WIX_SITE_URL: 'https://www.lecrinmaison.co.uk'
+        }
+      }
+      const res = createVercelResponse()
+
+      await wixCheckoutHandler(req, res)
+      const response = res.toResponse()
+
+      expect(response.status).toBe(200)
+      expect(wixMocks.OAuthStrategy).toHaveBeenCalledWith({
+        clientId: 'test-wix-client-id',
+        tokens: undefined
+      })
+      expect(wixMocks.createRedirectSession).toHaveBeenCalledWith({
+        ecomCheckout: { checkoutId: 'chk-123' },
+        callbacks: {
+          thankYouPageUrl: 'https://www.lecrinmaison.co.uk/order-confirmation',
+          postFlowUrl: 'https://www.lecrinmaison.co.uk',
+          cartPageUrl: 'https://www.lecrinmaison.co.uk',
+          checkoutPageUrl: 'https://www.lecrinmaison.co.uk/'
+        }
+      })
+      expect(await response.json()).toEqual({
+        success: true,
+        checkout: { _id: 'chk-123' },
+        checkoutUrl: 'https://checkout.wix.com/session/chk-123'
+      })
+    })
   })
 })

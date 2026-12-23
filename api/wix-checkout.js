@@ -14,11 +14,11 @@ import { checkout, orders, currentCart } from '@wix/ecom'
 import { redirects } from '@wix/redirects'
 
 // Helper to create authenticated Wix client
-function createWixClient(tokens) {
-  const clientId = process.env.WIX_CLIENT_ID
+function createWixClient(tokens, env) {
+  const clientId = env?.WIX_CLIENT_ID ?? process.env.WIX_CLIENT_ID
   
   if (!clientId) {
-    throw new Error('WIX_CLIENT_ID environment variable not set. Set in Vercel dashboard (without VITE_ prefix)')
+    throw new Error('WIX_CLIENT_ID environment variable not set. Set WIX_CLIENT_ID in your deployment runtime environment (without VITE_ prefix)')
   }
 
   return createClient({
@@ -57,7 +57,7 @@ function getTokens(req) {
 export default async function handler(req, res) {
   try {
     const tokens = getTokens(req)
-    const wixClient = createWixClient(tokens)
+    const wixClient = createWixClient(tokens, req.env)
 
     if (req.method === 'POST') {
       return await handlePost(wixClient, req, res)
@@ -107,7 +107,7 @@ async function handlePost(wixClient, req, res) {
   const checkoutId = checkoutResponse.checkoutId
 
   // Use createRedirectSession to get the proper hosted checkout URL
-  const siteUrl = process.env.WIX_SITE_URL || ''
+  const siteUrl = req.env?.WIX_SITE_URL ?? process.env.WIX_SITE_URL ?? ''
   const redirectSession = await wixClient.redirects.createRedirectSession({
     ecomCheckout: { checkoutId },
     callbacks: {
