@@ -34,3 +34,6 @@ coverage
 .env
 .env.local
 .env.example
+
+# Wrangler local dev cache and bundles
+.wrangler

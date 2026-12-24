@@ -726,8 +726,8 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     expect(wixMocks.OAuthStrategy).toHaveBeenLastCalledWith({
       clientId: 'test-wix-client-id',
       tokens: {
-        accessToken: 'ck-access',
-        refreshToken: 'ck-refresh'
+        accessToken: { value: 'ck-access', expiresAt: 0 },
+        refreshToken: { value: 'ck-refresh', role: 'visitor' }
       }
     })
   })
@@ -805,7 +805,9 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     wixMocks.createRedirectSession.mockResolvedValue({
       redirectSession: { fullUrl: 'https://checkout.wix.com/session/chk-999' }
     })
-    wixMocks.getOrder.mockResolvedValue({ order: { _id: 'ord-1' } })
+    // Real SDK shape: getOrder/getCheckout resolve to the entity itself, not a wrapper
+    wixMocks.getOrder.mockResolvedValue({ _id: 'ord-1' })
+    wixMocks.getCheckout.mockResolvedValue({ _id: 'chk-999', lineItems: [] })
     wixMocks.searchOrders.mockResolvedValue({
       orders: [{ _id: 'ord-1' }],
       totalCount: 1
@@ -849,6 +851,16 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     expect(orderRes.status).toBe(200)
     expect(wixMocks.getOrder).toHaveBeenCalledWith('ord-1')
     expect(await orderRes.json()).toEqual({ success: true, order: { _id: 'ord-1' } })
+
+    const checkoutGetRes = await worker.fetch(
+      new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-checkout?id=chk-999', {
+        method: 'GET'
+      }),
+      env
+    )
+    expect(checkoutGetRes.status).toBe(200)
+    expect(wixMocks.getCheckout).toHaveBeenCalledWith('chk-999')
+    expect(await checkoutGetRes.json()).toEqual({ success: true, checkout: { _id: 'chk-999', lineItems: [] } })
 
     const ordersRes = await worker.fetch(
       new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-checkout/orders?limit=5&offset=2', {
