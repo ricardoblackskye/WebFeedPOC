@@ -16,57 +16,68 @@
   }
 }
 
+/* ================= #420 — Blue header bar (design: issue #420 mock) ================= */
+
 .app-header {
-  text-align: center;
-  margin-bottom: 3rem;
+  background-color: var(--color-header-bar);
+  color: var(--color-linen);
 }
 
-.app-header-banner {
-  background-color: var(--color-stone);
-  color: var(--color-forest-slate);
-  border: 2px solid var(--color-gold);
-  box-shadow:
-    inset 0 0 0 5px var(--color-stone),
-    inset 0 0 0 6px var(--color-gold),
-    0 4px 20px rgb(28 30 31 / 10%);
-  border-radius: 4px;
-  padding: 1.75rem 2rem 1.5rem;
-}
-
-.app-header-link {
-  display: inline-flex;
-  flex-direction: column;
+.app-header-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: 'left brand right';
   align-items: center;
-  gap: 0.75rem;
+  gap: 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0.6rem 2rem;
+}
+
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.app-nav-left {
+  grid-area: left;
+  justify-self: start;
+}
+
+.app-header-right {
+  grid-area: right;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.app-header-brand {
+  grid-area: brand;
+  display: flex;
+  justify-content: center;
   text-decoration: none;
   color: inherit;
-  max-width: 100%;
 }
 
-.app-header-link:focus-visible {
+.app-header-brand:focus-visible {
   outline: 2px solid var(--color-gold-light);
   outline-offset: 4px;
   border-radius: 4px;
 }
 
-.brand-seal {
-  display: block;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 28%);
-}
-
-.brand-title-group {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 100%;
+.app-header h1 {
+  font-size: clamp(1.75rem, 7vw, 3.5rem);
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1;
 }
 
 .brand-wordmark-heading {
   margin: 0;
-  line-height: 1;
   width: 100%;
   display: flex;
   justify-content: center;
@@ -74,7 +85,7 @@
 
 .brand-wordmark {
   display: block;
-  width: min(100%, 460px);
+  width: clamp(150px, 24vw, 300px);
   height: auto;
 }
 
@@ -90,51 +101,18 @@
   border: 0;
 }
 
-.app-header h1 {
-  font-size: clamp(1.75rem, 7vw, 3.5rem);
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--color-forest-slate);
-  line-height: 1.1;
-}
-
-.app-header p {
-  font-size: 0.95rem;
-  margin-top: 0.45rem;
-  font-family: var(--font-secondary);
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-charcoal);
-  opacity: 0.9;
-}
-
-.header-actions {
-  display: none;
-}
-
-.app-nav {
-  display: flex;
-  justify-content: center;
-  gap: 2rem;
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgb(178 148 91 / 45%);
-}
-
 /* Stylelint no-descending-specificity: keep all (0, 1, 1) anchor rules
    above any (0, 2, 1) anchor pseudo-class rules in root scope. */
 .app-nav a {
   font-family: var(--font-secondary);
-  font-size: 0.85rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--color-forest-slate);
-  opacity: 0.9;
+  white-space: nowrap;
+  color: var(--color-linen);
+  opacity: 0.92;
   transition: color 0.2s ease, opacity 0.2s ease;
 }
 
@@ -156,12 +134,12 @@
 
 .app-nav a:hover,
 .app-nav a:focus-visible {
-  color: #5c4300;
+  color: var(--color-gold-light);
   opacity: 1;
 }
 
 .app-nav a:focus-visible {
-  outline: 2px solid #5c4300;
+  outline: 2px solid var(--color-gold-light);
   outline-offset: 4px;
   border-radius: 2px;
 }
@@ -191,31 +169,102 @@
 
 .nav-toggle {
   display: none;
+  grid-area: toggle;
   margin: 0;
   background: transparent;
-  border: 1px solid var(--color-forest-slate);
-  color: var(--color-forest-slate);
-  font-size: 1.4rem;
+  border: 1px solid rgb(239 233 220 / 55%);
+  color: var(--color-linen);
+  font-size: 1.2rem;
   line-height: 1;
-  padding: 0.3rem 0.8rem;
+  padding: 0.25rem 0.6rem;
   border-radius: 4px;
   cursor: pointer;
 }
 
 .nav-toggle:hover {
-  background: var(--color-forest-slate);
-  color: var(--color-linen);
+  background: var(--color-gold-light);
+  color: var(--color-header-bar);
+  border-color: var(--color-gold-light);
 }
 
 .nav-toggle:focus,
 .nav-toggle:focus-visible {
-  outline: 2px solid #5c4300;
+  outline: 2px solid var(--color-gold-light);
   outline-offset: 2px;
+}
+
+/* Between the desktop width and the 640px hamburger the six labels share the bar
+   with the wordmark, so the type and gaps tighten before the bar can overflow. */
+@media (width <= 1024px) {
+  .app-header-bar {
+    column-gap: 0.75rem;
+    padding: 0.55rem 1.25rem;
+  }
+
+  .app-nav {
+    gap: 1rem;
+  }
+
+  .app-header-right {
+    gap: 1rem;
+  }
+
+  .app-nav a,
+  .cart-btn {
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+  }
+
+  .brand-wordmark {
+    width: clamp(120px, 22vw, 220px);
+  }
+}
+
+@media (width <= 768px) {
+  .app-header-bar {
+    column-gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .app-nav {
+    gap: 0.7rem;
+  }
+
+  .app-header-right {
+    gap: 0.7rem;
+  }
+
+  .app-nav a,
+  .cart-btn {
+    font-size: 0.56rem;
+    letter-spacing: 0.06em;
+  }
+
+  .brand-wordmark {
+    width: clamp(96px, 20vw, 160px);
+  }
 }
 
 /* Hamburger breakpoint = 640px (documented above). At 641–768px the nav stays
    inline; below 640px it collapses behind the toggle button (#108 decision). */
 @media (width <= 640px) {
+  .app-header-bar {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      'toggle brand basket'
+      'navleft navleft navleft'
+      'navright navright navright';
+    padding: 0.5rem 1rem;
+  }
+
+  .nav-toggle {
+    display: inline-block;
+  }
+
+  .app-header-right {
+    display: contents;
+  }
+
   .app-nav {
     display: none;
   }
@@ -223,28 +272,24 @@
   .app-nav[data-open='true'] {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    margin-top: 1rem;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.75rem 0;
   }
 
-  .nav-toggle {
-    display: inline-block;
-  }
-}
-
-@media (width <= 479px) {
-  .app-header-banner {
-    padding: 1.25rem 0.75rem 1rem;
+  .app-nav-left {
+    grid-area: navleft;
+    justify-self: stretch;
   }
 
-  .brand-seal {
-    width: 56px;
-    height: 56px;
+  .app-nav-right {
+    grid-area: navright;
+    justify-self: stretch;
   }
 
-  .app-header p {
-    font-size: 0.78rem;
-    letter-spacing: 0.1em;
+  .cart-btn {
+    grid-area: basket;
+    justify-self: end;
   }
 }
 
@@ -298,34 +343,41 @@
   }
 }
 
-/* Cart toggle button + item-count badge — visible only on mobile (<=768px),
-   where the cart becomes a slide-over drawer. On desktop the sticky sidebar is
-   the cart UI, so the header button is hidden (see width <= 768px block below). */
+/* Cart ("Basket (N)") control in the header bar (#420) — always visible: it
+   opens the cart drawer on <=768px and mirrors the sticky sidebar on desktop. */
 .cart-btn {
-  display: none;
-  position: relative;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
   background: transparent;
-  border: 1px solid var(--color-forest-slate);
-  color: var(--color-forest-slate);
-  font-size: 1.3rem;
-  line-height: 1;
-  padding: 0.3rem 0.7rem;
-  border-radius: 4px;
+  border: 0;
+  border-radius: 0;
+  color: var(--color-linen);
+  font-family: var(--font-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  white-space: nowrap;
   cursor: pointer;
+  opacity: 0.92;
+  transition: color 0.2s ease, opacity 0.2s ease;
 }
 
 .cart-btn:hover {
-  background: var(--color-forest-slate);
-  color: var(--color-linen);
+  background: transparent;
+  color: var(--color-gold-light);
+  opacity: 1;
 }
 
 .cart-btn:focus,
 .cart-btn:focus-visible {
-  outline: 2px solid #5c4300;
-  outline-offset: 2px;
+  outline: 2px solid var(--color-gold-light);
+  outline-offset: 4px;
+  border-radius: 2px;
 }
 
 /* Backdrop overlay shown behind the drawer when open (click to dismiss). */
@@ -334,37 +386,19 @@
 }
 
 .cart-badge {
-  position: absolute;
-  top: -8px;
-  right: -8px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-gold);
-  color: var(--color-charcoal);
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-family: var(--font-secondary);
-  font-weight: 700;
-  line-height: 1;
+  display: inline;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  font-family: inherit;
+  font-weight: inherit;
+  line-height: inherit;
 }
 
 @media (width <= 768px) {
-  .header-actions {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.75rem;
-    margin-top: 1rem;
-  }
-
-  .cart-btn {
-    display: inline-flex;
-  }
-
   /* Cart becomes a slide-over drawer from the right edge. The sidebar's sticky
      behaviour (from .cart in Cart.css) is overridden here: the aside is taken
      out of flow and parked off-screen, sliding in when data-drawer-open=true.

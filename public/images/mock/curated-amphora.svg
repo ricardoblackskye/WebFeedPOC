@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Aged terracotta amphora">
+  <rect width="200" height="200" fill="#e7e1d3"/>
+  <rect y="158" width="200" height="42" fill="#cfc5b0"/>
+  <defs>
+    <linearGradient id="clay2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d4a074"/>
+      <stop offset="1" stop-color="#8d5b39"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="100" cy="160" rx="42" ry="6" fill="#6b5a44" opacity="0.3"/>
+  <path d="M74 62 C60 96 64 142 100 158 C136 142 140 96 126 62 Z" fill="url(#clay2)"/>
+  <rect x="86" y="46" width="28" height="18" fill="url(#clay2)"/>
+  <ellipse cx="100" cy="46" rx="16" ry="5" fill="#d8ab7d"/>
+  <path d="M76 70 C54 68 52 110 78 116" fill="none" stroke="#a56c44" stroke-width="8" stroke-linecap="round"/>
+  <path d="M124 70 C146 68 148 110 122 116" fill="none" stroke="#96603c" stroke-width="8" stroke-linecap="round"/>
+</svg>

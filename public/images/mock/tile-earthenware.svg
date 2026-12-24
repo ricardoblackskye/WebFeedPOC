@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Terracotta amphora on a pale stone ledge">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e4d8c2"/>
+      <stop offset="1" stop-color="#c2b096"/>
+    </linearGradient>
+    <linearGradient id="clay" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d09a6b"/>
+      <stop offset="0.55" stop-color="#bb7f52"/>
+      <stop offset="1" stop-color="#8a5736"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#wall)"/>
+  <rect x="0" y="300" width="400" height="100" fill="#b6a488"/>
+  <polygon points="0,0 120,0 20,300 0,300" fill="#fff5e0" opacity="0.25"/>
+  <ellipse cx="200" cy="318" rx="90" ry="12" fill="#5c4832" opacity="0.35"/>
+  <path d="M144 118 C120 180 132 268 200 302 C268 268 280 180 256 118 Z" fill="url(#clay)"/>
+  <rect x="170" y="96" width="60" height="30" fill="url(#clay)"/>
+  <ellipse cx="200" cy="96" rx="34" ry="9" fill="#d3a173"/>
+  <ellipse cx="200" cy="96" rx="22" ry="5" fill="#7c5233"/>
+  <path d="M150 134 C104 130 100 214 150 228" fill="none" stroke="#a56c44" stroke-width="12" stroke-linecap="round"/>
+  <path d="M250 134 C296 130 300 214 250 228" fill="none" stroke="#96603c" stroke-width="12" stroke-linecap="round"/>
+</svg>

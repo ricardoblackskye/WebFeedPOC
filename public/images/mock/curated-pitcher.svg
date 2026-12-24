@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="19th century stoneware pitcher">
+  <rect width="200" height="200" fill="#e7e1d3"/>
+  <rect y="158" width="200" height="42" fill="#cfc5b0"/>
+  <ellipse cx="96" cy="160" rx="48" ry="7" fill="#6b5a44" opacity="0.3"/>
+  <path d="M70 70 C52 96 56 140 96 156 C136 140 140 96 122 70 Z" fill="#d7cdb8"/>
+  <rect x="78" y="52" width="36" height="22" fill="#cfc4ae"/>
+  <ellipse cx="96" cy="52" rx="22" ry="6" fill="#e3dac6"/>
+  <path d="M76 46 L62 40 L74 56 Z" fill="#d7cdb8"/>
+  <path d="M124 82 C152 88 152 130 124 138" fill="none" stroke="#c9bfa8" stroke-width="9" stroke-linecap="round"/>
+  <line x1="64" y1="112" x2="128" y2="112" stroke="#b6ab93" stroke-width="3"/>
+</svg>

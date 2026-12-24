@@ -1,8 +1,10 @@
 import { useMemo, useState, useEffect } from 'react'
-import { Outlet, Link } from 'react-router-dom'
+import { Outlet, Link, useLocation } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import PropTypes from 'prop-types'
 import Cart from './components/Cart'
+import HomeLanding from './components/HomeLanding'
+import SectionLink from './components/SectionLink'
 import { useWixProducts } from './hooks/useWixProducts'
 import { useWixCart } from './hooks/useWixCart'
 import { generateOrganizationSchema, generateWebSiteSchema, SITE_NAME } from './utils/structuredData'
@@ -27,6 +29,9 @@ function App({ initialProducts }) {
     updateQuantity,
     totals,
   } = useWixCart()
+
+  const location = useLocation()
+  const isHome = location.pathname === '/'
 
   const [navOpen, setNavOpen] = useState(false)
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false)
@@ -67,7 +72,7 @@ function App({ initialProducts }) {
   const totalCartItems = cart.reduce((sum, item) => sum + (item.quantity || 1), 0)
 
   return (
-    <div className="app">
+    <div className="app-shell">
       {refreshing && (
         <output className="refresh-bar" aria-label="Refreshing products" />
       )}
@@ -88,42 +93,52 @@ function App({ initialProducts }) {
       </Helmet>
 
       <header className="app-header">
-        <div className="app-header-banner">
-          <Link to="/" className="app-header-link">
-            <img
-              src="/images/logo-seal.svg"
-              alt=""
-              width="72"
-              height="72"
-              className="brand-seal"
-              aria-hidden="true"
-            />
-            <div className="brand-title-group">
-              <h1 className="brand-wordmark-heading">
-                <img
-                  src="/images/brand-wordmark.png"
-                  alt=""
-                  width="974"
-                  height="238"
-                  className="brand-wordmark"
-                  aria-hidden="true"
-                />
-                <span className="sr-only">L&apos;Écrin Maison</span>
-              </h1>
-              <p>Curated Antiques · Homeware · Objects of Curiosity</p>
-            </div>
+        <div className="app-header-bar">
+          <button
+            type="button"
+            className="nav-toggle"
+            aria-expanded={navOpen}
+            aria-controls="primary-nav"
+            aria-label="Toggle navigation menu"
+            onClick={() => setNavOpen((open) => !open)}
+          >
+            &#9776;
+          </button>
+
+          <nav
+            id="primary-nav"
+            className="app-nav app-nav-left"
+            data-open={navOpen}
+            aria-label="Shop navigation"
+          >
+            <SectionLink id="products">Shop collection</SectionLink>
+            <SectionLink id="curated-antiques">Curated antiques</SectionLink>
+            <SectionLink id="textile-archive">Textiles</SectionLink>
+          </nav>
+
+          <Link to="/" className="app-header-brand">
+            <h1 className="brand-wordmark-heading">
+              <img
+                src="/images/brand-wordmark-gold.png"
+                alt=""
+                width="974"
+                height="238"
+                className="brand-wordmark"
+                aria-hidden="true"
+              />
+              <span className="sr-only">L&apos;Écrin Maison</span>
+            </h1>
           </Link>
-          <div className="header-actions">
-            <button
-              type="button"
-              className="nav-toggle"
-              aria-expanded={navOpen}
-              aria-controls="primary-nav"
-              aria-label="Toggle navigation menu"
-              onClick={() => setNavOpen((open) => !open)}
+
+          <div className="app-header-right">
+            <nav
+              className="app-nav app-nav-right"
+              data-open={navOpen}
+              aria-label="Site navigation"
             >
-              &#9776;
-            </button>
+              <Link to="/about">Our Story</Link>
+              <Link to="/architecture">The Journal</Link>
+            </nav>
             <button
               type="button"
               className="cart-btn"
@@ -132,65 +147,65 @@ function App({ initialProducts }) {
               aria-label={`Cart, ${totalCartItems} item${totalCartItems === 1 ? '' : 's'}`}
               onClick={() => setCartDrawerOpen((open) => !open)}
             >
-              <span aria-hidden="true">&#128722;</span>
-              <span className="cart-badge" aria-hidden="true">{totalCartItems}</span>
+              <span aria-hidden="true">Basket (</span>
+              <span className="cart-badge">{totalCartItems}</span>
+              <span aria-hidden="true">)</span>
             </button>
           </div>
-          <nav id="primary-nav" className="app-nav" data-open={navOpen} aria-label="Site navigation">
-            <Link to="/">Shop</Link>
-            <Link to="/about">About</Link>
-            <Link to="/architecture">Architecture</Link>
-          </nav>
         </div>
       </header>
 
-      <main className="app-main">
-        <section className="products-section">
-          <Outlet context={{ products, loading, error, categories, productCounts, addToCart }} />
-        </section>
+      {isHome && <HomeLanding />}
 
-        <aside className="cart-section" id="cart-drawer" data-drawer-open={cartDrawerOpen}>
-          <Cart
-            items={cart}
-            onUpdateQuantity={updateQuantity}
-            onRemoveItem={removeFromCart}
-            totalPrice={totals.total}
-            loading={cartLoading}
-            error={cartError}
-            useWixBackend={useWixBackend}
-            totals={totals}
-            isDrawerOpen={cartDrawerOpen}
-            onCloseDrawer={() => setCartDrawerOpen(false)}
-          />
-        </aside>
+      <div className="app">
+        <main className="app-main">
+          <section className="products-section" id="products">
+            <Outlet context={{ products, loading, error, categories, productCounts, addToCart }} />
+          </section>
 
-        {/* Backdrop is a SIBLING of .cart-section (not a child) so it lives in
-            the root stacking context. With z-index: 999 < the open drawer's
-            z-index: 1000, the panel sits above the backdrop and its controls
-            stay clickable, while the backdrop still covers the page and closes
-            the drawer on click. */}
-        {cartDrawerOpen && (
-          <div
-            className="cart-backdrop"
-            aria-hidden="true"
-            onClick={() => setCartDrawerOpen(false)}
-          />
-        )}
-      </main>
+          <aside className="cart-section" id="cart-drawer" data-drawer-open={cartDrawerOpen}>
+            <Cart
+              items={cart}
+              onUpdateQuantity={updateQuantity}
+              onRemoveItem={removeFromCart}
+              totalPrice={totals.total}
+              loading={cartLoading}
+              error={cartError}
+              useWixBackend={useWixBackend}
+              totals={totals}
+              isDrawerOpen={cartDrawerOpen}
+              onCloseDrawer={() => setCartDrawerOpen(false)}
+            />
+          </aside>
 
-      <footer className="app-footer">
-        <nav className="footer-nav" aria-label="Footer navigation">
-          {FOOTER_LINKS.map((link, index) => (
-            <span key={link.to} className="footer-nav-item">
-              {index > 0 && (
-                <span className="footer-nav-sep" aria-hidden="true">|</span>
-              )}
-              <Link to={link.to}>{link.label}</Link>
-            </span>
-          ))}
-        </nav>
-        <p>&copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</p>
-      </footer>
+          {/* Backdrop is a SIBLING of .cart-section (not a child) so it lives in
+              the root stacking context. With z-index: 999 < the open drawer's
+              z-index: 1000, the panel sits above the backdrop and its controls
+              stay clickable, while the backdrop still covers the page and closes
+              the drawer on click. */}
+          {cartDrawerOpen && (
+            <div
+              className="cart-backdrop"
+              aria-hidden="true"
+              onClick={() => setCartDrawerOpen(false)}
+            />
+          )}
+        </main>
+
+        <footer className="app-footer">
+          <nav className="footer-nav" aria-label="Footer navigation">
+            {FOOTER_LINKS.map((link, index) => (
+              <span key={link.to} className="footer-nav-item">
+                {index > 0 && (
+                  <span className="footer-nav-sep" aria-hidden="true">|</span>
+                )}
+                <Link to={link.to}>{link.label}</Link>
+              </span>
+            ))}
+          </nav>
+          <p>&copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</p>
+        </footer>
+      </div>
     </div>
   )
 }

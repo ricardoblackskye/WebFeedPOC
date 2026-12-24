@@ -15,6 +15,10 @@
   --color-charcoal: #1c1e1f;
   --color-stone: #d8d1c4;
 
+  /* Editorial surfaces (#420 — the blue header mock, issue #420) */
+  --color-header-bar: #122438;
+  --color-quote-band: #f6f2e7;
+
   /* Semantic Canvas Tokens (adapt between Light Linen and Dark Charcoal) */
   --color-bg: var(--color-linen);
   --color-text: var(--color-charcoal);
