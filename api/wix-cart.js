@@ -13,6 +13,7 @@
 import { createClient, OAuthStrategy } from '@wix/sdk'
 import { currentCart } from '@wix/ecom'
 import { products } from '@wix/stores'
+import { getTokens } from './_wixTokens.js'
 
 // Helper to create authenticated Wix client
 function createWixClient(tokens, env) {
@@ -47,32 +48,6 @@ function parseNonEmptyId(value) {
   if (typeof value !== 'string') return null
   const trimmed = value.trim()
   return trimmed.length > 0 ? trimmed : null
-}
-
-// Get tokens from custom header (full token objects) or cookies
-function getTokens(req) {
-  // Try the X-Wix-Tokens header (contains full { accessToken, refreshToken } objects)
-  const wixTokensHeader = req.headers['x-wix-tokens']
-  if (wixTokensHeader) {
-    try {
-      return JSON.parse(wixTokensHeader)
-    } catch { /* ignore malformed header */ }
-  }
-
-  // Try to get from cookies
-  if (req.cookies?.wix_visitor_token) {
-    return {
-      accessToken: req.cookies.wix_visitor_token,
-      refreshToken: req.cookies.wix_refresh_token
-    }
-  }
-
-  // Try to get from request body
-  if (req.body?.tokens) {
-    return req.body.tokens
-  }
-
-  return null
 }
 
 export default async function handler(req, res) {

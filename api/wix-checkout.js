@@ -12,6 +12,7 @@
 import { createClient, OAuthStrategy } from '@wix/sdk'
 import { checkout, orders, currentCart } from '@wix/ecom'
 import { redirects } from '@wix/redirects'
+import { getTokens } from './_wixTokens.js'
 
 // Helper to create authenticated Wix client
 function createWixClient(tokens, env) {
@@ -29,30 +30,6 @@ function createWixClient(tokens, env) {
       tokens: tokens || undefined
     }),
   })
-}
-
-// Get tokens from custom header (full token objects) or cookies
-function getTokens(req) {
-  // Try the X-Wix-Tokens header (contains full { accessToken, refreshToken } objects)
-  const wixTokensHeader = req.headers['x-wix-tokens']
-  if (wixTokensHeader) {
-    try {
-      return JSON.parse(wixTokensHeader)
-    } catch { /* ignore malformed header */ }
-  }
-
-  if (req.cookies?.wix_visitor_token) {
-    return {
-      accessToken: req.cookies.wix_visitor_token,
-      refreshToken: req.cookies.wix_refresh_token
-    }
-  }
-
-  if (req.body?.tokens) {
-    return req.body.tokens
-  }
-
-  return null
 }
 
 export default async function handler(req, res) {
@@ -144,12 +121,14 @@ async function handleGet(wixClient, req, res) {
     return handleGetOrders(wixClient, req, res)
   }
   if (orderId) {
-    const orderResponse = await wixClient.orders.getOrder(orderId)
-    return res.status(200).json({ success: true, order: orderResponse.order })
+    // SDK getOrder() resolves to the Order itself (not { order })
+    const order = await wixClient.orders.getOrder(orderId)
+    return res.status(200).json({ success: true, order })
   }
   if (id) {
-    const checkoutResponse = await wixClient.checkout.getCheckout(id)
-    return res.status(200).json({ success: true, checkout: checkoutResponse.checkout })
+    // SDK getCheckout() resolves to the Checkout itself (not { checkout })
+    const checkout = await wixClient.checkout.getCheckout(id)
+    return res.status(200).json({ success: true, checkout })
   }
   return res.status(400).json({ error: 'Missing required parameter: id, orderId, or action=orders' })
 }

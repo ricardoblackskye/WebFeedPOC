@@ -8,6 +8,7 @@ export default [
       'node_modules',
       'dist',
       'dist-ssr',
+      '.wrangler',
       'coverage',
       'playwright-report',
       'test-results',
