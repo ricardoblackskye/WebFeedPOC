@@ -68,17 +68,17 @@ describe('Warm Stone tile surface & dark-ink tokens (#417)', () => {
     expect(darkBlock).not.toMatch(/--color-surface-subtle\s*:/)
   })
 
-  it('uses Warm Stone and dark tile ink on .app-footer and orders .footer-nav a before .app-nav a:hover', () => {
+  it('uses the header navy and light ink on .app-footer (#420) and orders .footer-nav a before .app-nav a:hover', () => {
     const appCss = read('src/App.css')
     const footerBlock = appCss.match(/\.app-footer\s*\{[^}]*\}/)?.[0] ?? ''
     const footerNavLinkBlock = appCss.match(/\.footer-nav a\s*\{[^}]*\}/)?.[0] ?? ''
 
-    expect(footerBlock).toMatch(/background-color:\s*var\(--color-surface\)/)
-    expect(footerBlock).toMatch(/color:\s*var\(--color-tile-text\)/)
-    expect(footerBlock).not.toMatch(/var\(--color-forest-slate\)/)
+    expect(footerBlock).toMatch(/background-color:\s*var\(--color-header-bar\)/)
+    expect(footerBlock).toMatch(/color:\s*var\(--color-linen\)/)
+    expect(footerBlock).not.toMatch(/var\(--color-surface\)/)
 
-    expect(footerNavLinkBlock).toMatch(/color:\s*var\(--color-tile-heading\)/)
-    expect(footerNavLinkBlock).not.toMatch(/var\(--color-linen\)/)
+    expect(footerNavLinkBlock).toMatch(/color:\s*var\(--color-linen\)/)
+    expect(footerNavLinkBlock).not.toMatch(/var\(--color-tile-heading\)/)
 
     const footerNavIndex = appCss.indexOf('.footer-nav a {')
     const appNavHoverIndex = appCss.indexOf('.app-nav a:hover')
@@ -217,6 +217,14 @@ describe('Blue header bar, hero and curated antiques row (#420)', () => {
     expect(landingJsx).toContain('The Textile Archive')
     expect(landingJsx).toContain('Earthenware &amp; Clay')
     expect(landingJsx).toContain('18th Century French Linen')
+  })
+
+  it('matches the footer tile to the header navy with light ink and gold hover (#420)', () => {
+    const footerHover = appCss.match(/\.footer-nav a:hover,\s*\.footer-nav a:focus-visible\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(footerHover).toMatch(/color:\s*var\(--color-gold-light\)/)
+
+    const footerSep = appCss.match(/\.footer-nav-sep\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(footerSep).toMatch(/color:\s*var\(--color-gold-light\)/)
   })
 
   it('draws the thin gold outline frame around the hero and the archive band (#420)', () => {

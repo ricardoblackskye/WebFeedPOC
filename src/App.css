@@ -127,7 +127,8 @@
   font-family: var(--font-secondary);
   font-size: 0.85rem;
   letter-spacing: 0.04em;
-  color: var(--color-tile-heading);
+  /* #420: the footer shares the header bar's navy, so its links take the bar's light ink */
+  color: var(--color-linen);
   text-decoration: none;
   transition: color 0.2s ease;
 }
@@ -157,12 +158,12 @@
 
 .footer-nav a:hover,
 .footer-nav a:focus-visible {
-  color: var(--color-tile-accent);
+  color: var(--color-gold-light);
   text-decoration: underline;
 }
 
 .footer-nav a:focus-visible {
-  outline: 2px solid var(--color-tile-accent);
+  outline: 2px solid var(--color-gold-light);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -445,10 +446,11 @@
   text-align: center;
   padding: 2rem 1.5rem;
   margin-top: 3rem;
-  background-color: var(--color-surface);
+  /* #420: the footer tile takes the header bar's navy (#122438) with light linen ink */
+  background-color: var(--color-header-bar);
   border-top: 2px solid var(--color-gold);
   border-radius: 4px;
-  color: var(--color-tile-text);
+  color: var(--color-linen);
   font-size: 0.9rem;
   overflow-wrap: break-word;
 }
@@ -469,7 +471,7 @@
 }
 
 .footer-nav-sep {
-  color: var(--color-tile-accent);
+  color: var(--color-gold-light);
   opacity: 0.65;
   user-select: none;
 }
