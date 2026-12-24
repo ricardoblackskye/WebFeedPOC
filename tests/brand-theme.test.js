@@ -68,17 +68,17 @@ describe('Warm Stone tile surface & dark-ink tokens (#417)', () => {
     expect(darkBlock).not.toMatch(/--color-surface-subtle\s*:/)
   })
 
-  it('uses Warm Stone and dark tile ink on .app-footer and orders .footer-nav a before .app-nav a:hover', () => {
+  it('uses the header navy and light ink on .app-footer (#420) and orders .footer-nav a before .app-nav a:hover', () => {
     const appCss = read('src/App.css')
     const footerBlock = appCss.match(/\.app-footer\s*\{[^}]*\}/)?.[0] ?? ''
     const footerNavLinkBlock = appCss.match(/\.footer-nav a\s*\{[^}]*\}/)?.[0] ?? ''
 
-    expect(footerBlock).toMatch(/background-color:\s*var\(--color-surface\)/)
-    expect(footerBlock).toMatch(/color:\s*var\(--color-tile-text\)/)
-    expect(footerBlock).not.toMatch(/var\(--color-forest-slate\)/)
+    expect(footerBlock).toMatch(/background-color:\s*var\(--color-header-bar\)/)
+    expect(footerBlock).toMatch(/color:\s*var\(--color-linen\)/)
+    expect(footerBlock).not.toMatch(/var\(--color-surface\)/)
 
-    expect(footerNavLinkBlock).toMatch(/color:\s*var\(--color-tile-heading\)/)
-    expect(footerNavLinkBlock).not.toMatch(/var\(--color-linen\)/)
+    expect(footerNavLinkBlock).toMatch(/color:\s*var\(--color-linen\)/)
+    expect(footerNavLinkBlock).not.toMatch(/var\(--color-tile-heading\)/)
 
     const footerNavIndex = appCss.indexOf('.footer-nav a {')
     const appNavHoverIndex = appCss.indexOf('.app-nav a:hover')
@@ -151,5 +151,104 @@ describe('Warm Stone tile surface & dark-ink tokens (#417)', () => {
     expect(footerSkeletonBlock).toMatch(/var\(--color-linen\)\s*50%/)
     expect(footerSkeletonBlock).not.toMatch(/var\(--color-stone\)\s*50%/)
     expect(footerPageCss).not.toMatch(/rgb\(239 233 220 \/ 12%\)/)
+  })
+})
+describe('Blue header bar, hero and curated antiques row (#420)', () => {
+  const indexCss = read('src/index.css')
+  const appCss = read('src/App.css')
+  const appJsx = read('src/App.jsx')
+  const landingCss = read('src/components/HomeLanding.css')
+  const landingJsx = read('src/components/HomeLanding.jsx')
+  const curatedData = read('src/data/curatedAntiques.js')
+
+  it('defines the client-specified navy #122438 and the quote-band cream on :root', () => {
+    expect(indexCss).toMatch(/--color-header-bar:\s*#122438/i)
+    expect(indexCss).toMatch(/--color-quote-band:\s*#f6f2e7/i)
+  })
+
+  it('paints the bar and the hero navy, the archive band cream and the curated row stone', () => {
+    const header = appCss.match(/\.app-header\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(header).toMatch(/background-color:\s*var\(--color-header-bar\)/)
+
+    const hero = landingCss.match(/\.home-hero\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(hero).toMatch(/background-color:\s*var\(--color-header-bar\)/)
+
+    const band = landingCss.match(/\.archive-band\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(band).toMatch(/background-color:\s*var\(--color-quote-band\)/)
+
+    const curated = landingCss.match(/\.curated-section\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(curated).toMatch(/background-color:\s*var\(--color-stone\)/)
+  })
+
+  it('puts the gold wordmark in the bar and renames the nav labels', () => {
+    expect(appJsx).toContain('/images/brand-wordmark-gold.png')
+    expect(appJsx).toContain('app-header-bar')
+    expect(appJsx).toContain('Shop collection')
+    expect(appJsx).toContain('Curated antiques')
+    expect(appJsx).toContain('Textiles')
+    expect(appJsx).toContain('Our Story')
+    expect(appJsx).toContain('The Journal')
+    expect(appJsx).toContain('Basket (')
+    expect(appJsx).not.toContain('>About<')
+    expect(appJsx).not.toContain('>Architecture<')
+  })
+
+  it('provides the gold wordmark variant and every mock image on disk', () => {
+    const assets = [
+      'public/images/brand-wordmark.png',
+      'public/images/brand-wordmark-gold.png',
+      'public/images/mock/hero-living-archive.svg',
+      'public/images/mock/tile-textile-archive.svg',
+      'public/images/mock/tile-earthenware.svg'
+    ]
+    for (const asset of assets) {
+      expect(existsSync(path.resolve(process.cwd(), asset))).toBe(true)
+    }
+  })
+
+  it('carries the hero copy, the CTA to the products and the two archive tiles from the mock', () => {
+    expect(landingJsx).toContain('01 / The Living Archive')
+    expect(landingJsx).toContain('Curated Antiques, French Stoneware')
+    expect(landingJsx).toContain('Rare Objects of Sanctuary')
+    expect(landingJsx).toContain('Explore the new collection')
+    expect(landingJsx).toContain('An écrin is a jewel box')
+    expect(landingJsx).toContain('id="textile-archive"')
+    expect(landingJsx).toContain('id="curated-antiques"')
+    expect(landingJsx).toContain('The Textile Archive')
+    expect(landingJsx).toContain('Earthenware &amp; Clay')
+    expect(landingJsx).toContain('18th Century French Linen')
+  })
+
+  it('matches the footer tile to the header navy with light ink and gold hover (#420)', () => {
+    const footerHover = appCss.match(/\.footer-nav a:hover,\s*\.footer-nav a:focus-visible\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(footerHover).toMatch(/color:\s*var\(--color-gold-light\)/)
+
+    const footerSep = appCss.match(/\.footer-nav-sep\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(footerSep).toMatch(/color:\s*var\(--color-gold-light\)/)
+  })
+
+  it('draws the thin gold outline frame around the hero and the archive band (#420)', () => {
+    const frame = landingCss.match(/\.home-frame-outline\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(frame).toMatch(/border:\s*1px solid rgb\(203 177 126/)
+    expect(frame).toMatch(/border-radius:\s*10px/)
+    expect(frame).toMatch(/bottom:\s*calc\(var\(--archive-pad-bottom\) - var\(--frame-gap-below-tiles\)\)/)
+    expect(landingJsx).toContain('className="home-frame-outline"')
+    expect(landingJsx).toContain('className="home-frame"')
+    expect(landingJsx).toMatch(/home-frame-outline[^>]*aria-hidden="true"/)
+  })
+
+  it('mocks the curated antiques row with items whose mock images exist', () => {
+    const names = [
+      '19th Century Stoneware Pitcher',
+      'Directoire Brass Candlesticks',
+      'Aged Terracotta Amphora',
+      'Handwoven Linen Throw'
+    ]
+    for (const name of names) expect(curatedData).toContain(name)
+    const images = [...curatedData.matchAll(/image: '([^']+)'/g)].map((m) => m[1])
+    expect(images.length).toBeGreaterThanOrEqual(5)
+    for (const img of images) {
+      expect(existsSync(path.resolve(process.cwd(), 'public' + img))).toBe(true)
+    }
   })
 })
