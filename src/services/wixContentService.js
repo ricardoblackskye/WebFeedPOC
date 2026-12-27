@@ -60,3 +60,11 @@ export async function fetchAboutUs() {
 export async function fetchFooterPages() {
   return fetchCollection('FooterPages')
 }
+
+/**
+ * Fetches the "HeaderJewelBox" CMS collection from the content site (#426).
+ * Returns an array of top-tile editorial content rows (first published row drives HomeLanding).
+ */
+export async function fetchHeaderJewelBox() {
+  return fetchCollection('HeaderJewelBox')
+}

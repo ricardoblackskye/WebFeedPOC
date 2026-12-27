@@ -157,7 +157,7 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: 2px;
 }
@@ -182,6 +182,67 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-text-muted);
+}
+
+/* ---- top-tile CMS loading placeholders (#426) ---- */
+.header-tile-skeleton {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    var(--color-stone) 25%,
+    var(--color-linen) 50%,
+    var(--color-stone) 75%
+  );
+  background-size: 200% 100%;
+  animation: header-tile-shimmer 1.6s ease-in-out infinite;
+  border-radius: 2px;
+}
+
+.header-hero-skeleton {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.archive-media-skeleton {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.header-quote-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.header-quote-line {
+  width: 100%;
+  height: 1.8rem;
+}
+
+.header-quote-line.short {
+  width: 72%;
+}
+
+.header-label-skeleton {
+  margin-top: 0.6rem;
+  width: 65%;
+  height: 0.85rem;
+}
+
+@keyframes header-tile-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-tile-skeleton {
+    animation: none;
+  }
 }
 
 /* ---- curated antiques row ---- */

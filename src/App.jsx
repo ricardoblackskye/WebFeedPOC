@@ -7,6 +7,7 @@ import HomeLanding from './components/HomeLanding'
 import SectionLink from './components/SectionLink'
 import { useWixProducts } from './hooks/useWixProducts'
 import { useWixCart } from './hooks/useWixCart'
+import { useWixHeaderContent } from './hooks/useWixHeaderContent'
 import { generateOrganizationSchema, generateWebSiteSchema, SITE_NAME } from './utils/structuredData'
 import './App.css'
 
@@ -32,6 +33,7 @@ function App({ initialProducts }) {
 
   const location = useLocation()
   const isHome = location.pathname === '/'
+  const { headerContent, headerLoading } = useWixHeaderContent({ enabled: isHome })
 
   const [navOpen, setNavOpen] = useState(false)
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false)
@@ -155,7 +157,12 @@ function App({ initialProducts }) {
         </div>
       </header>
 
-      {isHome && <HomeLanding />}
+      {isHome && (
+        <HomeLanding
+          headerContent={headerContent}
+          headerLoading={headerLoading}
+        />
+      )}
 
       <div className="app">
         <main className="app-main">

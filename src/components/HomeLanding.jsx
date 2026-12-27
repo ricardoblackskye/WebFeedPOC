@@ -2,17 +2,25 @@ import { useRef, useState, useEffect, useCallback } from 'react'
 import PropTypes from 'prop-types'
 import SectionLink from './SectionLink'
 import { CURATED_ANTIQUES_MOCK } from '../data/curatedAntiques'
+import { DEFAULT_HEADER_JEWEL_BOX } from '../data/headerJewelBox'
 import './HomeLanding.css'
 
 /**
- * The home page's editorial top (#420 / #423):
- * the Living Archive hero, the curator's-note band with its two archive tiles,
+ * The home page's editorial top (#420 / #423 / #426):
+ * the Living Archive hero, the curator's-note band with its two archive tiles
+ * (wired to Wix `HeaderJewelBox` via `headerContent` / `headerLoading`),
  * and the Curated Antiques recent-acquisitions arrow carousel.
- *
- * `curatedItems` is the seam for the store catalogue: it defaults to the
- * mock list so the row can be reviewed before the Wix products feed it.
  */
-function HomeLanding({ curatedItems = CURATED_ANTIQUES_MOCK }) {
+function HomeLanding({
+  curatedItems = CURATED_ANTIQUES_MOCK,
+  headerContent = DEFAULT_HEADER_JEWEL_BOX,
+  headerLoading = false,
+}) {
+  const content = headerContent || DEFAULT_HEADER_JEWEL_BOX
+  const captionLines = typeof content.tile1Caption === 'string' && content.tile1Caption.trim().length > 0
+    ? content.tile1Caption.split('\n')
+    : null
+
   const trackRef = useRef(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
@@ -57,7 +65,7 @@ function HomeLanding({ curatedItems = CURATED_ANTIQUES_MOCK }) {
 
   return (
     <>
-      <div className="home-frame">
+      <div className="home-frame" aria-busy={headerLoading ? 'true' : undefined}>
         <div className="home-frame-outline" aria-hidden="true" />
         <section className="home-hero" aria-labelledby="home-hero-title">
           <div className="home-hero-inner">
@@ -77,12 +85,16 @@ function HomeLanding({ curatedItems = CURATED_ANTIQUES_MOCK }) {
               </SectionLink>
             </div>
             <figure className="home-hero-figure">
-              <img
-                src="/images/mock/hero-living-archive.svg"
-                alt="A terracotta urn and two candlesticks on a stone ledge beside a sunlit window"
-                width="800"
-                height="600"
-              />
+              {headerLoading ? (
+                <div className="header-tile-skeleton header-hero-skeleton" aria-hidden="true" />
+              ) : (
+                <img
+                  src={content.heroImage}
+                  alt={content.heroImageAlt}
+                  width="800"
+                  height="600"
+                />
+              )}
             </figure>
           </div>
         </section>
@@ -90,38 +102,65 @@ function HomeLanding({ curatedItems = CURATED_ANTIQUES_MOCK }) {
         <section className="archive-band" aria-label="From the curator's note">
           <div className="archive-band-inner">
             <blockquote className="archive-quote">
-              <p>
-                &ldquo;An écrin is a jewel box&mdash;a sanctuary for things that
-                endure.&rdquo;
-              </p>
+              {headerLoading ? (
+                <div className="header-quote-skeleton" aria-hidden="true">
+                  <span className="header-tile-skeleton header-quote-line" />
+                  <span className="header-tile-skeleton header-quote-line short" />
+                </div>
+              ) : (
+                <p>{content.description}</p>
+              )}
             </blockquote>
             <div className="archive-tiles">
               <figure className="archive-tile" id="textile-archive">
                 <div className="archive-tile-media">
-                  <img
-                    src="/images/mock/tile-textile-archive.svg"
-                    alt="Folded 18th century French linen and hemp textiles"
-                    width="400"
-                    height="400"
-                  />
-                  <figcaption className="archive-tile-caption">
-                    18th Century French Linen
-                    <br />
-                    &amp; Hemp Textiles
-                  </figcaption>
+                  {headerLoading ? (
+                    <div className="header-tile-skeleton archive-media-skeleton" aria-hidden="true" />
+                  ) : (
+                    <>
+                      <img
+                        src={content.tile1Image}
+                        alt={content.tile1ImageAlt}
+                        width="400"
+                        height="400"
+                      />
+                      {captionLines && (
+                        <figcaption className="archive-tile-caption">
+                          {captionLines.map((line, index) => (
+                            <span key={`${index}-${line}`}>
+                              {index > 0 && <br />}
+                              {line}
+                            </span>
+                          ))}
+                        </figcaption>
+                      )}
+                    </>
+                  )}
                 </div>
-                <p className="archive-tile-label">02 &middot; The Textile Archive</p>
+                {headerLoading ? (
+                  <span className="header-tile-skeleton header-label-skeleton" aria-hidden="true" />
+                ) : (
+                  <p className="archive-tile-label">{content.tile1Text}</p>
+                )}
               </figure>
               <figure className="archive-tile">
                 <div className="archive-tile-media">
-                  <img
-                    src="/images/mock/tile-earthenware.svg"
-                    alt="Terracotta amphora on a pale stone ledge"
-                    width="400"
-                    height="400"
-                  />
+                  {headerLoading ? (
+                    <div className="header-tile-skeleton archive-media-skeleton" aria-hidden="true" />
+                  ) : (
+                    <img
+                      src={content.tile2Image}
+                      alt={content.tile2ImageAlt}
+                      width="400"
+                      height="400"
+                    />
+                  )}
                 </div>
-                <p className="archive-tile-label">03 &middot; Earthenware &amp; Clay</p>
+                {headerLoading ? (
+                  <span className="header-tile-skeleton header-label-skeleton" aria-hidden="true" />
+                ) : (
+                  <p className="archive-tile-label">{content.tile2Text}</p>
+                )}
               </figure>
             </div>
           </div>
@@ -189,6 +228,20 @@ HomeLanding.propTypes = {
       image: PropTypes.string.isRequired,
     })
   ),
+  headerContent: PropTypes.shape({
+    description: PropTypes.string.isRequired,
+    heroImage: PropTypes.string.isRequired,
+    heroImageAlt: PropTypes.string.isRequired,
+    tile1Image: PropTypes.string.isRequired,
+    tile1ImageAlt: PropTypes.string.isRequired,
+    tile1Text: PropTypes.string.isRequired,
+    tile1Caption: PropTypes.string,
+    tile2Image: PropTypes.string.isRequired,
+    tile2ImageAlt: PropTypes.string.isRequired,
+    tile2Text: PropTypes.string.isRequired,
+    isFromWix: PropTypes.bool,
+  }),
+  headerLoading: PropTypes.bool,
 }
 
 export default HomeLanding
