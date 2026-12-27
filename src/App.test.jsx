@@ -36,9 +36,7 @@ describe('App Integration Tests', () => {
     renderApp()
 
     expect(screen.getByRole('heading', { level: 1, name: /L'Écrin Maison/i })).toBeDefined()
-    expect(screen.getByText(/Curated Antiques · Homeware · Objects of Curiosity/i)).toBeDefined()
-    expect(document.querySelector('img[src="/images/logo-seal.svg"]')).not.toBeNull()
-    expect(document.querySelector('img[src="/images/brand-wordmark.png"]')).not.toBeNull()
+    expect(document.querySelector('img[src="/images/brand-wordmark-gold.png"]')).not.toBeNull()
     expect(screen.getByText('Shopping Cart')).toBeDefined()
   })
 
@@ -374,5 +372,59 @@ describe('Footer navigation', () => {
     expect(
       footerNav.compareDocumentPosition(copyright) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy()
+  })
+})
+describe('#420 blue header bar and home landing', () => {
+  it('renders the shop links left, the gold wordmark centred, and story links + basket right', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({ products: [], loading: false, error: null })
+
+    renderApp()
+
+    const left = document.querySelector('.app-nav-left')
+    expect(left).not.toBeNull()
+    expect(left.querySelector('a[href="/#products"]').textContent).toBe('Shop collection')
+    expect(left.querySelector('a[href="/#curated-antiques"]').textContent).toBe('Curated antiques')
+    expect(left.querySelector('a[href="/#textile-archive"]').textContent).toBe('Textiles')
+
+    const brand = document.querySelector('.app-header-brand')
+    expect(brand.querySelector('img[src="/images/brand-wordmark-gold.png"]')).not.toBeNull()
+
+    const right = document.querySelector('.app-nav-right')
+    expect(right.querySelector('a[href="/about"]').textContent).toBe('Our Story')
+    expect(right.querySelector('a[href="/architecture"]').textContent).toBe('The Journal')
+
+    expect(document.querySelector('.app-header-bar .cart-btn').textContent).toContain('Basket (0)')
+  })
+
+  it('Shop collection scrolls to the top of the products on the home route', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({ products: [], loading: false, error: null })
+
+    renderApp()
+
+    const products = document.getElementById('products')
+    expect(products).not.toBeNull()
+    const scrollSpy = vi.fn()
+    products.scrollIntoView = scrollSpy
+
+    fireEvent.click(screen.getByRole('link', { name: 'Shop collection' }))
+
+    expect(scrollSpy).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
+  })
+
+  it('renders the hero, the archive band and the mocked curated antiques row on the home route', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({ products: [], loading: false, error: null })
+
+    renderApp()
+
+    expect(screen.getByRole('heading', { level: 2, name: /L'Écrin Maison/i })).toBeDefined()
+    expect(screen.getByText(/01 \/ The Living Archive/i)).toBeDefined()
+    expect(screen.getByText(/Curated Antiques, French Stoneware/i)).toBeDefined()
+    expect(screen.getByRole('link', { name: /Explore the new collection/i }).getAttribute('href')).toBe('/#products')
+    expect(screen.getByText(/An écrin is a jewel box/i)).toBeDefined()
+    expect(screen.getByText(/02 · The Textile Archive/i)).toBeDefined()
+    expect(screen.getByText(/03 · Earthenware & Clay/i)).toBeDefined()
+    expect(screen.getByRole('heading', { name: /Curated Antiques/i })).toBeDefined()
+    expect(screen.getByText('19th Century Stoneware Pitcher')).toBeDefined()
+    expect(screen.getByText('Handwoven Linen Throw')).toBeDefined()
   })
 })

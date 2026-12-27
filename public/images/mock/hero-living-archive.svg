@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="A terracotta urn and two candlesticks on a stone ledge beside a sunlit window">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#efe6d2"/>
+      <stop offset="0.55" stop-color="#d8c9ae"/>
+      <stop offset="1" stop-color="#b9a789"/>
+    </linearGradient>
+    <linearGradient id="ledge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9b89c"/>
+      <stop offset="1" stop-color="#a0896a"/>
+    </linearGradient>
+    <linearGradient id="urn" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d2a276"/>
+      <stop offset="0.5" stop-color="#bd8558"/>
+      <stop offset="1" stop-color="#8f5f3d"/>
+    </linearGradient>
+    <linearGradient id="amph" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#cf9a6c"/>
+      <stop offset="1" stop-color="#8b5a38"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff6e0" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff6e0" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#wall)"/>
+  <!-- window -->
+  <rect x="560" y="30" width="210" height="300" fill="#f4eddc"/>
+  <rect x="560" y="30" width="210" height="300" fill="none" stroke="#8d7c62" stroke-width="10"/>
+  <line x1="665" y1="30" x2="665" y2="330" stroke="#8d7c62" stroke-width="8"/>
+  <line x1="560" y1="180" x2="770" y2="180" stroke="#8d7c62" stroke-width="8"/>
+  <rect x="576" y="46" width="72" height="118" fill="#fbf6e8" opacity="0.8"/>
+  <rect x="681" y="46" width="72" height="118" fill="#fbf6e8" opacity="0.8"/>
+  <!-- light beam -->
+  <polygon points="560,330 770,330 520,560 140,560" fill="url(#beam)"/>
+  <!-- ledge -->
+  <rect x="0" y="470" width="800" height="130" fill="url(#ledge)"/>
+  <ellipse cx="300" cy="472" rx="120" ry="14" fill="#6e5a41" opacity="0.35"/>
+  <!-- urn -->
+  <ellipse cx="300" cy="300" rx="78" ry="180" fill="url(#urn)"/>
+  <rect x="268" y="252" width="64" height="42" fill="url(#urn)"/>
+  <ellipse cx="300" cy="248" rx="50" ry="14" fill="#d8ab7d"/>
+  <ellipse cx="300" cy="248" rx="34" ry="8" fill="#7c5233"/>
+  <path d="M232 300 C178 292 168 388 224 424" fill="none" stroke="#a4714a" stroke-width="15" stroke-linecap="round"/>
+  <path d="M368 300 C422 292 432 388 376 424" fill="none" stroke="#96653f" stroke-width="15" stroke-linecap="round"/>
+  <ellipse cx="300" cy="474" rx="64" ry="10" fill="#7c5233" opacity="0.35"/>
+  <!-- candlesticks -->
+  <g>
+    <rect x="486" y="270" width="16" height="200" fill="url(#amph)"/>
+    <ellipse cx="494" cy="470" rx="42" ry="10" fill="#8d6c3f"/>
+    <rect x="486" y="196" width="16" height="80" fill="#efe4c8"/>
+    <ellipse cx="494" cy="190" rx="6" ry="12" fill="#e8c66c"/>
+  </g>
+  <g>
+    <rect x="546" y="310" width="14" height="160" fill="url(#amph)"/>
+    <ellipse cx="553" cy="470" rx="34" ry="9" fill="#8d6c3f"/>
+    <rect x="546" y="244" width="14" height="70" fill="#efe4c8"/>
+    <ellipse cx="553" cy="238" rx="5" ry="11" fill="#e8c66c"/>
+  </g>
+  <!-- soft vignette -->
+  <rect width="800" height="600" fill="#3b2d1c" opacity="0.08"/>
+</svg>

@@ -28,9 +28,9 @@ test.describe('About page', () => {
     // The nav is collapsed behind a hamburger on mobile (<=640px); reveal it
     // first so this assertion holds at every breakpoint (#108 responsive nav).
     await revealPrimaryNav(page)
-    await expect(page.locator('.app-nav')).toBeVisible()
-    await expect(page.locator('.app-nav a[href="/about"]')).toBeVisible()
-    await expect(page.locator('.app-nav a[href="/about"]')).toContainText('About')
+    await expect(page.locator('.app-header-bar')).toBeVisible()
+    await expect(page.locator('.app-nav-right a[href="/about"]')).toBeVisible()
+    await expect(page.locator('.app-nav-right a[href="/about"]')).toContainText('Our Story')
   })
 
   test('renders the page heading', async ({ page }) => {
@@ -55,13 +55,13 @@ test.describe('About page', () => {
 
   test('navigates back to shop via nav link', async ({ page }) => {
     await revealPrimaryNav(page)
-    await page.locator('.app-nav a[href="/"]').click()
-    await expect(page).toHaveURL('/')
+    await page.locator('.app-nav a[href="/#products"]').click()
+    await expect(page).toHaveURL('/#products')
   })
 
   test('Shop nav link navigates to product listing', async ({ page }) => {
     await revealPrimaryNav(page)
-    await page.locator('.app-nav a[href="/"]').click()
+    await page.locator('.app-nav a[href="/#products"]').click()
     await waitForLoadingToFinish(page)
     // Should be on home page showing products
     await expect(page.locator('.products-section')).toBeVisible()

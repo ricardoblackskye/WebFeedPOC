@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Handwoven linen throw, folded">
+  <rect width="200" height="200" fill="#e7e1d3"/>
+  <rect y="158" width="200" height="42" fill="#cfc5b0"/>
+  <rect x="40" y="118" width="120" height="40" rx="6" fill="#d6c8ad"/>
+  <rect x="48" y="90" width="104" height="32" rx="6" fill="#e4d8bf"/>
+  <rect x="58" y="66" width="84" height="28" rx="5" fill="#efe6d0"/>
+  <g stroke="#c1ad8c" stroke-width="3">
+    <line x1="58" y1="76" x2="142" y2="76"/>
+    <line x1="58" y1="84" x2="142" y2="84"/>
+    <line x1="48" y1="100" x2="152" y2="100"/>
+    <line x1="48" y1="110" x2="152" y2="110"/>
+    <line x1="40" y1="128" x2="160" y2="128"/>
+    <line x1="40" y1="140" x2="160" y2="140"/>
+  </g>
+</svg>

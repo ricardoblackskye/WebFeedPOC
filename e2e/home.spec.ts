@@ -9,7 +9,7 @@ test.describe('Home page', () => {
 
   test('renders the site header and footer', async ({ page }) => {
     await expect(page.locator('header h1')).toContainText("L'Écrin Maison")
-    await expect(page.locator('header img.brand-seal')).toBeVisible()
+    await expect(page.locator('header img.brand-wordmark')).toBeVisible()
     await expect(page.locator('footer')).toBeVisible()
     await expect(page.locator('footer')).toContainText('All rights reserved')
   })

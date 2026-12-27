@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Stack of folded 18th century French linen and hemp textiles">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9cdb7"/>
+      <stop offset="1" stop-color="#b7a68d"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <rect x="36" y="262" width="328" height="86" rx="10" fill="#cdbfa6"/>
+  <rect x="36" y="262" width="328" height="14" rx="7" fill="#b8a98d"/>
+  <rect x="52" y="198" width="296" height="72" rx="10" fill="#ded2bc"/>
+  <rect x="52" y="198" width="296" height="12" rx="6" fill="#c7b89d"/>
+  <rect x="44" y="140" width="312" height="64" rx="10" fill="#ebe1cd"/>
+  <rect x="44" y="140" width="312" height="11" rx="5" fill="#d2c4a9"/>
+  <rect x="70" y="92" width="260" height="54" rx="9" fill="#f3ecdc"/>
+  <g stroke="#c9bca0" stroke-width="3" opacity="0.8">
+    <line x1="94" y1="108" x2="94" y2="132"/>
+    <line x1="112" y1="108" x2="112" y2="132"/>
+    <line x1="130" y1="108" x2="130" y2="132"/>
+    <line x1="148" y1="108" x2="148" y2="132"/>
+    <line x1="166" y1="108" x2="166" y2="132"/>
+  </g>
+  <path d="M70 146 C150 160 290 160 370 146" fill="none" stroke="#d6c8ad" stroke-width="3"/>
+  <ellipse cx="200" cy="352" rx="160" ry="10" fill="#5f4e39" opacity="0.25"/>
+</svg>
