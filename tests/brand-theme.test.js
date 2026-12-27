@@ -292,4 +292,12 @@ describe('Homepage responsive layout & carousel fixes (#423)', () => {
     expect(responsiveTail).toMatch(/\.home-hero-tagline\s*\{\s*margin-inline:\s*auto;/)
     expect(responsiveTail).toMatch(/\.archive-quote\s*\{\s*text-align:\s*center;/)
   })
+
+  it('hides the horizontal scrollbar on .curated-track and styles .curated-arrow controls', () => {
+    const trackBlock = landingCss.match(/\.curated-track\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(trackBlock).toMatch(/scrollbar-width:\s*none/)
+    expect(trackBlock).not.toMatch(/scrollbar-width:\s*thin/)
+    expect(landingCss).toMatch(/\.curated-track::-webkit-scrollbar\s*\{\s*display:\s*none;/)
+    expect(landingCss).toMatch(/\.curated-arrow\s*\{/)
+  })
 })
