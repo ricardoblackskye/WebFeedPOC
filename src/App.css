@@ -297,8 +297,12 @@
 
 .app-main {
   display: grid;
-  grid-template-columns: 1fr 350px;
+  grid-template-columns: minmax(0, 1fr) 350px;
   gap: 2rem;
+}
+
+.products-section {
+  min-width: 0;
 }
 
 .products-section h2 {
@@ -337,7 +341,7 @@
 
 @media (width <= 968px) {
   .app-main {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .cart-section {

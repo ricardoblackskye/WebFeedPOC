@@ -1,13 +1,13 @@
 .product-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 1.5rem;
 }
 
 /* phones: single column (≤479px) */
 @media (width <= 479px) {
   .product-list {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -15,6 +15,6 @@
    (no gap, no overlap): at exactly 480px the 2-col rule applies. */
 @media (width >= 480px) and (width <= 768px) {
   .product-list {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

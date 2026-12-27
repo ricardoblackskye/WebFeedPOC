@@ -252,3 +252,28 @@ describe('Blue header bar, hero and curated antiques row (#420)', () => {
     }
   })
 })
+
+describe('Homepage responsive layout & carousel fixes (#423)', () => {
+  const appCss = read('src/App.css')
+  const productListCss = read('src/components/ProductList.css')
+  const productCardCss = read('src/components/ProductCard.css')
+  const paginationCss = read('src/components/Pagination.css')
+
+  it('prevents mobile horizontal overflow in .app-main, .product-list, .product-card and .pagination', () => {
+    const appMainBlock = appCss.match(/\.app-main\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(appMainBlock).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)\s+350px/)
+
+    const productsSectionBlock = appCss.match(/\.products-section\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(productsSectionBlock).toMatch(/min-width:\s*0/)
+
+    expect(productListCss).toMatch(/minmax\(min\(100%,\s*280px\),\s*1fr\)/)
+    expect(productListCss).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)/)
+    expect(productListCss).toMatch(/repeat\(2,\s*minmax\(0,\s*1fr\)\)/)
+
+    const productCardBlock = productCardCss.match(/\.product-card\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(productCardBlock).toMatch(/min-width:\s*0/)
+
+    const paginationBlock = paginationCss.match(/\.pagination\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(paginationBlock).toMatch(/flex-wrap:\s*wrap/)
+  })
+})
