@@ -256,8 +256,20 @@
     padding: 2.25rem 1.5rem 2.5rem;
   }
 
+  .home-hero-copy {
+    text-align: center;
+  }
+
+  .home-hero-tagline {
+    margin-inline: auto;
+  }
+
   .archive-band-inner {
     padding: 2rem 1.5rem var(--archive-pad-bottom);
+  }
+
+  .archive-quote {
+    text-align: center;
   }
 }
 

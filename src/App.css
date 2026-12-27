@@ -195,55 +195,61 @@
   outline-offset: 2px;
 }
 
-/* Between the desktop width and the 640px hamburger the six labels share the bar
-   with the wordmark, so the type and gaps tighten before the bar can overflow. */
-@media (width <= 1024px) {
+/* Between 1180px and the 640px hamburger, all six nav items cannot share a single
+   row beside the centered wordmark without colliding (#423 2a). Stack the gold
+   wordmark on its own top row and center the combined link row underneath it. */
+@media (width >= 641px) and (width <= 1180px) {
   .app-header-bar {
-    column-gap: 0.75rem;
-    padding: 0.55rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.55rem 1.25rem;
+    padding: 0.65rem 1.25rem;
   }
 
-  .app-nav {
-    gap: 1rem;
+  .app-header-brand {
+    order: -1;
+    flex: 0 0 100%;
   }
 
+  .app-nav,
   .app-header-right {
-    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem 1.25rem;
+  }
+
+  .app-nav a,
+  .cart-btn {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+  }
+
+  .brand-wordmark {
+    width: clamp(160px, 24vw, 240px);
+  }
+}
+
+@media (width >= 641px) and (width <= 768px) {
+  .app-header-bar {
+    gap: 0.5rem 0.85rem;
+    padding: 0.55rem 0.85rem;
+  }
+
+  .app-nav,
+  .app-header-right {
+    gap: 0.4rem 0.85rem;
   }
 
   .app-nav a,
   .cart-btn {
     font-size: 0.64rem;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.09em;
   }
 
   .brand-wordmark {
-    width: clamp(120px, 22vw, 220px);
-  }
-}
-
-@media (width <= 768px) {
-  .app-header-bar {
-    column-gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
-  }
-
-  .app-nav {
-    gap: 0.7rem;
-  }
-
-  .app-header-right {
-    gap: 0.7rem;
-  }
-
-  .app-nav a,
-  .cart-btn {
-    font-size: 0.56rem;
-    letter-spacing: 0.06em;
-  }
-
-  .brand-wordmark {
-    width: clamp(96px, 20vw, 160px);
+    width: clamp(145px, 24vw, 200px);
   }
 }
 

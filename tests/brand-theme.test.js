@@ -255,6 +255,7 @@ describe('Blue header bar, hero and curated antiques row (#420)', () => {
 
 describe('Homepage responsive layout & carousel fixes (#423)', () => {
   const appCss = read('src/App.css')
+  const landingCss = read('src/components/HomeLanding.css')
   const productListCss = read('src/components/ProductList.css')
   const productCardCss = read('src/components/ProductCard.css')
   const paginationCss = read('src/components/Pagination.css')
@@ -275,5 +276,20 @@ describe('Homepage responsive layout & carousel fixes (#423)', () => {
 
     const paginationBlock = paginationCss.match(/\.pagination\s*\{[^}]*\}/)?.[0] ?? ''
     expect(paginationBlock).toMatch(/flex-wrap:\s*wrap/)
+  })
+
+  it('stacks the header brand above a centered link row on medium viewports (641px to 1180px)', () => {
+    expect(appCss).toMatch(/@media\s*\(width\s*>=\s*641px\)\s*and\s*\(width\s*<=\s*1180px\)/)
+    expect(appCss).toMatch(/order:\s*-1/)
+    expect(appCss).toMatch(/flex:\s*0 0 100%/)
+  })
+
+  it('centers stacked hero copy, tagline and archive quote at <= 900px', () => {
+    const media900Index = landingCss.indexOf('@media (width <= 900px)')
+    expect(media900Index).toBeGreaterThan(-1)
+    const responsiveTail = landingCss.slice(media900Index)
+    expect(responsiveTail).toMatch(/\.home-hero-copy\s*\{\s*text-align:\s*center;/)
+    expect(responsiveTail).toMatch(/\.home-hero-tagline\s*\{\s*margin-inline:\s*auto;/)
+    expect(responsiveTail).toMatch(/\.archive-quote\s*\{\s*text-align:\s*center;/)
   })
 })
