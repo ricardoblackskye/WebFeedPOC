@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { fetchCollection, fetchAboutUs, fetchFooterPages } from '../services/wixContentService'
+import { fetchCollection, fetchAboutUs, fetchFooterPages, fetchHeaderJewelBox } from '../services/wixContentService'
 
 // Mock the @wix/sdk and @wix/data modules
 vi.mock('@wix/sdk', () => ({
@@ -120,6 +120,21 @@ describe('wixContentService', () => {
 
       expect(fakeClient.items.query).toHaveBeenCalledWith('FooterPages')
       expect(result).toEqual(footerMock)
+    })
+  })
+
+  describe('fetchHeaderJewelBox', () => {
+    it('queries the HeaderJewelBox collection', async () => {
+      const headerMock = [
+        { _id: 'hj-1', _publishStatus: 'PUBLISHED', description: '“An écrin is a jewel box.”' },
+      ]
+      const fakeClient = makeFakeClient(headerMock)
+      createClient.mockReturnValue(fakeClient)
+
+      const result = await fetchHeaderJewelBox()
+
+      expect(fakeClient.items.query).toHaveBeenCalledWith('HeaderJewelBox')
+      expect(result).toEqual(headerMock)
     })
   })
 })
