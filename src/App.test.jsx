@@ -442,8 +442,8 @@ describe('#420 blue header bar and home landing', () => {
   })
 
   it('wires Wix HeaderJewelBox content from useWixHeaderContent into HomeLanding on the home route (#426)', () => {
-    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({ products: [], loading: false, error: null })
-    vi.mocked(wixHeaderHook.useWixHeaderContent).mockReturnValueOnce({
+    const productsSpy = vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({ products: [], loading: false, error: null })
+    vi.mocked(wixHeaderHook.useWixHeaderContent).mockReturnValue({
       headerContent: {
         ...DEFAULT_HEADER_JEWEL_BOX,
         description: '“Wix CMS Sanctuary Quote”',
@@ -456,11 +456,22 @@ describe('#420 blue header bar and home landing', () => {
       headerError: null,
     })
 
-    renderApp()
+    let view
+    try {
+      view = renderApp()
 
-    expect(screen.getByText('“Wix CMS Sanctuary Quote”')).toBeDefined()
-    expect(screen.getByText('01 - The Textile Archive')).toBeDefined()
-    expect(screen.getByText('02 - Earthenware & Clay')).toBeDefined()
-    expect(document.querySelector('.archive-tile-caption')).toBeNull()
+      expect(screen.getByText('“Wix CMS Sanctuary Quote”')).toBeDefined()
+      expect(screen.getByText('01 - The Textile Archive')).toBeDefined()
+      expect(screen.getByText('02 - Earthenware & Clay')).toBeDefined()
+      expect(document.querySelector('.archive-tile-caption')).toBeNull()
+    } finally {
+      view?.unmount()
+      productsSpy.mockRestore()
+      vi.mocked(wixHeaderHook.useWixHeaderContent).mockImplementation(() => ({
+        headerContent: DEFAULT_HEADER_JEWEL_BOX,
+        headerLoading: false,
+        headerError: null,
+      }))
+    }
   })
 })

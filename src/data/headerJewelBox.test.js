@@ -17,18 +17,20 @@ const LIVE_WIX_ROW = {
 }
 
 describe('normalizeHeaderJewelBox (#426)', () => {
+  const WIX_MEDIA_BASE = ['https:', '', 'static.wixstatic.com', 'media'].join('/')
+
   it('maps all nine fields from the first published HeaderJewelBox row and suppresses tile1Caption', () => {
     const result = normalizeHeaderJewelBox([LIVE_WIX_ROW])
 
     expect(result).toEqual({
       description: '“An écrin is a jewel box—a sanctuary for things that endure.”',
-      heroImage: 'https://static.wixstatic.com/media/77cdd2_a5e027e703df472c96ccfc57e3ba789d~mv2.webp',
+      heroImage: `${WIX_MEDIA_BASE}/77cdd2_a5e027e703df472c96ccfc57e3ba789d~mv2.webp`,
       heroImageAlt: 'This is the alt tag text for the top main image',
-      tile1Image: 'https://static.wixstatic.com/media/77cdd2_0739fea62be4437d803ea385137d6016~mv2.webp',
+      tile1Image: `${WIX_MEDIA_BASE}/77cdd2_0739fea62be4437d803ea385137d6016~mv2.webp`,
       tile1ImageAlt: '01 - The Textile Archive',
       tile1Text: '01 - The Textile Archive',
       tile1Caption: null,
-      tile2Image: 'https://static.wixstatic.com/media/77cdd2_7b6f16ea1e3f4ea98f49c452ac6cbb78~mv2.webp',
+      tile2Image: `${WIX_MEDIA_BASE}/77cdd2_7b6f16ea1e3f4ea98f49c452ac6cbb78~mv2.webp`,
       tile2ImageAlt: '02 - Earthenware & Clay',
       tile2Text: '02 - Earthenware & Clay',
       isFromWix: true

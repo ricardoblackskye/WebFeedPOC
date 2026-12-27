@@ -312,6 +312,9 @@ describe('Wix HeaderJewelBox top-tile wiring (#426)', () => {
   it('queries HeaderJewelBox and maps topTileMainImage, image, image2 and description fields', () => {
     expect(contentService).toContain("fetchCollection('HeaderJewelBox')")
     expect(headerDefaults).toContain('row.topTileMainImage')
+    expect(headerDefaults).toContain('row.image')
+    expect(headerDefaults).toContain('row.image2')
+    expect(headerDefaults).toContain('row.description')
     expect(headerDefaults).toContain('row.image1Text1')
     expect(headerDefaults).toContain('row.image2Text')
   })

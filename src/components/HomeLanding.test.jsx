@@ -20,6 +20,7 @@ describe('#420 HomeLanding', () => {
     expect(screen.getByText(/02 · The Textile Archive/i)).toBeDefined()
     expect(screen.getByText(/03 · Earthenware & Clay/i)).toBeDefined()
     expect(document.getElementById('textile-archive')).not.toBeNull()
+    expect(document.querySelector('.archive-tile-caption')).not.toBeNull()
   })
 
   it('draws the decorative gold outline frame around the hero and the archive band only', () => {

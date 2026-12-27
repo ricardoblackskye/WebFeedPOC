@@ -17,7 +17,7 @@ function HomeLanding({
   headerLoading = false,
 }) {
   const content = headerContent || DEFAULT_HEADER_JEWEL_BOX
-  const captionLines = typeof content.tile1Caption === 'string' && content.tile1Caption.length > 0
+  const captionLines = typeof content.tile1Caption === 'string' && content.tile1Caption.trim().length > 0
     ? content.tile1Caption.split('\n')
     : null
 
@@ -127,7 +127,7 @@ function HomeLanding({
                       {captionLines && (
                         <figcaption className="archive-tile-caption">
                           {captionLines.map((line, index) => (
-                            <span key={line}>
+                            <span key={`${index}-${line}`}>
                               {index > 0 && <br />}
                               {line}
                             </span>
