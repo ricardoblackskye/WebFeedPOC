@@ -5,11 +5,24 @@ import { HelmetProvider } from 'react-helmet-async'
 import App from './App'
 import HomePage from './pages/HomePage'
 import * as wixHook from './hooks/useWixProducts'
+import * as wixHeaderHook from './hooks/useWixHeaderContent'
+import { DEFAULT_HEADER_JEWEL_BOX } from './data/headerJewelBox'
 
 // Mock Stripe
 vi.mock('@stripe/stripe-js', () => ({
   loadStripe: vi.fn(() => Promise.resolve(null)),
 }))
+
+vi.mock('./hooks/useWixHeaderContent', async () => {
+  const { DEFAULT_HEADER_JEWEL_BOX: defaults } = await import('./data/headerJewelBox')
+  return {
+    useWixHeaderContent: vi.fn(() => ({
+      headerContent: defaults,
+      headerLoading: false,
+      headerError: null,
+    })),
+  }
+})
 
 function renderApp(initialEntries = ['/']) {
   return render(
@@ -426,5 +439,28 @@ describe('#420 blue header bar and home landing', () => {
     expect(screen.getByRole('heading', { name: /Curated Antiques/i })).toBeDefined()
     expect(screen.getByText('19th Century Stoneware Pitcher')).toBeDefined()
     expect(screen.getByText('Handwoven Linen Throw')).toBeDefined()
+  })
+
+  it('wires Wix HeaderJewelBox content from useWixHeaderContent into HomeLanding on the home route (#426)', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({ products: [], loading: false, error: null })
+    vi.mocked(wixHeaderHook.useWixHeaderContent).mockReturnValueOnce({
+      headerContent: {
+        ...DEFAULT_HEADER_JEWEL_BOX,
+        description: '“Wix CMS Sanctuary Quote”',
+        tile1Text: '01 - The Textile Archive',
+        tile1Caption: null,
+        tile2Text: '02 - Earthenware & Clay',
+        isFromWix: true,
+      },
+      headerLoading: false,
+      headerError: null,
+    })
+
+    renderApp()
+
+    expect(screen.getByText('“Wix CMS Sanctuary Quote”')).toBeDefined()
+    expect(screen.getByText('01 - The Textile Archive')).toBeDefined()
+    expect(screen.getByText('02 - Earthenware & Clay')).toBeDefined()
+    expect(document.querySelector('.archive-tile-caption')).toBeNull()
   })
 })

@@ -159,6 +159,7 @@ describe('Blue header bar, hero and curated antiques row (#420)', () => {
   const appJsx = read('src/App.jsx')
   const landingCss = read('src/components/HomeLanding.css')
   const landingJsx = read('src/components/HomeLanding.jsx')
+  const headerDefaults = read('src/data/headerJewelBox.js')
   const curatedData = read('src/data/curatedAntiques.js')
 
   it('defines the client-specified navy #122438 and the quote-band cream on :root', () => {
@@ -207,16 +208,17 @@ describe('Blue header bar, hero and curated antiques row (#420)', () => {
   })
 
   it('carries the hero copy, the CTA to the products and the two archive tiles from the mock', () => {
-    expect(landingJsx).toContain('01 / The Living Archive')
-    expect(landingJsx).toContain('Curated Antiques, French Stoneware')
-    expect(landingJsx).toContain('Rare Objects of Sanctuary')
-    expect(landingJsx).toContain('Explore the new collection')
-    expect(landingJsx).toContain('An écrin is a jewel box')
-    expect(landingJsx).toContain('id="textile-archive"')
-    expect(landingJsx).toContain('id="curated-antiques"')
-    expect(landingJsx).toContain('The Textile Archive')
-    expect(landingJsx).toContain('Earthenware &amp; Clay')
-    expect(landingJsx).toContain('18th Century French Linen')
+    const landingAndDefaults = landingJsx + '\n' + headerDefaults
+    expect(landingAndDefaults).toContain('01 / The Living Archive')
+    expect(landingAndDefaults).toContain('Curated Antiques, French Stoneware')
+    expect(landingAndDefaults).toContain('Rare Objects of Sanctuary')
+    expect(landingAndDefaults).toContain('Explore the new collection')
+    expect(landingAndDefaults).toContain('An écrin is a jewel box')
+    expect(landingAndDefaults).toContain('id="textile-archive"')
+    expect(landingAndDefaults).toContain('id="curated-antiques"')
+    expect(landingAndDefaults).toContain('The Textile Archive')
+    expect(landingAndDefaults).toMatch(/Earthenware &(amp;)? Clay/)
+    expect(landingAndDefaults).toContain('18th Century French Linen')
   })
 
   it('matches the footer tile to the header navy with light ink and gold hover (#420)', () => {
@@ -299,5 +301,23 @@ describe('Homepage responsive layout & carousel fixes (#423)', () => {
     expect(trackBlock).not.toMatch(/scrollbar-width:\s*thin/)
     expect(landingCss).toMatch(/\.curated-track::-webkit-scrollbar\s*\{\s*display:\s*none;/)
     expect(landingCss).toMatch(/\.curated-arrow\s*\{/)
+  })
+})
+
+describe('Wix HeaderJewelBox top-tile wiring (#426)', () => {
+  const landingCss = read('src/components/HomeLanding.css')
+  const contentService = read('src/services/wixContentService.js')
+  const headerDefaults = read('src/data/headerJewelBox.js')
+
+  it('queries HeaderJewelBox and maps topTileMainImage, image, image2 and description fields', () => {
+    expect(contentService).toContain("fetchCollection('HeaderJewelBox')")
+    expect(headerDefaults).toContain('row.topTileMainImage')
+    expect(headerDefaults).toContain('row.image1Text1')
+    expect(headerDefaults).toContain('row.image2Text')
+  })
+
+  it('frames .archive-tile-media img at 1 / 1 aspect-ratio so 1024x1024 Wix tiles do not clip top wall text', () => {
+    const mediaImgBlock = landingCss.match(/\.archive-tile-media img\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(mediaImgBlock).toMatch(/aspect-ratio:\s*1\s*\/\s*1/)
   })
 })
