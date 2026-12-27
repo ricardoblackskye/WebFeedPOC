@@ -118,3 +118,88 @@ test.describe('Desktop shell (1280px)', () => {
     await expect(page.locator('#primary-nav'), 'inline nav shown on desktop').toBeVisible()
   })
 })
+
+// ---- Issue #423 regressions ----
+test.describe('Homepage responsive regressions (#423)', () => {
+  test('mobile product detail round-trip snaps product tiles evenly inside viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto('/')
+    await page.waitForSelector('.product-card-link', { timeout: 15000 })
+    await expectNoHorizontalScroll(page)
+
+    await page.locator('.product-card-link').first().click()
+    await page.waitForSelector('.product-page', { timeout: 15000 })
+    await expectNoHorizontalScroll(page)
+
+    await page.goBack()
+    await page.waitForSelector('.product-card', { timeout: 15000 })
+    await expectNoHorizontalScroll(page)
+
+    const cardBox = await page.locator('.product-card').first().boundingBox()
+    expect(cardBox).not.toBeNull()
+    if (cardBox) {
+      expect(cardBox.x).toBeGreaterThanOrEqual(0)
+      expect(cardBox.x + cardBox.width).toBeLessThanOrEqual(375.5)
+      const rightMargin = 375 - (cardBox.x + cardBox.width)
+      expect(Math.abs(cardBox.x - rightMargin)).toBeLessThanOrEqual(2)
+    }
+  })
+
+  test('header brand never overlaps navigation links across intermediate widths (1280px down to 641px)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+    await page.waitForLoadState('networkidle')
+
+    for (const width of [1280, 1180, 1100, 1024, 900, 768, 641]) {
+      await page.setViewportSize({ width, height: 800 })
+      await expectNoHorizontalScroll(page)
+
+      const brandBox = await page.locator('.app-header-brand img.brand-wordmark').boundingBox()
+      expect(brandBox, `brand wordmark visible at ${width}px`).not.toBeNull()
+
+      const overlaps = await page.evaluate(() => {
+        const brand = document.querySelector('.app-header-brand img.brand-wordmark')?.getBoundingClientRect()
+        if (!brand) return ['missing-brand']
+        const items = [...document.querySelectorAll('.app-nav a, .cart-btn')]
+        return items
+          .filter((el) => {
+            const r = el.getBoundingClientRect()
+            if (r.width === 0 || r.height === 0) return false
+            const horizOverlap = r.left < brand.right - 0.5 && r.right > brand.left + 0.5
+            const vertOverlap = r.top < brand.bottom - 0.5 && r.bottom > brand.top + 0.5
+            return horizOverlap && vertOverlap
+          })
+          .map((el) => el.textContent?.trim() || el.className)
+      })
+      expect(overlaps, `no nav overlap with brand at ${width}px`).toEqual([])
+    }
+  })
+
+  test('stacked hero copy is centered at <= 900px and curated antiques arrows scroll track', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 900 })
+    await page.goto('/')
+    await page.waitForLoadState('networkidle')
+
+    const copyAlign = await page.locator('.home-hero-copy').evaluate(
+      (el) => getComputedStyle(el).textAlign
+    )
+    expect(copyAlign).toBe('center')
+
+    const scrollbarWidth = await page.locator('.curated-track').evaluate(
+      (el) => getComputedStyle(el).scrollbarWidth
+    )
+    expect(scrollbarWidth).toBe('none')
+
+    const leftBtn = page.getByRole('button', { name: 'Scroll curated antiques left' })
+    const rightBtn = page.getByRole('button', { name: 'Scroll curated antiques right' })
+    await expect(leftBtn).toBeDisabled()
+    await expect(rightBtn).toBeEnabled()
+
+    await rightBtn.click()
+    await expect.poll(
+      () => page.locator('.curated-track').evaluate((el) => el.scrollLeft),
+      { timeout: 5000 }
+    ).toBeGreaterThan(0)
+    await expect(leftBtn).toBeEnabled()
+  })
+})
