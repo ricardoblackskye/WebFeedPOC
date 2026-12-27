@@ -1,5 +1,6 @@
 .pagination {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 0.5rem;
@@ -35,6 +36,8 @@
 
 .pagination-pages {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 0.25rem;
 }
@@ -75,4 +78,25 @@
   width: 36px;
   text-align: center;
   color: var(--color-text-muted);
+}
+
+@media (width <= 479px) {
+  .pagination {
+    gap: 0.35rem;
+  }
+
+  .pagination-btn {
+    padding: 0.45rem 0.7rem;
+    font-size: 0.78rem;
+  }
+
+  .pagination-page {
+    width: 32px;
+    height: 32px;
+    font-size: 0.85rem;
+  }
+
+  .pagination-ellipsis {
+    width: 24px;
+  }
 }

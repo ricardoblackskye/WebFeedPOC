@@ -1,17 +1,60 @@
+import { useRef, useState, useEffect, useCallback } from 'react'
 import PropTypes from 'prop-types'
 import SectionLink from './SectionLink'
 import { CURATED_ANTIQUES_MOCK } from '../data/curatedAntiques'
 import './HomeLanding.css'
 
 /**
- * The home page's editorial top (#420, built from the issue mock-up):
+ * The home page's editorial top (#420 / #423):
  * the Living Archive hero, the curator's-note band with its two archive tiles,
- * and the Curated Antiques recent-acquisitions row.
+ * and the Curated Antiques recent-acquisitions arrow carousel.
  *
  * `curatedItems` is the seam for the store catalogue: it defaults to the
  * mock list so the row can be reviewed before the Wix products feed it.
  */
 function HomeLanding({ curatedItems = CURATED_ANTIQUES_MOCK }) {
+  const trackRef = useRef(null)
+  const [canScrollLeft, setCanScrollLeft] = useState(false)
+  const [canScrollRight, setCanScrollRight] = useState(false)
+
+  const updateScrollState = useCallback(() => {
+    const el = trackRef.current
+    if (!el) return
+    const { scrollLeft, scrollWidth, clientWidth } = el
+    setCanScrollLeft(scrollLeft > 1)
+    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 1)
+  }, [])
+
+  useEffect(() => {
+    updateScrollState()
+    const el = trackRef.current
+    if (!el) return undefined
+
+    window.addEventListener('resize', updateScrollState)
+    let observer
+    if (typeof globalThis.ResizeObserver === 'function') {
+      observer = new globalThis.ResizeObserver(updateScrollState)
+      observer.observe(el)
+    }
+
+    return () => {
+      window.removeEventListener('resize', updateScrollState)
+      if (observer) observer.disconnect()
+    }
+  }, [curatedItems, updateScrollState])
+
+  const scrollTrack = (direction) => {
+    const el = trackRef.current
+    if (!el) return
+    const firstCard = el.querySelector('.curated-card')
+    const cardWidth = firstCard ? firstCard.getBoundingClientRect().width : 0
+    const computedGap = Number.parseFloat(globalThis.getComputedStyle(el).columnGap || '0') || 0
+    const step = cardWidth > 0
+      ? cardWidth + computedGap
+      : Math.max(el.clientWidth * 0.75, 240)
+    el.scrollBy({ left: direction * step, behavior: 'smooth' })
+  }
+
   return (
     <>
       <div className="home-frame">
@@ -94,21 +137,45 @@ function HomeLanding({ curatedItems = CURATED_ANTIQUES_MOCK }) {
         <h2 id="curated-heading" className="curated-heading">
           Curated Antiques <span aria-hidden="true">&middot;</span> Recent Acquisitions
         </h2>
-        <ul className="curated-track">
-          {curatedItems.map((item) => (
-            <li key={item.id} className="curated-card">
-              <img
-                className="curated-thumb"
-                src={item.image}
-                alt=""
-                width="64"
-                height="64"
-                aria-hidden="true"
-              />
-              <span className="curated-name">{item.name}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="curated-carousel">
+          <button
+            type="button"
+            className="curated-arrow curated-arrow-prev"
+            aria-label="Scroll curated antiques left"
+            onClick={() => scrollTrack(-1)}
+            disabled={!canScrollLeft}
+          >
+            <span aria-hidden="true">&#8592;</span>
+          </button>
+          <ul
+            className="curated-track"
+            ref={trackRef}
+            onScroll={updateScrollState}
+          >
+            {curatedItems.map((item) => (
+              <li key={item.id} className="curated-card">
+                <img
+                  className="curated-thumb"
+                  src={item.image}
+                  alt=""
+                  width="64"
+                  height="64"
+                  aria-hidden="true"
+                />
+                <span className="curated-name">{item.name}</span>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            className="curated-arrow curated-arrow-next"
+            aria-label="Scroll curated antiques right"
+            onClick={() => scrollTrack(1)}
+            disabled={!canScrollRight}
+          >
+            <span aria-hidden="true">&#8594;</span>
+          </button>
+        </div>
       </section>
     </>
   )
