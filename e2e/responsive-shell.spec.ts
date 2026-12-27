@@ -145,12 +145,12 @@ test.describe('Homepage responsive regressions (#423)', () => {
     }
   })
 
-  test('header brand never overlaps navigation links across intermediate widths (1280px down to 641px)', async ({ page }) => {
+  test('header brand never overlaps navigation links across intermediate widths (1280px down to 320px)', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
     await page.waitForLoadState('networkidle')
 
-    for (const width of [1280, 1180, 1100, 1024, 900, 768, 641]) {
+    for (const width of [1280, 1220, 1181, 1180, 1100, 1024, 900, 768, 641]) {
       await page.setViewportSize({ width, height: 800 })
       await expectNoHorizontalScroll(page)
 
@@ -161,10 +161,15 @@ test.describe('Homepage responsive regressions (#423)', () => {
         const brand = document.querySelector('.app-header-brand img.brand-wordmark')?.getBoundingClientRect()
         if (!brand) return ['missing-brand']
         const items = [...document.querySelectorAll('.app-nav a, .cart-btn')]
-        return items
+        if (items.length === 0) return ['missing-nav-items']
+        const visibleItems = items.filter((el) => {
+          const r = el.getBoundingClientRect()
+          return r.width > 0 && r.height > 0
+        })
+        if (visibleItems.length === 0) return ['no-visible-nav-items']
+        return visibleItems
           .filter((el) => {
             const r = el.getBoundingClientRect()
-            if (r.width === 0 || r.height === 0) return false
             const horizOverlap = r.left < brand.right - 0.5 && r.right > brand.left + 0.5
             const vertOverlap = r.top < brand.bottom - 0.5 && r.bottom > brand.top + 0.5
             return horizOverlap && vertOverlap
@@ -172,6 +177,34 @@ test.describe('Homepage responsive regressions (#423)', () => {
           .map((el) => el.textContent?.trim() || el.className)
       })
       expect(overlaps, `no nav overlap with brand at ${width}px`).toEqual([])
+    }
+
+    const boxesOverlap = (
+      a: { x: number; y: number; width: number; height: number },
+      b: { x: number; y: number; width: number; height: number }
+    ): boolean => {
+      const horizOverlap = a.x < b.x + b.width - 0.5 && a.x + a.width > b.x + 0.5
+      const vertOverlap = a.y < b.y + b.height - 0.5 && a.y + a.height > b.y + 0.5
+      return horizOverlap && vertOverlap
+    }
+
+    for (const width of [640, 320]) {
+      await page.setViewportSize({ width, height: 800 })
+      await expectNoHorizontalScroll(page)
+
+      const toggleBox = await page.locator('.nav-toggle').boundingBox()
+      const brandBox = await page.locator('.app-header-brand img.brand-wordmark').boundingBox()
+      const cartBox = await page.locator('.cart-btn').boundingBox()
+
+      expect(toggleBox, `nav toggle visible at ${width}px`).not.toBeNull()
+      expect(brandBox, `brand wordmark visible at ${width}px`).not.toBeNull()
+      expect(cartBox, `cart button visible at ${width}px`).not.toBeNull()
+
+      if (toggleBox && brandBox && cartBox) {
+        expect(boxesOverlap(toggleBox, brandBox), `toggle and brand do not overlap at ${width}px`).toBe(false)
+        expect(boxesOverlap(brandBox, cartBox), `brand and cart do not overlap at ${width}px`).toBe(false)
+        expect(boxesOverlap(toggleBox, cartBox), `toggle and cart do not overlap at ${width}px`).toBe(false)
+      }
     }
   })
 

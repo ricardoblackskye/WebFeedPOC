@@ -233,6 +233,23 @@
   border-radius: 2px;
 }
 
+/* Narrow-desktop single-row transition: widen side padding and tighten link
+   gaps/wordmark slightly so adjacent nav links retain clearance right above 1180px. */
+@media (width >= 1181px) and (width <= 1260px) {
+  .app-header-bar {
+    padding: 0.6rem 1.5rem;
+  }
+
+  .app-nav,
+  .app-header-right {
+    gap: 1.15rem;
+  }
+
+  .brand-wordmark {
+    width: clamp(150px, 21vw, 260px);
+  }
+}
+
 /* Between 1180px and the 640px hamburger, all six nav items cannot share a single
    row beside the centered wordmark without colliding (#423 2a). Stack the gold
    wordmark on its own top row and center the combined link row underneath it. */
@@ -310,6 +327,7 @@
 
   .brand-wordmark {
     width: clamp(96px, 32vw, 160px);
+    max-width: 100%;
   }
 
   .nav-toggle {
@@ -345,6 +363,7 @@
   .cart-btn {
     grid-area: basket;
     justify-self: end;
+    padding: 0.35rem 0;
     font-size: 0.62rem;
     letter-spacing: 0.08em;
   }
