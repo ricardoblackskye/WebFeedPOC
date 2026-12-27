@@ -195,6 +195,44 @@
   outline-offset: 2px;
 }
 
+/* Cart ("Basket (N)") control in the header bar (#420) — always visible: it
+   opens the cart drawer on <=768px and mirrors the sticky sidebar on desktop.
+   Defined before the header @media breakpoints so responsive overrides take effect. */
+.cart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--color-linen);
+  font-family: var(--font-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.92;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.cart-btn:hover {
+  background: transparent;
+  color: var(--color-gold-light);
+  opacity: 1;
+}
+
+.cart-btn:focus,
+.cart-btn:focus-visible {
+  outline: 2px solid var(--color-gold-light);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
 /* Between 1180px and the 640px hamburger, all six nav items cannot share a single
    row beside the centered wordmark without colliding (#423 2a). Stack the gold
    wordmark on its own top row and center the combined link row underneath it. */
@@ -257,12 +295,21 @@
    inline; below 640px it collapses behind the toggle button (#108 decision). */
 @media (width <= 640px) {
   .app-header-bar {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
       'toggle brand basket'
       'navleft navleft navleft'
       'navright navright navright';
-    padding: 0.5rem 1rem;
+    column-gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .app-header-brand {
+    min-width: 0;
+  }
+
+  .brand-wordmark {
+    width: clamp(96px, 32vw, 160px);
   }
 
   .nav-toggle {
@@ -298,6 +345,8 @@
   .cart-btn {
     grid-area: basket;
     justify-self: end;
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
   }
 }
 
@@ -353,43 +402,6 @@
   .cart-section {
     order: -1;
   }
-}
-
-/* Cart ("Basket (N)") control in the header bar (#420) — always visible: it
-   opens the cart drawer on <=768px and mirrors the sticky sidebar on desktop. */
-.cart-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15rem;
-  margin: 0;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  color: var(--color-linen);
-  font-family: var(--font-secondary);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  line-height: 1.4;
-  white-space: nowrap;
-  cursor: pointer;
-  opacity: 0.92;
-  transition: color 0.2s ease, opacity 0.2s ease;
-}
-
-.cart-btn:hover {
-  background: transparent;
-  color: var(--color-gold-light);
-  opacity: 1;
-}
-
-.cart-btn:focus,
-.cart-btn:focus-visible {
-  outline: 2px solid var(--color-gold-light);
-  outline-offset: 4px;
-  border-radius: 2px;
 }
 
 /* Backdrop overlay shown behind the drawer when open (click to dismiss). */
