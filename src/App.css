@@ -127,6 +127,7 @@
   font-family: var(--font-secondary);
   font-size: 0.85rem;
   letter-spacing: 0.04em;
+
   /* #420: the footer shares the header bar's navy, so its links take the bar's light ink */
   color: var(--color-linen);
   text-decoration: none;
@@ -446,6 +447,7 @@
   text-align: center;
   padding: 2rem 1.5rem;
   margin-top: 3rem;
+
   /* #420: the footer tile takes the header bar's navy (#122438) with light linen ink */
   background-color: var(--color-header-bar);
   border-top: 2px solid var(--color-gold);

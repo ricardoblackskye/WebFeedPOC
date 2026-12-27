@@ -14,10 +14,7 @@
 
 .home-frame-outline {
   position: absolute;
-  top: 0.9rem;
-  left: var(--frame-inset);
-  right: var(--frame-inset);
-  bottom: calc(var(--archive-pad-bottom) - var(--frame-gap-below-tiles));
+  inset: 0.9rem var(--frame-inset) calc(var(--archive-pad-bottom) - var(--frame-gap-below-tiles)) var(--frame-inset);
   border: 1px solid rgb(203 177 126 / 55%);
   border-radius: 10px;
   pointer-events: none;

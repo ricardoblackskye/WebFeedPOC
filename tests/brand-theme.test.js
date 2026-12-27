@@ -231,7 +231,7 @@ describe('Blue header bar, hero and curated antiques row (#420)', () => {
     const frame = landingCss.match(/\.home-frame-outline\s*\{[^}]*\}/)?.[0] ?? ''
     expect(frame).toMatch(/border:\s*1px solid rgb\(203 177 126/)
     expect(frame).toMatch(/border-radius:\s*10px/)
-    expect(frame).toMatch(/bottom:\s*calc\(var\(--archive-pad-bottom\) - var\(--frame-gap-below-tiles\)\)/)
+    expect(frame).toMatch(/inset:\s*0\.9rem var\(--frame-inset\) calc\(var\(--archive-pad-bottom\) - var\(--frame-gap-below-tiles\)\) var\(--frame-inset\)/)
     expect(landingJsx).toContain('className="home-frame-outline"')
     expect(landingJsx).toContain('className="home-frame"')
     expect(landingJsx).toMatch(/home-frame-outline[^>]*aria-hidden="true"/)

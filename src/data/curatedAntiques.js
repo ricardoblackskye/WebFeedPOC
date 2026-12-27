@@ -10,26 +10,26 @@ export const CURATED_ANTIQUES_MOCK = [
   {
     id: 'mock-stoneware-pitcher',
     name: '19th Century Stoneware Pitcher',
-    image: '/images/mock/curated-pitcher.svg',
+    image: '/images/mock/curated-pitcher.svg'
   },
   {
     id: 'mock-brass-candlesticks',
     name: 'Directoire Brass Candlesticks',
-    image: '/images/mock/curated-candlesticks.svg',
+    image: '/images/mock/curated-candlesticks.svg'
   },
   {
     id: 'mock-terracotta-amphora',
     name: 'Aged Terracotta Amphora',
-    image: '/images/mock/curated-amphora.svg',
+    image: '/images/mock/curated-amphora.svg'
   },
   {
     id: 'mock-linen-throw',
     name: 'Handwoven Linen Throw',
-    image: '/images/mock/curated-linen-throw.svg',
+    image: '/images/mock/curated-linen-throw.svg'
   },
   {
     id: 'mock-fruitwood-bowl',
     name: 'Carved Fruitwood Bowl',
-    image: '/images/mock/curated-wooden-bowl.svg',
-  },
+    image: '/images/mock/curated-wooden-bowl.svg'
+  }
 ]
