@@ -52,11 +52,16 @@ export async function submitContactForm (payload) {
     throw new Error('Invalid contact form submission')
   }
 
-  const response = await fetch('/api/wix-contact', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(payload)
-  })
+  let response
+  try {
+    response = await fetch('/api/wix-contact', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+  } catch {
+    throw new Error(FALLBACK_SUBMIT_ERROR)
+  }
   const data = await response.json().catch(() => null)
 
   if (!response.ok) {
