@@ -234,9 +234,21 @@ describe('api/wix-contact handler', () => {
     expect(res.body).toEqual({ error: UNAVAILABLE })
   })
 
-  it('never reports success for an unconfirmed (PENDING) submission', async () => {
+  it('reports success for a PENDING submission (Wix creates it, just not confirmed yet)', async () => {
     fetchMock.mockResolvedValue(
       createWixResponse({ status: 200, body: { submission: { id: 'sub-2', status: 'PENDING' } } })
+    )
+    const res = createRes()
+    await handler({ method: 'POST', body: VALID_PAYLOAD, env: { WIX_CONTENT_CLIENT_ID: CONTENT_CLIENT_ID } }, res)
+
+    expect(res.statusCode).toBe(200)
+    expect(res.body.ok).toBe(true)
+    expect(res.body.submissionId).toBe('sub-2')
+  })
+
+  it('returns 502 when Wix rejects the submission', async () => {
+    fetchMock.mockResolvedValue(
+      createWixResponse({ status: 200, body: { submission: { id: 'sub-3', status: 'REJECTED' } } })
     )
     const res = createRes()
     await handler({ method: 'POST', body: VALID_PAYLOAD, env: { WIX_CONTENT_CLIENT_ID: CONTENT_CLIENT_ID } }, res)
