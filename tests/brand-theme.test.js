@@ -337,3 +337,18 @@ describe('Promoted products carousel wiring (#425)', () => {
     expect(landingCss).toMatch(/\.curated-card-link:hover \.curated-thumb-overlay/)
   })
 })
+
+describe('About Us top company details card (#431)', () => {
+  const aboutCss = read('src/pages/AboutPage.css')
+  const contentService = read('src/services/wixContentService.js')
+
+  it('queries AboutLEcrinMaison and styles .about-company as a Warm Stone card with dark tile ink', () => {
+    expect(contentService).toContain("fetchCollection('AboutLEcrinMaison')")
+
+    const companyBlock = aboutCss.match(/\.about-company\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(companyBlock).toMatch(/background:\s*var\(--color-surface\)/)
+    expect(companyBlock).toMatch(/color:\s*var\(--color-tile-text\)/)
+    expect(companyBlock).not.toMatch(/var\(--color-linen\)/)
+    expect(aboutCss).toMatch(/\.about-company-body img\s*\{[^}]*max-width:\s*100%/)
+  })
+})
