@@ -107,6 +107,11 @@ describe('Cloudflare Wrangler configuration (#414)', () => {
     expect(config.vars?.WIX_SITE_URL).toBe('https://www.lecrinmaison.co.uk')
     expect(config.vars?.WIX_CLIENT_ID).toBeUndefined()
   })
+
+  it('sets the non-secret content-site client id in vars for the contact form', () => {
+    const config = loadWranglerConfig()
+    expect(config.vars?.WIX_CONTENT_CLIENT_ID).toBe('99689b25-cbea-4bdd-88b9-75ebfd5dc710')
+  })
 })
 
 describe('parseCookies', () => {
@@ -294,7 +299,7 @@ describe('invokeVercelHandler', () => {
 
 describe('Wix API handlers — request-scoped req.env & safe body access (#414)', () => {
   const originalEnv = {}
-  const envKeys = ['WIX_CLIENT_ID', 'VITE_WIX_STORES_APP_ID', 'WIX_SITE_URL']
+  const envKeys = ['WIX_CLIENT_ID', 'VITE_WIX_STORES_APP_ID', 'WIX_SITE_URL', 'WIX_CONTENT_CLIENT_ID']
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -605,7 +610,7 @@ describe('Wix API handlers — request-scoped req.env & safe body access (#414)'
 
 describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
   const originalEnv = {}
-  const envKeys = ['WIX_CLIENT_ID', 'VITE_WIX_STORES_APP_ID', 'WIX_SITE_URL']
+  const envKeys = ['WIX_CLIENT_ID', 'VITE_WIX_STORES_APP_ID', 'WIX_SITE_URL', 'WIX_CONTENT_CLIENT_ID']
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -688,6 +693,47 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
         error: 'Wix backend not configured'
       })
     } finally {
+      errorSpy.mockRestore()
+    }
+  })
+
+  it('routes POST /api/wix-contact to the contact handler and answers GET with 405', async () => {
+    wixMocks.generateVisitorTokens.mockResolvedValue({ accessToken: { value: 'visitor-token' } })
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ submission: { id: 'sub-worker', status: 'CONFIRMED' } })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const postRes = await worker.fetch(
+        new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-contact', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            firstName: 'Jane',
+            lastName: 'Doe',
+            phone: '+44 7700 900123',
+            email: 'jane@antiques.co.uk',
+            subject: 'Mirror enquiry',
+            message: 'Could you send more photographs of the mirror please?'
+          })
+        }),
+        { WIX_CONTENT_CLIENT_ID: 'content-client-id' }
+      )
+      expect(postRes.status).toBe(200)
+      expect(await postRes.json()).toEqual(expect.objectContaining({ ok: true, submissionId: 'sub-worker' }))
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+
+      const getRes = await worker.fetch(
+        new globalThis.Request('https://www.lecrinmaison.co.uk/api/wix-contact', { method: 'GET' }),
+        { WIX_CONTENT_CLIENT_ID: 'content-client-id' }
+      )
+      expect(getRes.status).toBe(405)
+      expect(await getRes.json()).toEqual({ error: 'Method not allowed' })
+    } finally {
+      vi.unstubAllGlobals()
       errorSpy.mockRestore()
     }
   })
