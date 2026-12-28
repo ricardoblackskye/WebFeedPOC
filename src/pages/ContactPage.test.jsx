@@ -4,12 +4,30 @@ import { HelmetProvider } from 'react-helmet-async'
 import ContactPage from './ContactPage'
 import * as contentHook from '../hooks/useWixContent'
 
+const VALID_FORM = {
+  firstName: 'Jane',
+  lastName: 'Doe',
+  phone: '+44 7700 900123',
+  email: 'jane@antiques.co.uk',
+  subject: 'Delivery query',
+  message: 'Could you confirm UK delivery options for antique furniture?',
+}
+
 function renderContact(props = {}) {
   return render(
     <HelmetProvider>
       <ContactPage {...props} />
     </HelmetProvider>
   )
+}
+
+function fillValidForm() {
+  fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: VALID_FORM.firstName } })
+  fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: VALID_FORM.lastName } })
+  fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: VALID_FORM.phone } })
+  fireEvent.change(screen.getByLabelText(/email/i), { target: { value: VALID_FORM.email } })
+  fireEvent.change(screen.getByLabelText(/subject/i), { target: { value: VALID_FORM.subject } })
+  fireEvent.change(screen.getByLabelText(/message/i), { target: { value: VALID_FORM.message } })
 }
 
 describe('ContactPage', () => {
@@ -23,66 +41,65 @@ describe('ContactPage', () => {
     })
   })
 
-  it('renders the Contact Us heading and accessible form fields', () => {
+  it('renders the Contact Us heading and all six accessible form fields', () => {
     renderContact()
 
     expect(screen.getByRole('heading', { level: 2, name: 'Contact Us' })).toBeDefined()
-    expect(screen.getByLabelText(/name/i)).toBeDefined()
+    expect(screen.getByLabelText(/first name/i)).toBeDefined()
+    expect(screen.getByLabelText(/last name/i)).toBeDefined()
+    expect(screen.getByLabelText(/phone/i)).toBeDefined()
     expect(screen.getByLabelText(/email/i)).toBeDefined()
     expect(screen.getByLabelText(/subject/i)).toBeDefined()
     expect(screen.getByLabelText(/message/i)).toBeDefined()
     expect(screen.getByRole('button', { name: /send message/i })).toBeDefined()
+
+    expect(document.getElementById('contact-first-name')).not.toBeNull()
+    expect(document.getElementById('contact-last-name')).not.toBeNull()
+    expect(document.getElementById('contact-phone')).not.toBeNull()
+    expect(document.getElementById('contact-email')).not.toBeNull()
+    expect(document.getElementById('contact-subject')).not.toBeNull()
+    expect(document.getElementById('contact-message')).not.toBeNull()
   })
 
-  it('shows inline validation errors on empty submit and focuses first invalid field', () => {
+  it('shows inline validation errors on empty submit and focuses the first invalid field', () => {
     renderContact()
 
     fireEvent.click(screen.getByRole('button', { name: /send message/i }))
 
-    const nameInput = screen.getByLabelText(/name/i)
-    expect(nameInput.getAttribute('aria-invalid')).toBe('true')
-    expect(document.activeElement).toBe(nameInput)
-    expect(screen.getByText(/please enter your name/i)).toBeDefined()
+    const firstNameInput = screen.getByLabelText(/first name/i)
+    expect(firstNameInput.getAttribute('aria-invalid')).toBe('true')
+    expect(document.activeElement).toBe(firstNameInput)
+    expect(screen.getByText(/please enter your first name/i)).toBeDefined()
+    expect(screen.getByText(/please enter your last name/i)).toBeDefined()
+    expect(screen.getByText(/please enter your phone number/i)).toBeDefined()
     expect(screen.getByText(/please enter a valid email/i)).toBeDefined()
+    expect(screen.getByText(/please enter a subject/i)).toBeDefined()
+    expect(screen.getByText(/at least 10 characters/i)).toBeDefined()
   })
 
   it('submits valid form data, displays confirmation status, and allows reset', async () => {
     const onSubmit = vi.fn().mockResolvedValue({ ok: true, submittedAt: '2026-12-22T20:00:00Z' })
     renderContact({ onSubmit })
 
-    fireEvent.change(screen.getByLabelText(/name/i), { target: { value: 'Jane Doe' } })
-    fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'jane@antiques.co.uk' } })
-    fireEvent.change(screen.getByLabelText(/subject/i), { target: { value: 'Delivery query' } })
-    fireEvent.change(screen.getByLabelText(/message/i), {
-      target: { value: 'Could you confirm UK delivery options for antique furniture?' },
-    })
+    fillValidForm()
 
     fireEvent.click(screen.getByRole('button', { name: /send message/i }))
 
     await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledWith({
-        name: 'Jane Doe',
-        email: 'jane@antiques.co.uk',
-        subject: 'Delivery query',
-        message: 'Could you confirm UK delivery options for antique furniture?',
-      })
-      expect(screen.getByRole('status').textContent).toContain('Thank you, Jane Doe')
+      expect(onSubmit).toHaveBeenCalledWith(VALID_FORM)
+      expect(screen.getByRole('status').textContent).toContain('Thank you, Jane')
     })
 
     fireEvent.click(screen.getByRole('button', { name: /send another message/i }))
-    expect(screen.getByLabelText(/name/i).value).toBe('')
+    expect(screen.getByLabelText(/first name/i).value).toBe('')
+    expect(screen.getByLabelText(/phone/i).value).toBe('')
   })
 
   it('displays an alert when submission throws an error', async () => {
     const onSubmit = vi.fn().mockRejectedValue(new Error('Service unavailable'))
     renderContact({ onSubmit })
 
-    fireEvent.change(screen.getByLabelText(/name/i), { target: { value: 'Jane Doe' } })
-    fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'jane@antiques.co.uk' } })
-    fireEvent.change(screen.getByLabelText(/subject/i), { target: { value: 'Delivery query' } })
-    fireEvent.change(screen.getByLabelText(/message/i), {
-      target: { value: 'Could you confirm UK delivery options for antique furniture?' },
-    })
+    fillValidForm()
 
     fireEvent.click(screen.getByRole('button', { name: /send message/i }))
 
