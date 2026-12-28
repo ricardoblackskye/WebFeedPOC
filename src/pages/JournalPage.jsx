@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { useWixContent } from '../hooks/useWixContent'
 import { fetchJournalPosts } from '../services/wixContentService'
-import { normalizeJournalPosts, formatJournalDate } from '../utils/journalPosts'
+import { normalizeJournalPosts, formatJournalDate, richContentContainsImage } from '../utils/journalPosts'
 import WixRichContent from '../components/WixRichContent'
 import Pagination from '../components/Pagination'
 import { SITE_NAME } from '../utils/structuredData'
@@ -72,7 +72,9 @@ function JournalPage() {
 
       {!loading && !error && latestPost && (
         <article className="journal-featured" aria-labelledby="journal-featured-title">
-          {latestPost.coverImage && latestPost.coverImageDisplayed && (
+          {latestPost.coverImage &&
+            latestPost.coverImageDisplayed &&
+            !richContentContainsImage(latestPost.richContent, latestPost.coverImage) && (
             <img
               src={latestPost.coverImage}
               alt={latestPost.title || 'Journal cover'}

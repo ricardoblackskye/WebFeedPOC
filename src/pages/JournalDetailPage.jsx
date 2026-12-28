@@ -7,6 +7,7 @@ import {
   normalizeJournalPosts,
   findJournalPostBySlug,
   formatJournalDate,
+  richContentContainsImage,
 } from '../utils/journalPosts'
 import WixRichContent from '../components/WixRichContent'
 import { SITE_NAME } from '../utils/structuredData'
@@ -76,7 +77,9 @@ function JournalDetailPage() {
 
       {!loading && !error && post && (
         <article className="journal-featured" aria-labelledby="journal-detail-title">
-          {post.coverImage && post.coverImageDisplayed && (
+          {post.coverImage &&
+            post.coverImageDisplayed &&
+            !richContentContainsImage(post.richContent, post.coverImage) && (
             <img
               src={post.coverImage}
               alt={post.title || 'Journal cover'}

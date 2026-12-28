@@ -191,6 +191,7 @@ describe('wixContentService', () => {
       const result = await fetchJournalPosts()
 
       expect(fakeClient.items.query).toHaveBeenCalledWith('Blog/Posts')
+      expect(limitMock).toHaveBeenCalledWith(50)
       expect(result).toEqual([
         { _id: 'post-1', title: 'First Post' },
         { _id: 'post-2', title: 'Second Post' },

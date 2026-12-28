@@ -137,4 +137,48 @@ describe('JournalPage and JournalDetailPage (#432)', () => {
     expect(screen.getByText(/Journal entry not found/i)).toBeDefined()
     expect(screen.getByRole('link', { name: /Back to The Journal/i })).toBeDefined()
   })
+
+  it('renders inline images in richContent without duplicating coverImage above the post title', () => {
+    const postWithInlineImages = [
+      makeRawPost(1, {
+        title: "L'Écrin Maison",
+        slug: 'l-écrin-maison',
+        coverImage: 'wix:image://v1/77cdd2_4c621d09b82846eba2330ff31cfa6cb7~mv2.jpeg/img.jpeg',
+        coverImageDisplayed: true,
+        richContent: {
+          nodes: [
+            {
+              type: 'IMAGE',
+              id: 'img-1',
+              imageData: {
+                altText: 'First inline image',
+                image: { src: { id: '77cdd2_4c621d09b82846eba2330ff31cfa6cb7~mv2.jpeg' } },
+              },
+            },
+            {
+              type: 'IMAGE',
+              id: 'img-2',
+              imageData: {
+                altText: 'Second inline image',
+                image: { src: { id: '77cdd2_7b6f16ea1e3f4ea98f49c452ac6cbb78~mv2.webp' } },
+              },
+            },
+          ],
+        },
+      }),
+    ]
+
+    vi.spyOn(wixContentHook, 'useWixContent').mockReturnValue({
+      data: postWithInlineImages,
+      loading: false,
+      error: null,
+      refreshing: false,
+    })
+
+    renderJournalRoutes('/journal')
+
+    expect(document.querySelector('.journal-cover-image')).toBeNull()
+    expect(screen.getByAltText('First inline image')).toBeDefined()
+    expect(screen.getByAltText('Second inline image')).toBeDefined()
+  })
 })

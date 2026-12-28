@@ -85,9 +85,10 @@ export async function fetchJournalPosts() {
   const client = createContentClient()
 
   try {
+    // Keep page size <= 50: Wix Blog/Posts omits richContent when limit(100) is requested.
     let result = await client.items
       .query('Blog/Posts')
-      .limit(100)
+      .limit(50)
       .find()
 
     const allItems = [...(result.items || [])]

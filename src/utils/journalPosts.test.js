@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest'
 import {
   normalizeJournalPosts,
   findJournalPostBySlug,
-  formatJournalDate
+  formatJournalDate,
+  richContentContainsImage
 } from './journalPosts'
 
 const WIX_MEDIA_BASE = ['https:', '', 'static.wixstatic.com', 'media'].join('/')
@@ -71,5 +72,24 @@ describe('journalPosts utilities (#432)', () => {
   it('returns empty array for invalid input', () => {
     expect(normalizeJournalPosts(null)).toEqual([])
     expect(normalizeJournalPosts([])).toEqual([])
+  })
+
+  it('detects when coverImage already appears as an inline IMAGE node in richContent', () => {
+    const coverUrl = `${WIX_MEDIA_BASE}/77cdd2_4c621d09b82846eba2330ff31cfa6cb7~mv2.jpeg`
+    const richContent = {
+      nodes: [
+        {
+          type: 'IMAGE',
+          id: 'img-1',
+          imageData: {
+            image: { src: { id: '77cdd2_4c621d09b82846eba2330ff31cfa6cb7~mv2.jpeg' } }
+          }
+        }
+      ]
+    }
+
+    expect(richContentContainsImage(richContent, coverUrl)).toBe(true)
+    expect(richContentContainsImage(richContent, `${WIX_MEDIA_BASE}/other-image.webp`)).toBe(false)
+    expect(richContentContainsImage(null, coverUrl)).toBe(false)
   })
 })

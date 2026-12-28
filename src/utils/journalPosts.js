@@ -70,3 +70,46 @@ export function formatJournalDate (isoDate) {
     timeZone: 'UTC'
   }).format(date)
 }
+
+function extractMediaId (value) {
+  if (typeof value !== 'string' || !value.trim()) return ''
+  const trimmed = value.trim()
+  const mediaMatch = /\/media\/([^/?#]+)/.exec(trimmed)
+  if (mediaMatch) return mediaMatch[1]
+  const wixMatch = /^wix:image:\/\/v1\/([^/#?]+)/.exec(trimmed)
+  if (wixMatch) return wixMatch[1]
+  return trimmed
+}
+
+/**
+ * Returns true if the Ricos richContent tree already renders an inline IMAGE node
+ * matching the given coverImage URL (prevents duplicating inline images as a top banner).
+ */
+export function richContentContainsImage (richContent, imageUrl) {
+  if (!richContent || !Array.isArray(richContent.nodes) || !imageUrl) return false
+  const targetId = extractMediaId(imageUrl)
+  if (!targetId) return false
+
+  const visit = (nodes) => {
+    for (const node of nodes) {
+      if (!node || typeof node !== 'object') continue
+      if (node.type === 'IMAGE') {
+        const src = node.imageData?.image?.src
+        const candidates = [
+          typeof src === 'string' ? src : null,
+          src?.id,
+          src?.url
+        ].filter(Boolean)
+        if (candidates.some((c) => extractMediaId(c) === targetId)) {
+          return true
+        }
+      }
+      if (Array.isArray(node.nodes) && node.nodes.length > 0 && visit(node.nodes)) {
+        return true
+      }
+    }
+    return false
+  }
+
+  return visit(richContent.nodes)
+}
