@@ -146,7 +146,7 @@ function App({ initialProducts }) {
               aria-label="Site navigation"
             >
               <Link to="/about">Our Story</Link>
-              <Link to="/architecture">The Journal</Link>
+              <Link to="/journal">The Journal</Link>
             </nav>
             <button
               type="button"

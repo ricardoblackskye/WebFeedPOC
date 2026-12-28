@@ -352,3 +352,28 @@ describe('About Us top company details card (#431)', () => {
     expect(aboutCss).toMatch(/\.about-company-body img\s*\{[^}]*max-width:\s*100%/)
   })
 })
+
+describe('The Journal page Warm Stone styling & navigation (#432)', () => {
+  const appJsx = read('src/App.jsx')
+  const contentService = read('src/services/wixContentService.js')
+  const journalCss = read('src/pages/JournalPage.css')
+
+  it('routes The Journal header link to /journal with no UI link to /architecture', () => {
+    expect(appJsx).toContain('<Link to="/journal">The Journal</Link>')
+    expect(appJsx).not.toContain('to="/architecture"')
+    expect(contentService).toContain("query('Blog/Posts')")
+  })
+
+  it('styles .journal-featured and .journal-archive as Warm Stone tiles with dark tile ink', () => {
+    const featuredBlock = journalCss.match(/\.journal-featured\s*\{[^}]*\}/)?.[0] ?? ''
+    const archiveBlock = journalCss.match(/\.journal-archive\s*\{[^}]*\}/)?.[0] ?? ''
+
+    expect(featuredBlock).toMatch(/background:\s*var\(--color-surface\)/)
+    expect(featuredBlock).toMatch(/color:\s*var\(--color-tile-text\)/)
+    expect(featuredBlock).not.toMatch(/var\(--color-linen\)/)
+
+    expect(archiveBlock).toMatch(/background:\s*var\(--color-surface\)/)
+    expect(archiveBlock).toMatch(/color:\s*var\(--color-tile-text\)/)
+    expect(archiveBlock).not.toMatch(/var\(--color-linen\)/)
+  })
+})

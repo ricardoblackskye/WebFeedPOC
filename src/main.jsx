@@ -12,6 +12,8 @@ import OrderConfirmation from './components/OrderConfirmation.jsx'
 import OrderHistory from './pages/OrderHistory.jsx'
 import AboutPage from './pages/AboutPage.jsx'
 import ArchitecturePage from './pages/ArchitecturePage.jsx'
+import JournalPage from './pages/JournalPage.jsx'
+import JournalDetailPage from './pages/JournalDetailPage.jsx'
 import ReleasenotesPage from './pages/ReleasenotesPage.jsx'
 import FooterContentPage, { FOOTER_CMS_ROUTES } from './pages/FooterContentPage.jsx'
 import ContactPage from './pages/ContactPage.jsx'
@@ -39,6 +41,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <Route path="order-confirmation" element={<OrderConfirmation />} />
             <Route path="orders" element={<OrderHistory />} />
             <Route path="about" element={<AboutPage />} />
+            <Route path="journal" element={<JournalPage />} />
+            <Route path="journal/:slug" element={<JournalDetailPage />} />
             <Route path="architecture" element={<ArchitecturePage />} />
             <Route path="releasenotes" element={<ReleasenotesPage />} />
             {FOOTER_CMS_ROUTES.map(({ path, pageTitle, canonicalPath, fallbackDescription }) => (

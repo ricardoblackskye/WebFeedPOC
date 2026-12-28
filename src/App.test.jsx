@@ -427,7 +427,8 @@ describe('#420 blue header bar and home landing', () => {
 
     const right = document.querySelector('.app-nav-right')
     expect(right.querySelector('a[href="/about"]').textContent).toBe('Our Story')
-    expect(right.querySelector('a[href="/architecture"]').textContent).toBe('The Journal')
+    expect(right.querySelector('a[href="/journal"]').textContent).toBe('The Journal')
+    expect(document.querySelector('header a[href="/architecture"]')).toBeNull()
 
     expect(document.querySelector('.app-header-bar .cart-btn').textContent).toContain('Basket (0)')
   })
