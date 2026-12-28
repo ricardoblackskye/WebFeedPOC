@@ -44,20 +44,45 @@ test.describe('Footer navigation & CMS pages', () => {
   }
 
   test('Contact Us page validates input and submits a valid enquiry', async ({ page }) => {
+    const postedBodies: Array<Record<string, unknown>> = []
+    await page.route('**/api/wix-contact', async (route) => {
+      postedBodies.push(route.request().postDataJSON())
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, submittedAt: '2026-12-28T12:00:00.000Z' })
+      })
+    })
+
     await page.goto('/contact')
 
     await expect(page).toHaveTitle(/Contact Us/)
     await expect(page.locator('h1')).toHaveCount(1)
 
     await page.getByRole('button', { name: /send message/i }).click()
-    await expect(page.locator('#contact-name')).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.locator('#contact-first-name')).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.locator('#contact-last-name')).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.locator('#contact-phone')).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.locator('#contact-email')).toHaveAttribute('aria-invalid', 'true')
 
-    await page.locator('#contact-name').fill('Jane Doe')
+    await page.locator('#contact-first-name').fill('Jane')
+    await page.locator('#contact-last-name').fill('Doe')
+    await page.locator('#contact-phone').fill('+44 7700 900123')
     await page.locator('#contact-email').fill('jane@antiques.co.uk')
     await page.locator('#contact-subject').fill('Antique mirror enquiry')
     await page.locator('#contact-message').fill('Could you provide dimensions and delivery details?')
 
     await page.getByRole('button', { name: /send message/i }).click()
-    await expect(page.getByRole('status')).toContainText('Thank you, Jane Doe')
+    await expect(page.getByRole('status')).toContainText('Thank you, Jane')
+
+    expect(postedBodies).toHaveLength(1)
+    expect(postedBodies[0]).toEqual({
+      firstName: 'Jane',
+      lastName: 'Doe',
+      phone: '+44 7700 900123',
+      email: 'jane@antiques.co.uk',
+      subject: 'Antique mirror enquiry',
+      message: 'Could you provide dimensions and delivery details?'
+    })
   })
 })
