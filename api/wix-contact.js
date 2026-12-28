@@ -130,8 +130,12 @@ export default async function handler (req, res) {
     }
 
     const submission = data?.submission
-    if (!submission || submission.status !== 'CONFIRMED') {
-      console.error('Wix contact form submission not confirmed', submission?.status)
+    const status = submission?.status
+    // Wix creates visitor-token submissions with status PENDING even though
+    // they are stored and visible (verified 28 Dec); only reject when there
+    // is no submission or Wix explicitly rejects it.
+    if (!submission || (status !== 'CONFIRMED' && status !== 'PENDING')) {
+      console.error('Wix contact form submission not accepted', status)
       return res.status(502).json({ error: UNAVAILABLE_MESSAGE })
     }
 
