@@ -40,6 +40,7 @@ function getMockProducts() {
       dimensions: '2" diameter, 0.5" thick',
       material: '18k Gold-plated brass',
       category: 'Timepieces',
+      categories: ['Timepieces', 'Promotions'],
     },
     {
       id: '2',
@@ -58,6 +59,7 @@ function getMockProducts() {
       dimensions: '14" H x 6" diameter',
       material: 'Hand-painted porcelain',
       category: 'Ceramics & Pottery',
+      categories: ['Ceramics & Pottery', 'Promotions'],
     },
     {
       id: '3',
@@ -73,6 +75,7 @@ function getMockProducts() {
       dimensions: '32" diameter',
       material: 'Gilt wood, beveled glass',
       category: 'Decorative Arts',
+      categories: ['Decorative Arts', 'Promotions'],
     },
     {
       id: '4',
@@ -104,6 +107,7 @@ function getMockProducts() {
       dimensions: 'Teapot: 10" H, Set includes 4 pieces',
       material: 'Sterling silver (84 oz total weight)',
       category: 'Silver & Metalware',
+      categories: ['Silver & Metalware', 'Promotions'],
     },
     {
       id: '6',
@@ -118,6 +122,7 @@ function getMockProducts() {
       dimensions: '12" globe diameter, 16" total height',
       material: 'Paper map, turned wood stand',
       category: 'Decorative Arts',
+      categories: ['Decorative Arts', 'Promotions'],
     },
     {
       id: '7',
@@ -146,6 +151,7 @@ function getMockProducts() {
       dimensions: '16" H x 12" W x 6" D',
       material: 'Gilt bronze (ormolu), porcelain dial',
       category: 'Timepieces',
+      categories: ['Timepieces', 'Promotions'],
     },
     {
       id: '9',
@@ -244,6 +250,7 @@ function getMockProducts() {
       dimensions: '72" H x 64" W (four 16" panels)',
       material: 'Hand-painted silk on paper, lacquered wood frame',
       category: 'Decorative Arts',
+      categories: ['Decorative Arts', 'Promotions'],
     },
   ]
 }
