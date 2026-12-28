@@ -70,7 +70,7 @@ Two details worth keeping in view:
 | D3 | Form id and the six field targets live in one exported constant in `api/wix-contact.js`                                       | Targets are opaque (`first_name_59c9`, `email_e5f9`, `subject`); recreating a field changes the target, so drift must be a code change and never a silent mismatch            | A Wix field change needs a code edit (documented in the handler comment and `WIX-API-INTEGRATION.md`) |
 | D4 | Wix validation errors are mapped `errorPath` to site field and returned as `422 {error, fieldErrors}` with messages we author | Docs forbid showing Wix's `errorMessage`; the page can show a per-field message                                                                                               | The mapping table must reverse the target map                                                         |
 | D5 | `WIX_CONTENT_CLIENT_ID` goes in `wrangler.jsonc` `vars`                                                                       | Client ids are public (already inlined in the bundle as `VITE_WIX_CONTENT_CLIENT_ID`); `WIX_CLIENT_ID` stays a secret                                                         | None                                                                                                  |
-| D6 | Spam protection (honeypot, rate limit, captcha) is out of scope for this change                                               | Issue #428 asks for delivery and the alert; the Wix form keeps its own spam filter                                                                                            | A public endpoint can be scripted; follow-up issue, see Risks                                         |
+| D6 | Spam protection is configured in Wix (Advanced + re-Captcha, owner-set); no app-side captcha code                                               | Issue #428 asks for delivery and the alert; the Wix form's spam filter handles bot submissions (verified end-to-end)                                                                                            | A public endpoint can be scripted; follow-up issue, see Risks                                         |
 
 ## Field mapping (website field → Wix field)
 
@@ -340,13 +340,14 @@ Commit `docs(428): document the Wix contact form endpoint and env var`.
 - Lint, typecheck, full Vitest run and coverage run (the same commands as `.github/workflows/ci.yml`).
 - Playwright `e2e/footer-pages.spec.ts` with the endpoint intercepted.
 - Live check after deploy: Wix Forms → Submissions shows the six-field submission as PENDING (or CONFIRMED), and the alert email arrives.
+- Spam filter: Advanced + re-Captcha selected in Wix; a test submission passed the three checks (thank-you, submission in Wix, manager email).
 
 ## Risks, open questions, out of scope
 
 - **Schema was resolved before code.** The first reads (11:42Z and 11:45Z) showed the pre-save four-field schema; after the owner saved the form at 11:56Z the six fields above are live. If a field is recreated in Wix its `target` changes — re-read before editing `WIX_CONTACT_FORM`.
 - **Required flags** were read from the live schema: all six fields are required, so the website validation requires all six. If a field is made optional in Wix later, the client validation must be relaxed to match (the handler still enforces the schema through the 422 mapping).
 - **Phone format** is Wix's `PHONE` format check; the website only requires a non-empty value and surfaces Wix's 422 under the Phone field. If the owner wants client-side phone validation, it is a small follow-up with the exact accepted format measured against the live endpoint.
-- **Spam** is out of scope (D6). A public `/api/wix-contact` can be scripted; a follow-up issue covers a honeypot and a rate limit (and optionally a captcha token passed as `captchaToken`, which the Wix API accepts). The Wix form keeps its ADVANCED spam filter for dashboard submissions; API submissions may bypass it.
+- **Spam** is handled by the Wix form's Advanced + re-Captcha setting (owner-configured, 28 Dec); the end-to-end check passed (thank-you, submission stored, manager email). A public `/api/wix-contact` can still be scripted; a follow-up issue covers a honeypot and a rate limit if needed.
 - **The alert** is a Wix setting, not code: the existing form carries an automation id; the live check confirms it emails the manager.
 - **Deployment:** the site's API runs on the Cloudflare Worker (`worker/index.js`), so the new route must be in its table; the Vercel `/api/(.*)` rewrite covers the Vercel path if it is used again. The Vercel team is paused, so the live proof waits on the Cloudflare build.
 - **Out of scope:** file uploads, CRM contact creation or dedupe beyond the form's own `contactMapping`, storing submissions in a CMS collection.
