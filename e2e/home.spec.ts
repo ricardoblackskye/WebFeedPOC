@@ -74,4 +74,19 @@ test.describe('Home page', () => {
     // Product page should show the same product name
     await expect(page.locator('h1, h2').filter({ hasText: productName })).toBeVisible()
   })
+
+  test('curated antiques row links promoted products to their detail pages (#425)', async ({ page }) => {
+    await waitForProducts(page)
+    const curatedSection = page.locator('#curated-antiques')
+    await expect(curatedSection).toBeVisible()
+
+    const firstLink = curatedSection.locator('.curated-card-link').first()
+    await expect(firstLink).toHaveAttribute('href', /^\/products\/.+/)
+    await expect(firstLink.locator('.curated-thumb-overlay')).toHaveText('View')
+
+    const itemName = (await firstLink.locator('.curated-name').innerText()).trim()
+    await firstLink.click()
+    await page.waitForURL(/\/products\//)
+    await expect(page.locator('h1, h2').filter({ hasText: itemName })).toBeVisible()
+  })
 })
