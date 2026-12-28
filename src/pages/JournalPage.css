@@ -253,6 +253,46 @@
   text-decoration: underline;
 }
 
+/* Category tag pills at the bottom of journal posts (#432) */
+.journal-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-tile-border);
+}
+
+.journal-category-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--color-tile-border);
+  border-radius: 999px;
+  background: var(--color-linen);
+  color: var(--color-tile-heading);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.journal-category-tag:hover {
+  border-color: var(--color-gold);
+  color: var(--color-tile-accent);
+}
+
+.journal-category-tag.is-active {
+  background: var(--color-tile-heading);
+  border-color: var(--color-tile-heading);
+  color: var(--color-linen);
+}
+
+.journal-category-icon {
+  flex-shrink: 0;
+}
+
 /* Previous Journals archive table (#432) */
 .journal-archive {
   background: var(--color-surface);
@@ -263,12 +303,58 @@
   color: var(--color-tile-text);
 }
 
+.journal-archive-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
 .journal-archive-heading {
   font-size: 1.6rem;
   font-family: var(--font-display);
   font-weight: 500;
   color: var(--color-tile-heading);
-  margin: 0 0 1.25rem;
+  margin: 0;
+}
+
+.journal-active-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--color-tile-muted);
+}
+
+.journal-clear-filter {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--color-tile-border);
+  border-radius: 4px;
+  background: var(--color-linen);
+  color: var(--color-tile-heading);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.journal-clear-filter:hover {
+  border-color: var(--color-gold);
+  color: var(--color-tile-accent);
+}
+
+.journal-filter-empty {
+  padding: 1.5rem 0;
+  color: var(--color-tile-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.journal-filter-empty p {
+  margin: 0;
 }
 
 .journal-table-wrap {

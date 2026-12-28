@@ -6,6 +6,7 @@ import {
   fetchFooterPages,
   fetchHeaderJewelBox,
   fetchJournalPosts,
+  fetchJournalCategories,
 } from '../services/wixContentService'
 
 // Mock the @wix/sdk and @wix/data modules
@@ -196,6 +197,34 @@ describe('wixContentService', () => {
         { _id: 'post-1', title: 'First Post' },
         { _id: 'post-2', title: 'Second Post' },
       ])
+    })
+  })
+
+  describe('fetchJournalCategories', () => {
+    it('queries Blog/Categories and paginates through all pages (#432)', async () => {
+      const page1 = {
+        items: [
+          { _id: 'cat-1', label: 'Homeware', slug: 'homeware' },
+          { _id: 'cat-2', label: 'Textiles', slug: 'textiles' },
+        ],
+        hasNext: () => false,
+      }
+      const limitMock = vi.fn().mockReturnValue({ find: vi.fn().mockResolvedValue(page1) })
+      const fakeClient = {
+        items: {
+          query: vi.fn().mockReturnValue({
+            limit: limitMock,
+            find: vi.fn().mockResolvedValue(page1),
+          }),
+        },
+      }
+      createClient.mockReturnValue(fakeClient)
+
+      const result = await fetchJournalCategories()
+
+      expect(fakeClient.items.query).toHaveBeenCalledWith('Blog/Categories')
+      expect(limitMock).toHaveBeenCalledWith(50)
+      expect(result).toEqual(page1.items)
     })
   })
 })

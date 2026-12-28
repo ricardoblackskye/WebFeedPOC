@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { useWixContent } from '../hooks/useWixContent'
-import { fetchJournalPosts } from '../services/wixContentService'
+import { fetchJournalPosts, fetchJournalCategories } from '../services/wixContentService'
 import {
   normalizeJournalPosts,
   findJournalPostBySlug,
@@ -10,18 +10,29 @@ import {
   richContentContainsImage,
 } from '../utils/journalPosts'
 import WixRichContent from '../components/WixRichContent'
+import JournalCategoryTags from '../components/JournalCategoryTags'
 import { SITE_NAME } from '../utils/structuredData'
 import './JournalPage.css'
 
 const fetchJournalPostsStable = fetchJournalPosts
+const fetchJournalCategoriesStable = fetchJournalCategories
 
 function JournalDetailPage() {
   const { slug } = useParams()
+  const navigate = useNavigate()
   const { data: rawPosts, loading, error } = useWixContent(fetchJournalPostsStable)
+  const { data: rawCategories } = useWixContent(fetchJournalCategoriesStable)
 
-  const posts = useMemo(() => normalizeJournalPosts(rawPosts), [rawPosts])
+  const posts = useMemo(
+    () => normalizeJournalPosts(rawPosts, rawCategories),
+    [rawPosts, rawCategories]
+  )
   const post = useMemo(() => findJournalPostBySlug(posts, slug), [posts, slug])
   const dateLabel = post ? formatJournalDate(post.publishedDate) : ''
+
+  const handleSelectCategory = (category) => {
+    navigate(`/journal?category=${encodeURIComponent(category.slug)}`)
+  }
 
   return (
     <div className="journal-page">
@@ -104,6 +115,11 @@ function JournalDetailPage() {
             content={post.richContent}
             plainFallback={post.plainContent || post.excerpt}
             className="journal-body"
+          />
+
+          <JournalCategoryTags
+            categories={post.categories}
+            onSelectCategory={handleSelectCategory}
           />
 
           <footer className="journal-detail-footer">

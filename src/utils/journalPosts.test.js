@@ -3,7 +3,8 @@ import {
   normalizeJournalPosts,
   findJournalPostBySlug,
   formatJournalDate,
-  richContentContainsImage
+  richContentContainsImage,
+  filterJournalPostsByCategory
 } from './journalPosts'
 
 const WIX_MEDIA_BASE = ['https:', '', 'static.wixstatic.com', 'media'].join('/')
@@ -47,7 +48,8 @@ describe('journalPosts utilities (#432)', () => {
       excerpt: 'This is my first Journal',
       plainContent: 'This is my first Journal',
       richContent: { nodes: [{ type: 'PARAGRAPH', nodes: [] }] },
-      timeToRead: 1
+      timeToRead: 1,
+      categories: []
     })
     expect(posts[1].id).toBe('old-1')
   })
@@ -91,5 +93,26 @@ describe('journalPosts utilities (#432)', () => {
     expect(richContentContainsImage(richContent, coverUrl)).toBe(true)
     expect(richContentContainsImage(richContent, `${WIX_MEDIA_BASE}/other-image.webp`)).toBe(false)
     expect(richContentContainsImage(null, coverUrl)).toBe(false)
+  })
+
+  it('resolves category IDs from Blog/Categories and filters posts by category slug', () => {
+    const rawCategories = [
+      { _id: 'cat-home', label: 'Homeware', slug: 'homeware' },
+      { _id: 'cat-tex', label: 'Textiles', slug: 'textiles' }
+    ]
+    const rawPosts = [
+      { _id: '1', title: 'Post A', publishedDate: '2026-12-28T10:00:00.000Z', categories: ['cat-home', 'unknown-id'] },
+      { _id: '2', title: 'Post B', publishedDate: '2026-12-27T10:00:00.000Z', categories: ['cat-tex'] },
+      { _id: '3', title: 'Post C', publishedDate: '2026-12-26T10:00:00.000Z', categories: [] }
+    ]
+
+    const posts = normalizeJournalPosts(rawPosts, rawCategories)
+    expect(posts[0].categories).toEqual([{ id: 'cat-home', label: 'Homeware', slug: 'homeware' }])
+    expect(posts[1].categories).toEqual([{ id: 'cat-tex', label: 'Textiles', slug: 'textiles' }])
+    expect(posts[2].categories).toEqual([])
+
+    expect(filterJournalPostsByCategory(posts, 'homeware').map((p) => p.id)).toEqual(['1'])
+    expect(filterJournalPostsByCategory(posts, 'textiles').map((p) => p.id)).toEqual(['2'])
+    expect(filterJournalPostsByCategory(posts, '').map((p) => p.id)).toEqual(['1', '2', '3'])
   })
 })

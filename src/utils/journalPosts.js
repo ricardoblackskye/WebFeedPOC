@@ -6,11 +6,29 @@ function toTimestamp (value) {
   return Number.isNaN(ts) ? 0 : ts
 }
 
+function buildCategoryMap (rawCategories) {
+  const map = new Map()
+  if (!Array.isArray(rawCategories)) return map
+
+  for (const cat of rawCategories) {
+    if (!cat || typeof cat !== 'object') continue
+    const id = String(cat._id || cat.id || '')
+    const label = typeof cat.label === 'string' ? cat.label.trim() : ''
+    if (!id || !label) continue
+    const slug = (typeof cat.slug === 'string' && cat.slug.trim()) || generateSlug(label) || id
+    map.set(id, { id, label, slug })
+  }
+
+  return map
+}
+
 /**
  * Normalizes raw Wix Blog/Posts items and sorts them newest-first.
+ * Optionally resolves category IDs against raw Wix Blog/Categories items.
  */
-export function normalizeJournalPosts (rawPosts) {
+export function normalizeJournalPosts (rawPosts, rawCategories = []) {
   if (!Array.isArray(rawPosts) || rawPosts.length === 0) return []
+  const categoryMap = buildCategoryMap(rawCategories)
 
   return rawPosts
     .filter((item) => item && typeof item === 'object')
@@ -20,6 +38,10 @@ export function normalizeJournalPosts (rawPosts) {
       const rawSlug = typeof item.slug === 'string' ? item.slug.trim() : ''
       const slug = rawSlug || generateSlug(title) || id
       const publishedDate = item.publishedDate || item.lastPublishedDate || item.firstPublishedDate || ''
+      const rawCategoryIds = Array.isArray(item.categories) ? item.categories : []
+      const categories = rawCategoryIds
+        .map((catId) => categoryMap.get(String(catId)))
+        .filter(Boolean)
 
       return {
         id,
@@ -31,11 +53,27 @@ export function normalizeJournalPosts (rawPosts) {
         excerpt: typeof item.excerpt === 'string' ? item.excerpt.trim() : '',
         plainContent: typeof item.plainContent === 'string' ? item.plainContent : '',
         richContent: item.richContent && typeof item.richContent === 'object' ? item.richContent : null,
-        timeToRead: typeof item.timeToRead === 'number' && Number.isFinite(item.timeToRead) ? item.timeToRead : null
+        timeToRead: typeof item.timeToRead === 'number' && Number.isFinite(item.timeToRead) ? item.timeToRead : null,
+        categories
       }
     })
     .filter((post) => post.id || post.title)
     .sort((a, b) => toTimestamp(b.publishedDate) - toTimestamp(a.publishedDate))
+}
+
+/**
+ * Filters normalized journal posts by a category slug (case-insensitive).
+ * Returns all posts when categorySlug is empty.
+ */
+export function filterJournalPostsByCategory (posts, categorySlug) {
+  if (!Array.isArray(posts)) return []
+  const target = typeof categorySlug === 'string' ? categorySlug.trim().toLowerCase() : ''
+  if (!target) return posts
+
+  return posts.filter((post) =>
+    Array.isArray(post.categories) &&
+    post.categories.some((cat) => cat.slug.toLowerCase() === target)
+  )
 }
 
 /**

@@ -181,4 +181,72 @@ describe('JournalPage and JournalDetailPage (#432)', () => {
     expect(screen.getByAltText('First inline image')).toBeDefined()
     expect(screen.getByAltText('Second inline image')).toBeDefined()
   })
+
+  it('renders SVG category tags at the bottom of posts and filters Previous Journals on click', () => {
+    const rawCategories = [
+      { _id: 'cat-home', label: 'Homeware', slug: 'homeware' },
+      { _id: 'cat-tex', label: 'Textiles', slug: 'textiles' },
+    ]
+    const posts = [
+      makeRawPost(1, { title: 'Featured Homeware Post', categories: ['cat-home', 'cat-tex'] }),
+      makeRawPost(2, { title: 'Previous Homeware Post', categories: ['cat-home'] }),
+      makeRawPost(3, { title: 'Previous Textiles Post', categories: ['cat-tex'] }),
+    ]
+
+    vi.spyOn(wixContentHook, 'useWixContent').mockImplementation((fn) => {
+      if (fn?.name === 'fetchJournalCategories') {
+        return { data: rawCategories, loading: false, error: null, refreshing: false }
+      }
+      return { data: posts, loading: false, error: null, refreshing: false }
+    })
+
+    renderJournalRoutes('/journal')
+
+    const homewareBtn = screen.getByRole('button', { name: 'Homeware' })
+    expect(homewareBtn.querySelector('svg')).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Textiles' }).querySelector('svg')).not.toBeNull()
+
+    // Before filtering, both previous posts are visible
+    const tbody = screen.getByRole('table', { name: /Previous Journals/i }).querySelector('tbody')
+    expect(within(tbody).getAllByRole('row')).toHaveLength(2)
+
+    // Click "Homeware" -> filters table to only the Homeware previous post
+    fireEvent.click(homewareBtn)
+    expect(within(tbody).getAllByRole('row')).toHaveLength(1)
+    expect(within(tbody).getByText('Previous Homeware Post')).toBeDefined()
+    expect(within(tbody).queryByText('Previous Textiles Post')).toBeNull()
+    expect(screen.getByText(/Filtered by:/i)).toBeDefined()
+
+    // Click "Clear filter" -> restores both previous posts
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filter' }))
+    expect(within(tbody).getAllByRole('row')).toHaveLength(2)
+  })
+
+  it('clicking a category tag on JournalDetailPage navigates to /journal filtered by that category', () => {
+    const rawCategories = [{ _id: 'cat-home', label: 'Homeware', slug: 'homeware' }]
+    const posts = [
+      makeRawPost(1, { title: 'Latest Post', slug: 'latest-post', categories: [] }),
+      makeRawPost(2, { title: 'Homeware Story', slug: 'homeware-story', categories: ['cat-home'] }),
+      makeRawPost(3, { title: 'Uncategorised Story', slug: 'other-story', categories: [] }),
+    ]
+
+    vi.spyOn(wixContentHook, 'useWixContent').mockImplementation((fn) => {
+      if (fn?.name === 'fetchJournalCategories') {
+        return { data: rawCategories, loading: false, error: null, refreshing: false }
+      }
+      return { data: posts, loading: false, error: null, refreshing: false }
+    })
+
+    renderJournalRoutes('/journal/homeware-story')
+
+    const homewareBtn = screen.getByRole('button', { name: 'Homeware' })
+    expect(homewareBtn.querySelector('svg')).not.toBeNull()
+    fireEvent.click(homewareBtn)
+
+    // Now on /journal with Homeware filter active
+    const tbody = screen.getByRole('table', { name: /Previous Journals/i }).querySelector('tbody')
+    expect(within(tbody).getAllByRole('row')).toHaveLength(1)
+    expect(within(tbody).getByText('Homeware Story')).toBeDefined()
+    expect(within(tbody).queryByText('Uncategorised Story')).toBeNull()
+  })
 })
