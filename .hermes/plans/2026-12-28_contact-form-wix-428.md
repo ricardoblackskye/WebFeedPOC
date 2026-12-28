@@ -59,7 +59,7 @@ Two details worth keeping in view:
 - The `submissions` keys are the fields' **`target`** values, not the `id` and not the label. An unknown key fails the whole submission.
 - The `Authorization` header carries the visitor access token (bare token, as the probe used; no `Bearer` prefix).
 - Validation failure shape (observed): `details.validationError.fieldViolations[0].data.errors[]`, each `{errorPath, errorType, errorMessage, params}`. The docs say not to display `errorMessage` (unlocalised debug wording), so `errorPath` is mapped to our own field message.
-- Wix Forms submissions are created with `status: "CONFIRMED"` by default (`PENDING` is for Pricing Plans forms, confirmed by a call this visitor token cannot make). Read `status` from the response and only report success for `CONFIRMED`.
+- Wix Forms submissions created with a visitor token come back `status: "PENDING"` (verified live 28 Dec 2026) and are still stored and visible. The handler accepts `CONFIRMED` and `PENDING` as success; only a missing submission or an explicit rejection (e.g. `REJECTED`) is a 502.
 
 ## Decisions
 
@@ -184,7 +184,7 @@ export function validateContactForm (values) {
 4. Valid body → fetch called once with `https://www.wixapis.com/form-submission-service/v4/submissions`, `method: POST`, `Authorization` equal to the mocked visitor access token, and JSON body `{"submission":{"formId": WIX_CONTACT_FORM.formId,"submissions":{…one key per target, values from the payload…}}}`; Wix answers `200 {"submission":{"id":"sub-1","status":"CONFIRMED"}}` → handler answers `200 {"ok":true,"submittedAt":"<ISO string>","submissionId":"sub-1"}`.
 5. Wix answers `400` with `{"message":"Validation failed: …","details":{"validationError":{"fieldViolations":[{"ruleName":"SUBMISSION_VALIDATION","field":"submission","data":{"errors":[{"errorPath":"<phone target>","errorType":"INVALID_FORMAT_ERROR"}]}}]}}}` → `422 {"error":"Please check the highlighted fields.","fieldErrors":{"phone":"Please check this field."}}`.
 6. Wix answers `500` or fetch rejects → `502 {"error":"Unable to send your message right now. Please try again."}`.
-7. Wix answers `200` with `status: "PENDING"` → `502` and a log line (never report success for an unconfirmed submission).
+7. Wix answers `200` with `status: "PENDING"` → `200` (the submission is created and visible; PENDING is not a failure). `REJECTED` (or a missing submission) → `502`.
 
 **Step 2: run** `npx vitest run tests/wixContact.test.js` → fails (module missing).
 
@@ -315,7 +315,7 @@ Commit `docs(428): document the Wix contact form endpoint and env var`.
 2. `npx vitest run` → all pass; `npx vitest run --coverage` → pass (CI runs it).
 3. `npx playwright test e2e/footer-pages.spec.ts` with the local server → pass.
 4. **Live proof (manual, owner-visible — the issue's real acceptance):** after deploy (the Cloudflare Worker build, since the Vercel team is paused), submit a test message on the live `/contact`. Then check:
-   - the submission appears in the Wix dashboard → Forms → Submissions (form "Headless Form") with `CONFIRMED` status and all six values;
+   - the submission appears in the Wix dashboard → Forms → Submissions (form "Headless Form") with `PENDING` (or `CONFIRMED`) status and all six values;
    - the manager receives the alert email from the form's notification automation (`ab180f49-…`).
    If the email does not arrive, that is a Wix-side notification setting (owner action), not a code failure — record it on the issue.
 
@@ -339,7 +339,7 @@ Commit `docs(428): document the Wix contact form endpoint and env var`.
 
 - Lint, typecheck, full Vitest run and coverage run (the same commands as `.github/workflows/ci.yml`).
 - Playwright `e2e/footer-pages.spec.ts` with the endpoint intercepted.
-- Live check after deploy: Wix Forms → Submissions shows the six-field submission as CONFIRMED, and the alert email arrives.
+- Live check after deploy: Wix Forms → Submissions shows the six-field submission as PENDING (or CONFIRMED), and the alert email arrives.
 
 ## Risks, open questions, out of scope
 
