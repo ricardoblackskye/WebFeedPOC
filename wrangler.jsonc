@@ -11,6 +11,7 @@
   },
   "vars": {
     "WIX_SITE_URL": "https://www.lecrinmaison.co.uk",
+    "WIX_CONTENT_CLIENT_ID": "99689b25-cbea-4bdd-88b9-75ebfd5dc710",
   },
   "observability": {
     "enabled": true,
