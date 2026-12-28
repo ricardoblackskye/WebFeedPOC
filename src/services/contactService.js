@@ -4,13 +4,24 @@ const MIN_MESSAGE_LENGTH = 10
 
 export function validateContactForm (values) {
   const errors = {}
-  const name = typeof values?.name === 'string' ? values.name.trim() : ''
-  const email = typeof values?.email === 'string' ? values.email.trim() : ''
-  const subject = typeof values?.subject === 'string' ? values.subject.trim() : ''
-  const message = typeof values?.message === 'string' ? values.message.trim() : ''
+  const read = (key) => (typeof values?.[key] === 'string' ? values[key].trim() : '')
+  const firstName = read('firstName')
+  const lastName = read('lastName')
+  const phone = read('phone')
+  const email = read('email')
+  const subject = read('subject')
+  const message = read('message')
 
-  if (!name) {
-    errors.name = 'Please enter your name.'
+  if (!firstName) {
+    errors.firstName = 'Please enter your first name.'
+  }
+
+  if (!lastName) {
+    errors.lastName = 'Please enter your last name.'
+  }
+
+  if (!phone) {
+    errors.phone = 'Please enter your phone number.'
   }
 
   if (!email || !isValidEmail(email)) {
