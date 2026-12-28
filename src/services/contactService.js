@@ -1,16 +1,28 @@
 import { isValidEmail } from '../utils/helpers'
 
 const MIN_MESSAGE_LENGTH = 10
+const FALLBACK_SUBMIT_ERROR = 'Unable to send your message right now. Please try again.'
 
 export function validateContactForm (values) {
   const errors = {}
-  const name = typeof values?.name === 'string' ? values.name.trim() : ''
-  const email = typeof values?.email === 'string' ? values.email.trim() : ''
-  const subject = typeof values?.subject === 'string' ? values.subject.trim() : ''
-  const message = typeof values?.message === 'string' ? values.message.trim() : ''
+  const read = (key) => (typeof values?.[key] === 'string' ? values[key].trim() : '')
+  const firstName = read('firstName')
+  const lastName = read('lastName')
+  const phone = read('phone')
+  const email = read('email')
+  const subject = read('subject')
+  const message = read('message')
 
-  if (!name) {
-    errors.name = 'Please enter your name.'
+  if (!firstName) {
+    errors.firstName = 'Please enter your first name.'
+  }
+
+  if (!lastName) {
+    errors.lastName = 'Please enter your last name.'
+  }
+
+  if (!phone) {
+    errors.phone = 'Please enter your phone number.'
   }
 
   if (!email || !isValidEmail(email)) {
@@ -29,9 +41,10 @@ export function validateContactForm (values) {
 }
 
 /**
- * Isolated Contact Us submission boundary.
- * Currently validates and acknowledges client-side; replace the body with a
- * Wix Backend POST (e.g. /api/wix-contact or Wix Forms) without changing UI code.
+ * Contact Us submission boundary.
+ * Posts the six fields to /api/wix-contact, which creates the Wix Forms
+ * submission on the content site. The response error message is shown on the
+ * page, so the handler's wording is user-facing.
  */
 export async function submitContactForm (payload) {
   const errors = validateContactForm(payload)
@@ -39,8 +52,24 @@ export async function submitContactForm (payload) {
     throw new Error('Invalid contact form submission')
   }
 
+  let response
+  try {
+    response = await fetch('/api/wix-contact', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+  } catch {
+    throw new Error(FALLBACK_SUBMIT_ERROR)
+  }
+  const data = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    throw new Error(data?.error || FALLBACK_SUBMIT_ERROR)
+  }
+
   return {
     ok: true,
-    submittedAt: new Date().toISOString()
+    submittedAt: data?.submittedAt || new Date().toISOString()
   }
 }

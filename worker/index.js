@@ -2,6 +2,7 @@ import wixAuthHandler from '../api/wix-auth.js'
 import wixCartHandler from '../api/wix-cart.js'
 import wixCheckoutHandler from '../api/wix-checkout.js'
 import testApiHandler from '../api/testapi.js'
+import wixContactHandler from '../api/wix-contact.js'
 import { invokeVercelHandler } from './vercelAdapter.js'
 
 function normalizePath (pathname) {
@@ -48,6 +49,10 @@ function matchApiRoute (pathname) {
 
   if (path === '/api/testapi') {
     return { handler: testApiHandler, extraQuery: {} }
+  }
+
+  if (path === '/api/wix-contact') {
+    return { handler: wixContactHandler, extraQuery: {} }
   }
 
   return null

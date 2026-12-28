@@ -9,8 +9,12 @@ import { SITE_NAME } from '../utils/structuredData'
 import { findPublishedFooterPage, extractRichContent } from './FooterContentPage'
 import './ContactPage.css'
 
+const FIELD_ORDER = ['firstName', 'lastName', 'phone', 'email', 'subject', 'message']
+
 const INITIAL_FORM = {
-  name: '',
+  firstName: '',
+  lastName: '',
+  phone: '',
   email: '',
   subject: '',
   message: '',
@@ -34,10 +38,12 @@ function ContactPage({ onSubmit = submitContactForm }) {
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null)
-  const [submittedName, setSubmittedName] = useState(null)
+  const [submittedFirstName, setSubmittedFirstName] = useState(null)
 
   const fieldRefs = {
-    name: useRef(null),
+    firstName: useRef(null),
+    lastName: useRef(null),
+    phone: useRef(null),
     email: useRef(null),
     subject: useRef(null),
     message: useRef(null),
@@ -63,7 +69,7 @@ function ContactPage({ onSubmit = submitContactForm }) {
     const validationErrors = validateContactForm(values)
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors)
-      const firstInvalid = ['name', 'email', 'subject', 'message'].find((key) => validationErrors[key])
+      const firstInvalid = FIELD_ORDER.find((key) => validationErrors[key])
       if (firstInvalid && fieldRefs[firstInvalid]?.current) {
         fieldRefs[firstInvalid].current.focus()
       }
@@ -71,7 +77,9 @@ function ContactPage({ onSubmit = submitContactForm }) {
     }
 
     const payload = {
-      name: values.name.trim(),
+      firstName: values.firstName.trim(),
+      lastName: values.lastName.trim(),
+      phone: values.phone.trim(),
       email: values.email.trim(),
       subject: values.subject.trim(),
       message: values.message.trim(),
@@ -80,7 +88,7 @@ function ContactPage({ onSubmit = submitContactForm }) {
     setSubmitting(true)
     try {
       await onSubmit(payload)
-      setSubmittedName(payload.name)
+      setSubmittedFirstName(payload.firstName)
       setValues(INITIAL_FORM)
       setErrors({})
     } catch (err) {
@@ -91,7 +99,7 @@ function ContactPage({ onSubmit = submitContactForm }) {
   }
 
   const handleReset = () => {
-    setSubmittedName(null)
+    setSubmittedFirstName(null)
     setSubmitError(null)
     setErrors({})
     setValues(INITIAL_FORM)
@@ -128,10 +136,10 @@ function ContactPage({ onSubmit = submitContactForm }) {
         </div>
       )}
 
-      {submittedName ? (
+      {submittedFirstName ? (
         <div className="contact-confirmation" role="status">
           <h3>Message Received</h3>
-          <p>Thank you, {submittedName}. We have recorded your enquiry and will respond as soon as possible.</p>
+          <p>Thank you, {submittedFirstName}. We have recorded your enquiry and will respond as soon as possible.</p>
           <button type="button" onClick={handleReset}>
             Send another message
           </button>
@@ -145,22 +153,64 @@ function ContactPage({ onSubmit = submitContactForm }) {
           )}
 
           <div className="contact-field">
-            <label htmlFor="contact-name">Name</label>
+            <label htmlFor="contact-first-name">First name</label>
             <input
-              ref={fieldRefs.name}
-              id="contact-name"
-              name="name"
+              ref={fieldRefs.firstName}
+              id="contact-first-name"
+              name="firstName"
               type="text"
-              autoComplete="name"
+              autoComplete="given-name"
               required
-              value={values.name}
+              value={values.firstName}
               onChange={handleChange}
-              aria-invalid={Boolean(errors.name)}
-              aria-describedby={errors.name ? 'contact-name-error' : undefined}
+              aria-invalid={Boolean(errors.firstName)}
+              aria-describedby={errors.firstName ? 'contact-first-name-error' : undefined}
             />
-            {errors.name && (
-              <span id="contact-name-error" className="contact-field-error">
-                {errors.name}
+            {errors.firstName && (
+              <span id="contact-first-name-error" className="contact-field-error">
+                {errors.firstName}
+              </span>
+            )}
+          </div>
+
+          <div className="contact-field">
+            <label htmlFor="contact-last-name">Last name</label>
+            <input
+              ref={fieldRefs.lastName}
+              id="contact-last-name"
+              name="lastName"
+              type="text"
+              autoComplete="family-name"
+              required
+              value={values.lastName}
+              onChange={handleChange}
+              aria-invalid={Boolean(errors.lastName)}
+              aria-describedby={errors.lastName ? 'contact-last-name-error' : undefined}
+            />
+            {errors.lastName && (
+              <span id="contact-last-name-error" className="contact-field-error">
+                {errors.lastName}
+              </span>
+            )}
+          </div>
+
+          <div className="contact-field">
+            <label htmlFor="contact-phone">Phone</label>
+            <input
+              ref={fieldRefs.phone}
+              id="contact-phone"
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              required
+              value={values.phone}
+              onChange={handleChange}
+              aria-invalid={Boolean(errors.phone)}
+              aria-describedby={errors.phone ? 'contact-phone-error' : undefined}
+            />
+            {errors.phone && (
+              <span id="contact-phone-error" className="contact-field-error">
+                {errors.phone}
               </span>
             )}
           </div>
