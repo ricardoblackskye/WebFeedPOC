@@ -1,6 +1,7 @@
 import { isValidEmail } from '../utils/helpers'
 
 const MIN_MESSAGE_LENGTH = 10
+const FALLBACK_SUBMIT_ERROR = 'Unable to send your message right now. Please try again.'
 
 export function validateContactForm (values) {
   const errors = {}
@@ -40,9 +41,10 @@ export function validateContactForm (values) {
 }
 
 /**
- * Isolated Contact Us submission boundary.
- * Currently validates and acknowledges client-side; replace the body with a
- * Wix Backend POST (e.g. /api/wix-contact or Wix Forms) without changing UI code.
+ * Contact Us submission boundary.
+ * Posts the six fields to /api/wix-contact, which creates the Wix Forms
+ * submission on the content site. The response error message is shown on the
+ * page, so the handler's wording is user-facing.
  */
 export async function submitContactForm (payload) {
   const errors = validateContactForm(payload)
@@ -50,8 +52,19 @@ export async function submitContactForm (payload) {
     throw new Error('Invalid contact form submission')
   }
 
+  const response = await fetch('/api/wix-contact', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  const data = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    throw new Error(data?.error || FALLBACK_SUBMIT_ERROR)
+  }
+
   return {
     ok: true,
-    submittedAt: new Date().toISOString()
+    submittedAt: data?.submittedAt || new Date().toISOString()
   }
 }
