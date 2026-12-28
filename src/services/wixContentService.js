@@ -68,3 +68,11 @@ export async function fetchFooterPages() {
 export async function fetchHeaderJewelBox() {
   return fetchCollection('HeaderJewelBox')
 }
+
+/**
+ * Fetches the "AboutLEcrinMaison" CMS collection from the content site (#431).
+ * Returns company-level top details rendered above individual profiles on /about.
+ */
+export async function fetchAboutLEcrinMaison() {
+  return fetchCollection('AboutLEcrinMaison')
+}

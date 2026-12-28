@@ -21,13 +21,13 @@ const FOOTER_LINKS = [
 
 function App({ initialProducts }) {
   const { products, loading, error, refreshing } = useWixProducts(initialProducts)
-  const { 
-    cart, 
-    loading: cartLoading, 
+  const {
+    cart,
+    loading: cartLoading,
     error: cartError,
     useWixBackend,
-    addToCart, 
-    removeFromCart, 
+    addToCart,
+    removeFromCart,
     updateQuantity,
     totals,
   } = useWixCart()
@@ -84,17 +84,17 @@ function App({ initialProducts }) {
         <output className="refresh-bar" aria-label="Refreshing products" />
       )}
       <Helmet>
-        <title>{SITE_NAME} — Curated Antiques, Homeware &amp; Objects of Curiosity</title>
-        <meta name="description" content="Discover curated 18th & 19th century antiques, homeware, and objects of curiosity from L'Écrin Maison." />
+        <title>{SITE_NAME} — Curated Antiques, Tableware &amp; Rare Objects of Sanctuary</title>
+        <meta name="description" content="Discover curated 18th & 19th century antiques, tableware, and objects of rare sanctuary from L'Écrin Maison." />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href="/" />
         <meta property="og:site_name" content={SITE_NAME} />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content={`${SITE_NAME} — Curated Antiques, Homeware & Objects of Curiosity`} />
-        <meta property="og:description" content="Discover curated antiques, homeware, and objects of curiosity from L'Écrin Maison." />
+        <meta property="og:title" content={`${SITE_NAME} — Curated Antiques, Tableware & Rare Objects of Sanctuary`} />
+        <meta property="og:description" content="Discover curated antiques, tableware, and rare objects of sanctuary from L'Écrin Maison." />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={SITE_NAME} />
-        <meta name="twitter:description" content="Curated antiques, homeware, and objects of curiosity." />
+        <meta name="twitter:description" content="Curated antiques, tableware, and rare objects of sanctuary." />
         <script type="application/ld+json">{JSON.stringify(orgSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(webSiteSchema)}</script>
       </Helmet>

@@ -68,6 +68,78 @@
   margin-bottom: 0.5rem;
 }
 
+/* Company top details card (#431 — Warm Stone editorial surface with dark tile ink) */
+.about-company {
+  background: var(--color-surface);
+  border: 1px solid var(--color-tile-border);
+  border-top: 2px solid var(--color-gold);
+  border-radius: 8px;
+  padding: 2rem;
+  margin-bottom: 3rem;
+  color: var(--color-tile-text);
+}
+
+.about-company-image {
+  display: block;
+  width: 100%;
+  max-height: 440px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--color-tile-border);
+}
+
+.about-company-title {
+  font-size: 2rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--color-tile-heading);
+  margin: 0 0 0.75rem;
+}
+
+.about-company-description {
+  font-size: 1.1rem;
+  font-style: italic;
+  color: var(--color-tile-muted);
+  margin: 0 0 1.25rem;
+}
+
+.about-company-body {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--color-tile-text);
+}
+
+.about-company-body h2,
+.about-company-body h3,
+.about-company-body h4 {
+  font-family: var(--font-display);
+  color: var(--color-tile-heading);
+  margin: 1.25rem 0 0.5rem;
+}
+
+.about-company-body p:not(:last-child) {
+  margin-bottom: 1rem;
+}
+
+.about-company-body ul,
+.about-company-body ol {
+  margin: 0.75rem 0 1rem 1.5rem;
+}
+
+.about-company-body a {
+  color: var(--color-tile-accent);
+  text-decoration: underline;
+}
+
+.about-company-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  margin: 1rem 0;
+}
+
 /* Content items */
 .about-items {
   display: flex;
@@ -227,6 +299,15 @@
 }
 
 @media (width <= 768px) {
+  .about-company {
+    padding: 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .about-company-title {
+    font-size: 1.6rem;
+  }
+
   .about-page h1 {
     font-size: 1.8rem;
   }

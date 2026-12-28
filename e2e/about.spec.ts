@@ -38,12 +38,13 @@ test.describe('About page', () => {
   })
 
   test('shows content, empty state, or error — never a blank page', async ({ page }) => {
-    // One of these three states must be visible after loading
+    // One of these states must be visible after loading
+    const hasCompany = await page.locator('.about-company').isVisible().catch(() => false)
     const hasContent = await page.locator('.about-items').isVisible().catch(() => false)
     const hasEmpty = await page.locator('.about-empty').isVisible().catch(() => false)
     const hasError = await page.locator('.about-error').isVisible().catch(() => false)
 
-    expect(hasContent || hasEmpty || hasError).toBe(true)
+    expect(hasCompany || hasContent || hasEmpty || hasError).toBe(true)
   })
 
   test('About nav link is present on the homepage too', async ({ page }) => {
@@ -85,6 +86,29 @@ test.describe('About page — content structure (when CMS data loads)', () => {
     const articles = page.locator('.about-item')
     const count = await articles.count()
     expect(count).toBeGreaterThan(0)
+  })
+
+  test('renders the AboutLEcrinMaison top company section above personal profiles (#431)', async ({ page }) => {
+    await page.goto('/about')
+    await waitForAboutPageReady(page)
+
+    const company = page.locator('.about-company')
+    const items = page.locator('.about-items')
+    const companyVisible = await company.isVisible().catch(() => false)
+    const itemsVisible = await items.isVisible().catch(() => false)
+
+    if (!companyVisible || !itemsVisible) {
+      test.skip()
+      return
+    }
+
+    const companyBox = await company.boundingBox()
+    const itemsBox = await items.boundingBox()
+    expect(companyBox).not.toBeNull()
+    expect(itemsBox).not.toBeNull()
+    if (companyBox && itemsBox) {
+      expect(companyBox.y).toBeLessThan(itemsBox.y)
+    }
   })
 })
 

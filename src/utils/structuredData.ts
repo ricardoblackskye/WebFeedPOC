@@ -107,7 +107,7 @@ type StockAvailability = 'https://schema.org/InStock' | 'https://schema.org/OutO
 /**
  * Determines availability based on stock information
  */
-function determineAvailability (stock: ProductStock | undefined): StockAvailability {
+function determineAvailability(stock: ProductStock | undefined): StockAvailability {
   if (!stock?.trackInventory) {
     return 'https://schema.org/InStock'
   }
@@ -123,7 +123,7 @@ function determineAvailability (stock: ProductStock | undefined): StockAvailabil
 /**
  * Generates Product structured data (JSON-LD)
  */
-export function generateProductSchema (product: Product | null | undefined): ProductSchema | null {
+export function generateProductSchema(product: Product | null | undefined): ProductSchema | null {
   if (!product) return null
 
   const availability = determineAvailability(product.stock)
@@ -159,20 +159,20 @@ export function generateProductSchema (product: Product | null | undefined): Pro
 /**
  * Generates Organization structured data for the site
  */
-export function generateOrganizationSchema (): OrganizationSchema {
+export function generateOrganizationSchema(): OrganizationSchema {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: SITE_NAME,
     url: SITE_URL,
-    description: "Curated 18th & 19th century antiques, homeware, and objects of curiosity from L'Écrin Maison."
+    description: "Curated 18th & 19th century antiques, tableware, and rare objects of sanctuary from L'Écrin Maison."
   }
 }
 
 /**
  * Generates WebSite structured data with search action
  */
-export function generateWebSiteSchema (): WebSiteSchema {
+export function generateWebSiteSchema(): WebSiteSchema {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -189,7 +189,7 @@ export function generateWebSiteSchema (): WebSiteSchema {
 /**
  * Generates BreadcrumbList structured data
  */
-export function generateBreadcrumbSchema (items: BreadcrumbItem[]): BreadcrumbListSchema {
+export function generateBreadcrumbSchema(items: BreadcrumbItem[]): BreadcrumbListSchema {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -205,7 +205,7 @@ export function generateBreadcrumbSchema (items: BreadcrumbItem[]): BreadcrumbLi
 /**
  * Generates ItemList structured data for product listings
  */
-export function generateItemListSchema (products: ListItem[], listName: string = 'Products'): ItemListSchema {
+export function generateItemListSchema(products: ListItem[], listName: string = 'Products'): ItemListSchema {
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
