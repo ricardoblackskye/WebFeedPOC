@@ -8,6 +8,7 @@ import SectionLink from './components/SectionLink'
 import { useWixProducts } from './hooks/useWixProducts'
 import { useWixCart } from './hooks/useWixCart'
 import { useWixHeaderContent } from './hooks/useWixHeaderContent'
+import { filterPromotedProducts } from './utils/promotedProducts'
 import { generateOrganizationSchema, generateWebSiteSchema, SITE_NAME } from './utils/structuredData'
 import './App.css'
 
@@ -67,6 +68,10 @@ function App({ initialProducts }) {
     return counts
   }, [products])
 
+  // Promoted products for the Curated Antiques homepage carousel (#425)
+  const promotedProducts = useMemo(() => filterPromotedProducts(products), [products])
+  const hasPromotedProducts = promotedProducts.length > 0
+
   const orgSchema = generateOrganizationSchema()
   const webSiteSchema = generateWebSiteSchema()
 
@@ -114,7 +119,9 @@ function App({ initialProducts }) {
             aria-label="Shop navigation"
           >
             <SectionLink id="products">Shop collection</SectionLink>
-            <SectionLink id="curated-antiques">Curated antiques</SectionLink>
+            {hasPromotedProducts && (
+              <SectionLink id="curated-antiques">Curated antiques</SectionLink>
+            )}
             <SectionLink id="textile-archive">Textiles</SectionLink>
           </nav>
 
@@ -159,6 +166,7 @@ function App({ initialProducts }) {
 
       {isHome && (
         <HomeLanding
+          curatedItems={promotedProducts}
           headerContent={headerContent}
           headerLoading={headerLoading}
         />
