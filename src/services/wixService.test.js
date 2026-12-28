@@ -38,6 +38,7 @@ describe('wixService', () => {
           { _id: 'col1', name: 'Furniture' },
           { _id: 'col2', name: 'Art' },
           { _id: 'antiques', name: 'Antiques' },
+          { _id: 'promo', name: 'Promotions' },
         ]
       })
     })
@@ -92,6 +93,7 @@ describe('wixService', () => {
         image: 'https://example.com/image.jpg',
         images: ['https://example.com/image1.jpg', 'https://example.com/image2.jpg'],
         category: 'Antiques',
+        categories: ['Antiques'],
         collections: ['antiques'],
         sku: 'SKU-001',
         stock: {
@@ -198,6 +200,31 @@ describe('wixService', () => {
       expect(products[0].images).toEqual([])
       expect(products[1].images).toEqual([])
     })
+
+    it('resolves all collection names into categories for multi-collection products (#425)', async () => {
+      mockFind.mockResolvedValueOnce({
+        items: [
+          {
+            _id: 'promo-1',
+            name: 'Walnut Cabinet',
+            description: '',
+            price: { price: 950 },
+            media: null,
+            productType: 'Furniture',
+            collectionIds: ['col1', 'promo', 'unknown-id'],
+            sku: null,
+            stock: { trackInventory: false, quantity: 0, inStock: true },
+          },
+        ],
+        hasNext: () => false,
+      })
+
+      const products = await fetchWixProducts()
+
+      expect(products).toHaveLength(1)
+      expect(products[0].category).toBe('Furniture')
+      expect(products[0].categories).toEqual(['Furniture', 'Promotions'])
+    })
   })
 
   describe('fetchWixProduct', () => {
@@ -232,6 +259,7 @@ describe('wixService', () => {
         image: 'https://example.com/image.jpg',
         images: ['https://example.com/image1.jpg'],
         category: 'Furniture',
+        categories: ['Furniture'],
         collections: [],
         sku: 'SKU-001',
         stock: {

@@ -18,6 +18,14 @@ function createWixClient() {
   })
 }
 
+function resolveCategories(collectionIds, collectionMap, fallbackCategory) {
+  const mapped = (collectionIds || [])
+    .map(id => collectionMap[id])
+    .filter(Boolean)
+  const unique = [...new Set(mapped)]
+  return unique.length > 0 ? unique : [fallbackCategory]
+}
+
 /**
  * Fetches all products from Wix.com using the headless SDK.
  * Paginates through all results since the SDK defaults to 50 per page.
@@ -66,6 +74,7 @@ export async function fetchWixProducts() {
         image: product.media?.mainMedia?.image?.url || null,
         images: product.media?.items?.map(item => item.image?.url).filter(Boolean) || [],
         category: category,
+        categories: resolveCategories(product.collectionIds, collectionMap, category),
         collections: product.collectionIds || [],
         sku: product.sku || null,
         // Inventory data
@@ -118,6 +127,7 @@ export async function fetchWixProduct(productId) {
       image: product.media?.mainMedia?.image?.url || null,
       images: product.media?.items?.map(item => item.image?.url).filter(Boolean) || [],
       category: category,
+      categories: resolveCategories(product.collectionIds, collectionMap, category),
       collections: product.collectionIds || [],
       sku: product.sku || null,
       // Inventory data

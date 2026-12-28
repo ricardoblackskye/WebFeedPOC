@@ -388,8 +388,31 @@ describe('Footer navigation', () => {
   })
 })
 describe('#420 blue header bar and home landing', () => {
+  const promotedFixture = [
+    {
+      id: 'promo-chandelier',
+      name: 'Gothic Griffin Chandelier',
+      slug: 'gothic-griffin-chandelier',
+      description: 'Antique chandelier',
+      price: 1200,
+      image: '/images/mock/curated-candlesticks.svg',
+      category: 'Lighting',
+      categories: ['Lighting', 'Promotions'],
+    },
+    {
+      id: 'regular-bowl',
+      name: 'Regular Oak Bowl',
+      slug: 'regular-oak-bowl',
+      description: 'Carved oak bowl',
+      price: 250,
+      image: '/images/mock/curated-wooden-bowl.svg',
+      category: 'Furniture',
+      categories: ['Furniture'],
+    },
+  ]
+
   it('renders the shop links left, the gold wordmark centred, and story links + basket right', () => {
-    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({ products: [], loading: false, error: null })
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({ products: promotedFixture, loading: false, error: null })
 
     renderApp()
 
@@ -424,8 +447,8 @@ describe('#420 blue header bar and home landing', () => {
     expect(scrollSpy).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
   })
 
-  it('renders the hero, the archive band and the mocked curated antiques row on the home route', () => {
-    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({ products: [], loading: false, error: null })
+  it('renders the hero, the archive band and only Promotions products in the curated antiques row (#420/#425)', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({ products: promotedFixture, loading: false, error: null })
 
     renderApp()
 
@@ -437,8 +460,28 @@ describe('#420 blue header bar and home landing', () => {
     expect(screen.getByText(/02 · The Textile Archive/i)).toBeDefined()
     expect(screen.getByText(/03 · Earthenware & Clay/i)).toBeDefined()
     expect(screen.getByRole('heading', { name: /Curated Antiques/i })).toBeDefined()
-    expect(screen.getByText('19th Century Stoneware Pitcher')).toBeDefined()
-    expect(screen.getByText('Handwoven Linen Throw')).toBeDefined()
+
+    const curatedSection = document.getElementById('curated-antiques')
+    expect(curatedSection).not.toBeNull()
+    const curatedLinks = curatedSection.querySelectorAll('.curated-card-link')
+    expect(curatedLinks.length).toBe(1)
+    expect(curatedLinks[0].getAttribute('href')).toBe('/products/gothic-griffin-chandelier')
+    expect(curatedLinks[0].textContent).toContain('Gothic Griffin Chandelier')
+  })
+
+  it('hides both the curated antiques section and header jump link when no products belong to Promotions (#425)', () => {
+    vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [promotedFixture[1]],
+      loading: false,
+      error: null,
+    })
+
+    renderApp()
+
+    expect(document.getElementById('curated-antiques')).toBeNull()
+    expect(document.querySelector('.app-nav-left a[href="/#curated-antiques"]')).toBeNull()
+    expect(document.querySelector('.app-nav-left a[href="/#products"]')).not.toBeNull()
+    expect(document.querySelector('.app-nav-left a[href="/#textile-archive"]')).not.toBeNull()
   })
 
   it('wires Wix HeaderJewelBox content from useWixHeaderContent into HomeLanding on the home route (#426)', () => {

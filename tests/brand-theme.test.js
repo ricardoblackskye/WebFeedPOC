@@ -324,3 +324,16 @@ describe('Wix HeaderJewelBox top-tile wiring (#426)', () => {
     expect(mediaImgBlock).toMatch(/aspect-ratio:\s*1\s*\/\s*1/)
   })
 })
+
+describe('Promoted products carousel wiring (#425)', () => {
+  const landingCss = read('src/components/HomeLanding.css')
+  const appJsx = read('src/App.jsx')
+
+  it('wires filterPromotedProducts in App.jsx and styles curated card links and hover overlays', () => {
+    expect(appJsx).toContain('filterPromotedProducts')
+    expect(landingCss).toMatch(/\.curated-card-link\s*\{/)
+    expect(landingCss).toMatch(/\.curated-thumb-wrap\s*\{/)
+    expect(landingCss).toMatch(/\.curated-thumb-overlay\s*\{/)
+    expect(landingCss).toMatch(/\.curated-card-link:hover \.curated-thumb-overlay/)
+  })
+})

@@ -40,10 +40,10 @@ describe('#420 HomeLanding', () => {
     expect(frame.querySelector('.curated-section')).toBeNull()
   })
 
-  it('renders the curated antiques heading and the mocked store items by default', () => {
+  it('renders the curated antiques heading and items when curatedItems are provided', () => {
     render(
       <RouterWrapper>
-        <HomeLanding />
+        <HomeLanding curatedItems={CURATED_ANTIQUES_MOCK} />
       </RouterWrapper>
     )
 
@@ -102,7 +102,7 @@ describe('#423 Curated Antiques arrow carousel', () => {
   it('renders flanking left and right arrow buttons and disables both when all items fit', () => {
     render(
       <RouterWrapper>
-        <HomeLanding />
+        <HomeLanding curatedItems={CURATED_ANTIQUES_MOCK} />
       </RouterWrapper>
     )
 
@@ -120,7 +120,7 @@ describe('#423 Curated Antiques arrow carousel', () => {
   it('scrolls the track smoothly via arrow buttons and updates disabled states at boundaries', () => {
     render(
       <RouterWrapper>
-        <HomeLanding />
+        <HomeLanding curatedItems={CURATED_ANTIQUES_MOCK} />
       </RouterWrapper>
     )
 
@@ -238,5 +238,60 @@ describe('#426 HomeLanding Wix HeaderJewelBox content', () => {
     expect(screen.getByText('01 - The Textile Archive')).toBeDefined()
     expect(screen.getByText('02 - Earthenware & Clay')).toBeDefined()
     expect(document.querySelector('.archive-tile-caption')).toBeNull()
+  })
+})
+
+describe('#425 Promoted products section visibility and product detail links', () => {
+  it('omits the curated antiques section completely when curatedItems is empty or omitted', () => {
+    const { rerender } = render(
+      <RouterWrapper>
+        <HomeLanding />
+      </RouterWrapper>
+    )
+    expect(document.getElementById('curated-antiques')).toBeNull()
+    expect(document.querySelector('.curated-section')).toBeNull()
+
+    rerender(
+      <RouterWrapper>
+        <HomeLanding curatedItems={[]} />
+      </RouterWrapper>
+    )
+    expect(document.getElementById('curated-antiques')).toBeNull()
+  })
+
+  it('links each promoted product card to /products/:slug with a thumbnail hover overlay cue', () => {
+    const promoted = [
+      {
+        id: 'promo-1',
+        name: 'Gothic Griffin Chandelier',
+        slug: 'gothic-griffin-chandelier',
+        image: 'https://www.lecrinmaison.co.uk/media/chandelier.webp',
+      },
+      {
+        id: 'promo-2',
+        name: 'Unphotographed Urn',
+        slug: 'unphotographed-urn',
+        image: null,
+      },
+    ]
+
+    render(
+      <RouterWrapper>
+        <HomeLanding curatedItems={promoted} />
+      </RouterWrapper>
+    )
+
+    const links = document.querySelectorAll('.curated-card-link')
+    expect(links.length).toBe(2)
+    expect(links[0].getAttribute('href')).toBe('/products/gothic-griffin-chandelier')
+    expect(links[0].querySelector('.curated-thumb-wrap img.curated-thumb')?.getAttribute('src')).toBe(
+      'https://www.lecrinmaison.co.uk/media/chandelier.webp'
+    )
+    expect(links[0].querySelector('.curated-thumb-overlay')?.textContent).toBe('View')
+
+    expect(links[1].getAttribute('href')).toBe('/products/unphotographed-urn')
+    expect(links[1].querySelector('img.curated-thumb')).toBeNull()
+    expect(links[1].querySelector('.curated-thumb-placeholder')).not.toBeNull()
+    expect(links[1].querySelector('.curated-thumb-overlay')?.textContent).toBe('View')
   })
 })

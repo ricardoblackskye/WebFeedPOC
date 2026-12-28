@@ -1,21 +1,25 @@
 import { useRef, useState, useEffect, useCallback } from 'react'
+import { Link } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import SectionLink from './SectionLink'
-import { CURATED_ANTIQUES_MOCK } from '../data/curatedAntiques'
 import { DEFAULT_HEADER_JEWEL_BOX } from '../data/headerJewelBox'
+import { generateSlug } from '../utils/helpers'
 import './HomeLanding.css'
 
 /**
- * The home page's editorial top (#420 / #423 / #426):
+ * The home page's editorial top (#420 / #423 / #425 / #426):
  * the Living Archive hero, the curator's-note band with its two archive tiles
  * (wired to Wix `HeaderJewelBox` via `headerContent` / `headerLoading`),
- * and the Curated Antiques recent-acquisitions arrow carousel.
+ * and the Curated Antiques recent-acquisitions arrow carousel (wired to
+ * `'Promotions'` products via `curatedItems`, hidden when empty).
  */
 function HomeLanding({
-  curatedItems = CURATED_ANTIQUES_MOCK,
+  curatedItems = [],
   headerContent = DEFAULT_HEADER_JEWEL_BOX,
   headerLoading = false,
 }) {
+  const safeCuratedItems = Array.isArray(curatedItems) ? curatedItems : []
+  const hasCuratedItems = safeCuratedItems.length > 0
   const content = headerContent || DEFAULT_HEADER_JEWEL_BOX
   const captionLines = typeof content.tile1Caption === 'string' && content.tile1Caption.trim().length > 0
     ? content.tile1Caption.split('\n')
@@ -168,54 +172,76 @@ function HomeLanding({
 
       </div>
 
-      <section
-        className="curated-section"
-        id="curated-antiques"
-        aria-labelledby="curated-heading"
-      >
-        <h2 id="curated-heading" className="curated-heading">
-          Curated Antiques <span aria-hidden="true">&middot;</span> Recent Acquisitions
-        </h2>
-        <div className="curated-carousel">
-          <button
-            type="button"
-            className="curated-arrow curated-arrow-prev"
-            aria-label="Scroll curated antiques left"
-            onClick={() => scrollTrack(-1)}
-            disabled={!canScrollLeft}
-          >
-            <span aria-hidden="true">&#8592;</span>
-          </button>
-          <ul
-            className="curated-track"
-            ref={trackRef}
-            onScroll={updateScrollState}
-          >
-            {curatedItems.map((item) => (
-              <li key={item.id} className="curated-card">
-                <img
-                  className="curated-thumb"
-                  src={item.image}
-                  alt=""
-                  width="64"
-                  height="64"
-                  aria-hidden="true"
-                />
-                <span className="curated-name">{item.name}</span>
-              </li>
-            ))}
-          </ul>
-          <button
-            type="button"
-            className="curated-arrow curated-arrow-next"
-            aria-label="Scroll curated antiques right"
-            onClick={() => scrollTrack(1)}
-            disabled={!canScrollRight}
-          >
-            <span aria-hidden="true">&#8594;</span>
-          </button>
-        </div>
-      </section>
+      {hasCuratedItems && (
+        <section
+          className="curated-section"
+          id="curated-antiques"
+          aria-labelledby="curated-heading"
+        >
+          <h2 id="curated-heading" className="curated-heading">
+            Curated Antiques <span aria-hidden="true">&middot;</span> Recent Acquisitions
+          </h2>
+          <div className="curated-carousel">
+            <button
+              type="button"
+              className="curated-arrow curated-arrow-prev"
+              aria-label="Scroll curated antiques left"
+              onClick={() => scrollTrack(-1)}
+              disabled={!canScrollLeft}
+            >
+              <span aria-hidden="true">&#8592;</span>
+            </button>
+            <ul
+              className="curated-track"
+              ref={trackRef}
+              onScroll={updateScrollState}
+            >
+              {safeCuratedItems.map((item) => {
+                const slug = item.slug || generateSlug(item.name) || item.id
+                return (
+                  <li key={item.id} className="curated-card">
+                    <Link
+                      to={`/products/${slug}`}
+                      className="curated-card-link"
+                    >
+                      <span className="curated-thumb-wrap">
+                        {item.image ? (
+                          <img
+                            className="curated-thumb"
+                            src={item.image}
+                            alt=""
+                            width="64"
+                            height="64"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <span
+                            className="curated-thumb curated-thumb-placeholder"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className="curated-thumb-overlay" aria-hidden="true">
+                          View
+                        </span>
+                      </span>
+                      <span className="curated-name">{item.name}</span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+            <button
+              type="button"
+              className="curated-arrow curated-arrow-next"
+              aria-label="Scroll curated antiques right"
+              onClick={() => scrollTrack(1)}
+              disabled={!canScrollRight}
+            >
+              <span aria-hidden="true">&#8594;</span>
+            </button>
+          </div>
+        </section>
+      )}
     </>
   )
 }
@@ -225,7 +251,8 @@ HomeLanding.propTypes = {
     PropTypes.shape({
       id: PropTypes.string.isRequired,
       name: PropTypes.string.isRequired,
-      image: PropTypes.string.isRequired,
+      slug: PropTypes.string,
+      image: PropTypes.string,
     })
   ),
   headerContent: PropTypes.shape({
