@@ -114,6 +114,12 @@ describe('submitContactForm', () => {
     await expect(submitContactForm(VALID_FORM)).rejects.toThrow(/unable to send your message right now/i)
   })
 
+  it('hides network failures behind the generic message', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+
+    await expect(submitContactForm(VALID_FORM)).rejects.toThrow(/unable to send your message right now/i)
+  })
+
   it('rejects an invalid payload without calling the endpoint', async () => {
     await expect(
       submitContactForm({
