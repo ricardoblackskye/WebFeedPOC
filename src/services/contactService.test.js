@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { validateContactForm, submitContactForm } from './contactService'
 
 const VALID_FORM = {
@@ -60,13 +60,61 @@ describe('validateContactForm', () => {
 })
 
 describe('submitContactForm', () => {
-  it('resolves with confirmation metadata for a valid payload', async () => {
-    const result = await submitContactForm(VALID_FORM)
-    expect(result.ok).toBe(true)
-    expect(typeof result.submittedAt).toBe('string')
+  let fetchMock
+
+  beforeEach(() => {
+    fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
   })
 
-  it('rejects an invalid payload', async () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('posts the six fields to /api/wix-contact and resolves the confirmation metadata', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ ok: true, submittedAt: '2026-12-28T12:00:00.000Z' })
+    })
+
+    const result = await submitContactForm(VALID_FORM)
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('/api/wix-contact')
+    expect(init.method).toBe('POST')
+    expect(init.headers).toEqual({ 'content-type': 'application/json' })
+    expect(JSON.parse(init.body)).toEqual(VALID_FORM)
+    expect(result).toEqual({ ok: true, submittedAt: '2026-12-28T12:00:00.000Z' })
+  })
+
+  it('throws the error message the endpoint returns', async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 422,
+      json: async () => ({
+        error: 'Please check the highlighted fields.',
+        fieldErrors: { phone: 'Please check this field.' }
+      })
+    })
+
+    await expect(submitContactForm(VALID_FORM)).rejects.toThrow('Please check the highlighted fields.')
+  })
+
+  it('falls back to a generic message when the response is not JSON', async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 502,
+      json: async () => {
+        throw new SyntaxError('Unexpected token <')
+      }
+    })
+
+    await expect(submitContactForm(VALID_FORM)).rejects.toThrow(/unable to send your message right now/i)
+  })
+
+  it('rejects an invalid payload without calling the endpoint', async () => {
     await expect(
       submitContactForm({
         firstName: '',
@@ -77,5 +125,6 @@ describe('submitContactForm', () => {
         message: ''
       })
     ).rejects.toThrow(/invalid contact form/i)
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 })
