@@ -5,6 +5,7 @@ import {
   fetchAboutLEcrinMaison,
   fetchFooterPages,
   fetchHeaderJewelBox,
+  fetchJournalPosts,
 } from '../services/wixContentService'
 
 // Mock the @wix/sdk and @wix/data modules
@@ -162,6 +163,38 @@ describe('wixContentService', () => {
 
       expect(fakeClient.items.query).toHaveBeenCalledWith('AboutLEcrinMaison')
       expect(result).toEqual(companyMock)
+    })
+  })
+
+  describe('fetchJournalPosts', () => {
+    it('queries Blog/Posts and paginates through all pages (#432)', async () => {
+      const page2 = {
+        items: [{ _id: 'post-2', title: 'Second Post' }],
+        hasNext: () => false,
+      }
+      const page1 = {
+        items: [{ _id: 'post-1', title: 'First Post' }],
+        hasNext: () => true,
+        next: vi.fn().mockResolvedValue(page2),
+      }
+      const limitMock = vi.fn().mockReturnValue({ find: vi.fn().mockResolvedValue(page1) })
+      const fakeClient = {
+        items: {
+          query: vi.fn().mockReturnValue({
+            limit: limitMock,
+            find: vi.fn().mockResolvedValue(page1),
+          }),
+        },
+      }
+      createClient.mockReturnValue(fakeClient)
+
+      const result = await fetchJournalPosts()
+
+      expect(fakeClient.items.query).toHaveBeenCalledWith('Blog/Posts')
+      expect(result).toEqual([
+        { _id: 'post-1', title: 'First Post' },
+        { _id: 'post-2', title: 'Second Post' },
+      ])
     })
   })
 })
