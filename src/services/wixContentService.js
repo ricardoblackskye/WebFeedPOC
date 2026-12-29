@@ -76,3 +76,57 @@ export async function fetchHeaderJewelBox() {
 export async function fetchAboutLEcrinMaison() {
   return fetchCollection('AboutLEcrinMaison')
 }
+
+/**
+ * Fetches all published journal posts from the Wix Blog/Posts collection (#432),
+ * paginating through all result pages.
+ */
+export async function fetchJournalPosts() {
+  const client = createContentClient()
+
+  try {
+    // Keep page size <= 50: Wix Blog/Posts omits richContent when limit(100) is requested.
+    let result = await client.items
+      .query('Blog/Posts')
+      .limit(50)
+      .find()
+
+    const allItems = [...(result.items || [])]
+
+    while (typeof result.hasNext === 'function' && result.hasNext()) {
+      result = await result.next()
+      allItems.push(...(result.items || []))
+    }
+
+    return allItems
+  } catch (error) {
+    console.error('Failed to fetch CMS collection "Blog/Posts":', error)
+    throw error
+  }
+}
+
+/**
+ * Fetches all blog categories from the Wix Blog/Categories collection (#432).
+ */
+export async function fetchJournalCategories() {
+  const client = createContentClient()
+
+  try {
+    let result = await client.items
+      .query('Blog/Categories')
+      .limit(50)
+      .find()
+
+    const allItems = [...(result.items || [])]
+
+    while (typeof result.hasNext === 'function' && result.hasNext()) {
+      result = await result.next()
+      allItems.push(...(result.items || []))
+    }
+
+    return allItems
+  } catch (error) {
+    console.error('Failed to fetch CMS collection "Blog/Categories":', error)
+    throw error
+  }
+}

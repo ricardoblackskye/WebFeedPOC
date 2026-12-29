@@ -8,6 +8,8 @@ import HomePage from './pages/HomePage.jsx'
 import ProductPageWrapper from './pages/ProductPageWrapper.jsx'
 import CategoryPage from './pages/CategoryPage.jsx'
 import ArchitecturePage from './pages/ArchitecturePage.jsx'
+import JournalPage from './pages/JournalPage.jsx'
+import JournalDetailPage from './pages/JournalDetailPage.jsx'
 import FooterContentPage, { FOOTER_CMS_ROUTES } from './pages/FooterContentPage.jsx'
 import ContactPage from './pages/ContactPage.jsx'
 
@@ -38,6 +40,8 @@ export function render(url, data = {}) {
             <Route index element={<HomePage />} />
             <Route path="products/:slug" element={<ProductPageWrapper />} />
             <Route path="category/:categoryName" element={<CategoryPage />} />
+            <Route path="journal" element={<JournalPage />} />
+            <Route path="journal/:slug" element={<JournalDetailPage />} />
             <Route path="architecture" element={<ArchitecturePage />} />
             {FOOTER_CMS_ROUTES.map(({ path, pageTitle, canonicalPath, fallbackDescription }) => (
               <Route
