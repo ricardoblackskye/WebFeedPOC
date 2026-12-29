@@ -190,7 +190,7 @@ function JournalPage() {
 
           {visiblePrevious.length === 0 ? (
             <div className="journal-filter-empty">
-              <p>No previous journals in &ldquo;{activeCategoryLabel}&rdquo;.</p>
+              <p className="journal-filter-empty-text">No previous journals in &ldquo;{activeCategoryLabel}&rdquo;.</p>
               <button
                 type="button"
                 className="journal-clear-filter"

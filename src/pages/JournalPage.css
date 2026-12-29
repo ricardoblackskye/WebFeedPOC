@@ -21,26 +21,6 @@
   vertical-align: middle;
 }
 
-/* Breadcrumb on detail page */
-.journal-breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
-  font-size: 0.9rem;
-  color: var(--color-text-muted);
-}
-
-.journal-breadcrumb a {
-  color: var(--color-accent-link);
-  text-decoration: none;
-}
-
-.journal-breadcrumb a:hover {
-  text-decoration: underline;
-}
-
 /* Loading skeleton */
 .journal-loading {
   display: flex;
@@ -205,6 +185,26 @@
   text-decoration: underline;
 }
 
+/* Breadcrumb on detail page */
+.journal-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.journal-breadcrumb a {
+  color: var(--color-accent-link);
+  text-decoration: none;
+}
+
+.journal-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
 .wix-rich-figure {
   margin: 1.5rem auto;
   max-width: 100%;
@@ -353,7 +353,7 @@
   gap: 0.75rem;
 }
 
-.journal-filter-empty p {
+.journal-filter-empty-text {
   margin: 0;
 }
 
@@ -400,8 +400,8 @@
   text-decoration: none;
 }
 
-.journal-table-row:hover .journal-row-link,
-.journal-row-link:hover {
+.journal-row-link:hover,
+.journal-table-row:hover .journal-row-link {
   color: var(--color-tile-accent);
   text-decoration: underline;
 }
