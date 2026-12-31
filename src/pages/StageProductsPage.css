@@ -264,6 +264,28 @@
   object-fit: contain;
 }
 
+.stage-image-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.stage-image-trigger:hover {
+  background: transparent;
+  border-color: transparent;
+  opacity: 0.94;
+}
+
+.stage-zoom-hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-tile-muted);
+  text-align: center;
+}
+
 .stage-actions {
   display: flex;
   flex-wrap: wrap;

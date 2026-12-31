@@ -203,6 +203,27 @@ describe('StageProductsPage (#436)', () => {
       'data:image/png;base64,c3RhZ2VkLWltYWdl'
     )
 
+    // Clicking the staged result opens full-size ImageModal with Original/Staged navigation
+    fireEvent.click(screen.getByRole('button', { name: /view staged room result full size/i }))
+    const dialog = screen.getByRole('dialog')
+    expect(dialog.querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,c3RhZ2VkLWltYWdl')
+
+    // Previous button inside modal switches to the Original room image
+    fireEvent.click(screen.getByRole('button', { name: /previous image/i }))
+    expect(dialog.querySelector('img')?.getAttribute('src')).toBe('data:image/jpeg;base64,cm9vbS1pbWFnZQ==')
+
+    // Escape closes the modal
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    // Clicking the uploaded room preview opens full-size ImageModal for the preview
+    fireEvent.click(screen.getByRole('button', { name: /view uploaded room preview full size/i }))
+    expect(screen.getByRole('dialog').querySelector('img')?.getAttribute('src')).toBe(
+      'data:image/jpeg;base64,cm9vbS1pbWFnZQ=='
+    )
+    fireEvent.click(screen.getByRole('button', { name: /^close$/i }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+
     // Download link points to staged image
     const downloadLink = screen.getByRole('link', { name: /download staged room/i })
     expect(downloadLink.getAttribute('href')).toBe('data:image/png;base64,c3RhZ2VkLWltYWdl')

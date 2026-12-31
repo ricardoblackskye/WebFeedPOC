@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
+import ImageModal from '../components/ImageModal'
 import { useSavedProducts } from '../hooks/useSavedProducts'
 import {
   MAX_STAGED_PRODUCTS,
@@ -45,6 +46,7 @@ function StageProductsPage () {
   const [stageError, setStageError] = useState(null)
   const [stagedResult, setStagedResult] = useState(null)
   const [viewMode, setViewMode] = useState('staged')
+  const [modalState, setModalState] = useState(null)
 
   const fileInputRef = useRef(null)
 
@@ -167,6 +169,43 @@ function StageProductsPage () {
     } finally {
       setStaging(false)
     }
+  }
+
+  useEffect(() => {
+    if (!modalState) return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setModalState(null)
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [modalState])
+
+  const openPreviewModal = () => {
+    if (!roomImage) return
+    setModalState({
+      images: [roomImage.previewUrl],
+      currentIndex: 0,
+      label: 'Uploaded room preview'
+    })
+  }
+
+  const openResultModal = () => {
+    if (!stagedResult) return
+    if (roomImage) {
+      setModalState({
+        images: [roomImage.previewUrl, stagedResult.dataUrl],
+        currentIndex: viewMode === 'original' ? 0 : 1,
+        label: viewMode === 'original' ? 'Original room photo' : 'Staged room result'
+      })
+      return
+    }
+    setModalState({
+      images: [stagedResult.dataUrl],
+      currentIndex: 0,
+      label: 'Staged room result'
+    })
   }
 
   const canGenerate = Boolean(roomImage) && selectedProducts.length > 0 && !staging && !quotaReached
@@ -308,12 +347,20 @@ function StageProductsPage () {
         <section className="stage-card stage-preview-section" aria-labelledby="stage-preview-title">
           <h3 id="stage-preview-title" className="stage-card-title">Room Preview</h3>
           <div className="stage-image-frame">
-            <img
-              src={roomImage.previewUrl}
-              alt="Uploaded room preview"
-              className="stage-preview-image"
-            />
+            <button
+              type="button"
+              className="stage-image-trigger"
+              aria-label="View uploaded room preview full size"
+              onClick={openPreviewModal}
+            >
+              <img
+                src={roomImage.previewUrl}
+                alt="Uploaded room preview"
+                className="stage-preview-image"
+              />
+            </button>
           </div>
+          <p className="stage-zoom-hint">Click image to view full size</p>
 
           <div className="stage-actions">
             <button
@@ -365,19 +412,34 @@ function StageProductsPage () {
 
           <div className="stage-image-frame">
             {viewMode === 'original' && roomImage ? (
-              <img
-                src={roomImage.previewUrl}
-                alt="Original room photo"
-                className="stage-result-image"
-              />
+              <button
+                type="button"
+                className="stage-image-trigger"
+                aria-label="View original room photo full size"
+                onClick={openResultModal}
+              >
+                <img
+                  src={roomImage.previewUrl}
+                  alt="Original room photo"
+                  className="stage-result-image"
+                />
+              </button>
             ) : (
-              <img
-                src={stagedResult.dataUrl}
-                alt="Staged room result"
-                className="stage-result-image"
-              />
+              <button
+                type="button"
+                className="stage-image-trigger"
+                aria-label="View staged room result full size"
+                onClick={openResultModal}
+              >
+                <img
+                  src={stagedResult.dataUrl}
+                  alt="Staged room result"
+                  className="stage-result-image"
+                />
+              </button>
             )}
           </div>
+          <p className="stage-zoom-hint">Click image to view full size</p>
 
           <div className="stage-result-footer">
             <a
@@ -389,6 +451,23 @@ function StageProductsPage () {
             </a>
           </div>
         </section>
+      )}
+
+      {modalState && (
+        <ImageModal
+          images={modalState.images}
+          currentIndex={modalState.currentIndex}
+          productName={modalState.label}
+          onClose={() => setModalState(null)}
+          onNavigate={(nextIndex) =>
+            setModalState((prev) => {
+              if (!prev) return null
+              const nextLabel = prev.images.length > 1
+                ? (nextIndex === 0 ? 'Original room photo' : 'Staged room result')
+                : prev.label
+              return { ...prev, currentIndex: nextIndex, label: nextLabel }
+            })}
+        />
       )}
     </div>
   )
