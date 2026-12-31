@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { render, screen, fireEvent } from '@testing-library/react'
@@ -30,13 +30,16 @@ const mockProduct = {
   stock: { trackInventory: false },
 }
 
-const renderProductPage = (product = mockProduct) => {
+const renderProductPage = (product = mockProduct, extraProps = {}) => {
   const products = [product]
   return render(
     <HelmetProvider>
       <MemoryRouter initialEntries={[`/products/${product.slug}`]}>
         <Routes>
-          <Route path="products/:slug" element={<ProductPage products={products} onAddToCart={() => {}} />} />
+          <Route
+            path="products/:slug"
+            element={<ProductPage products={products} onAddToCart={() => {}} {...extraProps} />}
+          />
         </Routes>
       </MemoryRouter>
     </HelmetProvider>
@@ -100,5 +103,41 @@ describe('ProductPage Image Modal', () => {
     expect(trigger.classList.contains('product-image-trigger')).toBe(true)
     const css = readProductPageCss()
     expect(css).toMatch(/\.product-image-trigger\s*\{[^}]*cursor:\s*zoom-in/)
+  })
+})
+
+describe('ProductPage Save item button', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  it('toggles Save item button between unsaved and Saved using fallback storage', () => {
+    renderProductPage()
+
+    const saveButton = screen.getByRole('button', { name: 'Save item' })
+    expect(saveButton.getAttribute('aria-pressed')).toBe('false')
+
+    fireEvent.click(saveButton)
+    expect(saveButton.textContent).toBe('Saved')
+    expect(saveButton.getAttribute('aria-pressed')).toBe('true')
+
+    fireEvent.click(saveButton)
+    expect(saveButton.textContent).toBe('Save item')
+    expect(saveButton.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('uses isSaved and onToggleSave props when provided', () => {
+    const onToggleSave = vi.fn()
+    renderProductPage(mockProduct, {
+      isSaved: (id) => id === mockProduct.id,
+      onToggleSave,
+    })
+
+    const saveButton = screen.getByRole('button', { name: 'Saved' })
+    expect(saveButton.getAttribute('aria-pressed')).toBe('true')
+
+    fireEvent.click(saveButton)
+    expect(onToggleSave).toHaveBeenCalledWith(mockProduct)
+    expect(onToggleSave).toHaveBeenCalledTimes(1)
   })
 })

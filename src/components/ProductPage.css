@@ -168,11 +168,18 @@
   color: var(--color-text);
 }
 
+.product-page-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  align-items: stretch;
+}
+
 .product-page-add-to-cart {
+  flex: 1 1 auto;
   display: block;
   width: 100%;
   padding: 1rem 2rem;
-  margin-top: 2rem;
   font-size: 1rem;
   font-weight: 700;
   background: var(--color-gold);
@@ -184,6 +191,35 @@
   font-family: var(--font-secondary);
   text-transform: uppercase;
   letter-spacing: 1px;
+}
+
+.product-page-save-btn {
+  flex: 0 0 auto;
+  padding: 1rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  background: var(--color-surface);
+  color: var(--color-tile-heading);
+  border: 2px solid var(--color-tile-border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s, border-color 0.3s, color 0.3s, transform 0.3s;
+  font-family: var(--font-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.75px;
+}
+
+.product-page-save-btn:hover {
+  border-color: var(--color-gold);
+  background: var(--color-linen);
+  color: var(--color-tile-heading);
+  transform: translateY(-2px);
+}
+
+.product-page-save-btn.saved {
+  border-color: var(--color-forest-slate);
+  background: var(--color-forest-slate);
+  color: var(--color-linen);
 }
 
 .product-page-add-to-cart:hover {
@@ -391,6 +427,10 @@
 @media (width <= 479px) {
   .product-page {
     padding: 0.75rem 1rem 2rem;
+  }
+
+  .product-page-actions {
+    flex-direction: column;
   }
 
   .product-page-thumb {

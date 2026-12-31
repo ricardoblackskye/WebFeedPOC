@@ -4,6 +4,7 @@ import { useParams, Link } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { stripHtml } from '../utils/helpers'
 import { generateProductSchema, generateBreadcrumbSchema, SITE_NAME } from '../utils/structuredData'
+import { useSavedProducts } from '../hooks/useSavedProducts'
 import StockIndicator from './StockIndicator'
 import ImageModal from './ImageModal'
 import './ProductPage.css'
@@ -21,11 +22,12 @@ function getAvailabilitySchema(stock) {
   return 'https://schema.org/InStock'
 }
 
-function ProductPage({ products, onAddToCart }) {
+function ProductPage({ products, onAddToCart, isSaved, onToggleSave }) {
   const { slug } = useParams()
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
   const [addedToCart, setAddedToCart] = useState(false)
   const [modalIndex, setModalIndex] = useState(null)
+  const fallbackSaved = useSavedProducts()
 
   const product = products.find(p => p.slug === slug)
 
@@ -69,6 +71,23 @@ function ProductPage({ products, onAddToCart }) {
     onAddToCart(product)
     setAddedToCart(true)
     setTimeout(() => setAddedToCart(false), 2000)
+  }
+
+  let saved
+  if (typeof isSaved === 'function') {
+    saved = Boolean(isSaved(product.id))
+  } else if (typeof isSaved === 'boolean') {
+    saved = isSaved
+  } else {
+    saved = fallbackSaved.isSaved(product.id)
+  }
+
+  const handleToggleSave = () => {
+    if (typeof onToggleSave === 'function') {
+      onToggleSave(product)
+    } else {
+      fallbackSaved.toggleSaved(product)
+    }
   }
 
   const handleImageClick = (index) => {
@@ -215,13 +234,23 @@ function ProductPage({ products, onAddToCart }) {
             </div>
           )}
 
-          <button
-            className={`product-page-add-to-cart ${addedToCart ? 'added' : ''} ${isOutOfStock ? 'disabled' : ''}`}
-            onClick={handleAddToCart}
-            disabled={isOutOfStock}
-          >
-            {cartButtonLabel}
-          </button>
+          <div className="product-page-actions">
+            <button
+              className={`product-page-add-to-cart ${addedToCart ? 'added' : ''} ${isOutOfStock ? 'disabled' : ''}`}
+              onClick={handleAddToCart}
+              disabled={isOutOfStock}
+            >
+              {cartButtonLabel}
+            </button>
+            <button
+              type="button"
+              className={`product-page-save-btn${saved ? ' saved' : ''}`}
+              aria-pressed={saved}
+              onClick={handleToggleSave}
+            >
+              {saved ? 'Saved' : 'Save item'}
+            </button>
+          </div>
 
           <Link to="/" className="product-page-back">← Continue Shopping</Link>
         </div>
@@ -262,6 +291,8 @@ ProductPage.propTypes = {
     material: PropTypes.string,
   })).isRequired,
   onAddToCart: PropTypes.func.isRequired,
+  isSaved: PropTypes.oneOfType([PropTypes.bool, PropTypes.func]),
+  onToggleSave: PropTypes.func,
 }
 
 export default ProductPage

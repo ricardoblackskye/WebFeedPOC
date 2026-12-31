@@ -11,7 +11,16 @@ import { generateItemListSchema } from '../utils/structuredData'
 const PRODUCTS_PER_PAGE = 12
 
 function HomePage() {
-  const { products, loading, error, categories, productCounts, addToCart } = useOutletContext()
+  const {
+    products,
+    loading,
+    error,
+    categories,
+    productCounts,
+    addToCart,
+    isSaved,
+    toggleSaved,
+  } = useOutletContext()
   const [searchParams, setSearchParams] = useSearchParams()
 
   const [selectedProduct, setSelectedProduct] = useState(null)
@@ -135,6 +144,8 @@ function HomePage() {
           <ProductList
             products={paginatedProducts}
             onAddToCart={addToCart}
+            isSaved={isSaved}
+            onToggleSave={toggleSaved}
           />
           <Pagination
             currentPage={currentPage}
