@@ -738,6 +738,22 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
     }
   })
 
+  it('routes GET /api/stage-room to the room staging handler and answers PUT with 405', async () => {
+    const getRes = await worker.fetch(
+      new globalThis.Request('https://www.lecrinmaison.co.uk/api/stage-room', { method: 'GET' }),
+      { OPENROUTER_API_KEY: 'test-openrouter-key' }
+    )
+    expect(getRes.status).toBe(200)
+    expect(await getRes.json()).toEqual({ used: 0, limit: 5, remaining: 5 })
+
+    const putRes = await worker.fetch(
+      new globalThis.Request('https://www.lecrinmaison.co.uk/api/stage-room', { method: 'PUT' }),
+      { OPENROUTER_API_KEY: 'test-openrouter-key' }
+    )
+    expect(putRes.status).toBe(405)
+    expect(await putRes.json()).toEqual({ error: 'Method not allowed' })
+  })
+
   it('routes GET /api/wix-cart?action=get and forwards X-Wix-Tokens header or Cookie header', async () => {
     const cart = { lineItems: [{ _id: 'li-1', quantity: 1 }] }
     wixMocks.getCurrentCart.mockResolvedValue(cart)
