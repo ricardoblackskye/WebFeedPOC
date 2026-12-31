@@ -28,15 +28,15 @@ Allow site visitors to save up to any number of products while browsing, then op
 
 ### 3.3 Cloudflare Worker Endpoint (`api/stage-room.js`, routed in `worker/index.js`)
 - **Route:** `POST /api/stage-room` (plus `GET /api/stage-room` returning `{ used, limit: 5, remaining }` from the signed cookie so the UI stays synced with the server quota).
-- **Secrets:** Reads `GEMINI_API_KEY` from `req.env.GEMINI_API_KEY ?? process.env.GEMINI_API_KEY`. Never exposed to the browser.
+- **Secrets:** Reads `OPENROUTER_API_KEY` from `req.env.OPENROUTER_API_KEY ?? process.env.OPENROUTER_API_KEY` (and optional `OPENROUTER_IMAGE_MODEL`, defaulting to `google/gemini-2.5-flash-image`). Never exposed to the browser.
 - **Quota cookie (`lecrin_stage_quota`):**
-  - Payload: `<count>.<hmacHex>` signed with HMAC-SHA256 using Web Crypto (`crypto.subtle`) keyed from `GEMINI_API_KEY` (namespaced with a constant domain salt).
+  - Payload: `<count>.<hmacHex>` signed with HMAC-SHA256 using Web Crypto (`crypto.subtle`) keyed from `OPENROUTER_API_KEY` (namespaced with a constant domain salt).
   - Tampered/invalid cookies are rejected or treated conservatively; when `count >= 5`, responds `429 Too Many Requests` with `{ error: 'You have reached the limit of 5 room stagings.', used: 5, limit: 5, remaining: 0 }`.
-  - On successful Gemini generation, increments `count` and returns `Set-Cookie: lecrin_stage_quota=<next>.<sig>; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000` (+ `Secure` on HTTPS).
+  - On successful generation, increments `count` and returns `Set-Cookie: lecrin_stage_quota=<next>.<sig>; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000` (+ `Secure` on HTTPS).
 - **Validation & Security:**
-  - Validates `roomImage.base64` (non-empty, max ~4 MB base64) and `roomImage.mimeType` (`image/jpeg`, `image/png`, `image/webp`).
+  - Validates `roomImage.base64` (non-empty, max ~6 MB base64) and `roomImage.mimeType` (`image/jpeg`, `image/png`, `image/webp`).
   - Validates `products` array: 1 to 3 items, each with `name` and an `imageUrl` whose origin is strictly `static.wixstatic.com` (prevents SSRF).
-  - Fetches each product image server-side, converts to base64 `inlineData`, and sends a multimodal `generateContent` request to `generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent` with `responseModalities: ['IMAGE', 'TEXT']`.
+  - Fetches each product image server-side, converts to base64 data URLs, and sends a multimodal chat completion request to OpenRouter (`openrouter.ai/api/v1/chat/completions`) targeting `google/gemini-2.5-flash-image` with `modalities: ['image', 'text']`.
   - Prompt instructs Gemini to place the 1–3 antique items naturally into the uploaded room photo with realistic scale, perspective, lighting, and shadows while preserving the room's architecture and existing decor.
   - Returns `{ imageBase64, mimeType, used, limit: 5, remaining }`.
 
