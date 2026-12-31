@@ -377,3 +377,26 @@ describe('The Journal page Warm Stone styling & navigation (#432)', () => {
     expect(archiveBlock).not.toMatch(/var\(--color-linen\)/)
   })
 })
+
+describe('Stage a Room page Warm Stone styling & routing (#436)', () => {
+  const mainJsx = read('src/main.jsx')
+  const entryServerJsx = read('src/entry-server.jsx')
+
+  it('registers /stage-products in both client and SSR routers', () => {
+    expect(mainJsx).toContain('path="stage-products"')
+    expect(mainJsx).toContain('StageProductsPage')
+    expect(entryServerJsx).toContain('path="stage-products"')
+    expect(entryServerJsx).toContain('StageProductsPage')
+  })
+
+  it('styles .stage-card as a Warm Stone tile with gold top border and dark tile ink', () => {
+    const stageCss = read('src/pages/StageProductsPage.css')
+    const cardBlock = stageCss.match(/\.stage-card\s*\{[^}]*\}/)?.[0] ?? ''
+
+    expect(cardBlock).toMatch(/background:\s*var\(--color-surface\)/)
+    expect(cardBlock).toMatch(/border-top:\s*2px solid var\(--color-gold\)/)
+    expect(cardBlock).toMatch(/color:\s*var\(--color-tile-text\)/)
+    expect(cardBlock).not.toMatch(/var\(--color-linen\)/)
+    expect(stageCss).toMatch(/@media\s*\(width\s*<=\s*768px\)/)
+  })
+})
