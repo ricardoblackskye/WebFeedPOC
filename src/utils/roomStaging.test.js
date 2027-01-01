@@ -36,7 +36,7 @@ describe('roomStaging utilities (#436)', () => {
   })
 
   describe('normalizeSavedProduct', () => {
-    it('returns a normalized product object with expected fields', () => {
+    it('returns a normalized product object with expected fields and extracted dimensions', () => {
       const imageUrl = `${WIX_MEDIA_BASE}/sample-chair.jpg`
       const normalized = normalizeSavedProduct({
         id: 'prod-1',
@@ -45,7 +45,7 @@ describe('roomStaging utilities (#436)', () => {
         price: 1250,
         image: imageUrl,
         category: 'Furniture',
-        description: 'Should not be persisted',
+        description: 'Dimensions Height- 98cm Width- 64cm Depth- 58cm',
         sku: 'ANT-001'
       })
 
@@ -55,8 +55,34 @@ describe('roomStaging utilities (#436)', () => {
         slug: 'louis-xvi-armchair',
         price: 1250,
         image: imageUrl,
-        category: 'Furniture'
+        category: 'Furniture',
+        dimensions: {
+          heightCm: 98,
+          widthCm: 64,
+          depthCm: 58,
+          diameterCm: null,
+          source: 'parsed',
+          summary: '98 × 64 × 58 cm'
+        }
       })
+    })
+
+    it('preserves existing valid dimensions without re-parsing', () => {
+      const existingDims = {
+        heightCm: 102,
+        widthCm: 57,
+        depthCm: 43,
+        diameterCm: null,
+        source: 'parsed',
+        summary: '102 × 57 × 43 cm'
+      }
+      const normalized = normalizeSavedProduct({
+        id: 'prod-2',
+        name: 'Chesterfield Armchair',
+        dimensions: existingDims
+      })
+
+      expect(normalized.dimensions).toEqual(existingDims)
     })
 
     it('falls back to first image in images array and defaults optional fields', () => {
@@ -73,7 +99,15 @@ describe('roomStaging utilities (#436)', () => {
         slug: '',
         price: null,
         image: fallbackUrl,
-        category: ''
+        category: '',
+        dimensions: {
+          heightCm: 35,
+          widthCm: 28,
+          depthCm: null,
+          diameterCm: null,
+          source: 'default',
+          summary: 'Est. ~35 × 28 cm'
+        }
       })
     })
 
@@ -99,6 +133,7 @@ describe('roomStaging utilities (#436)', () => {
           price: 680,
           image: img,
           category: 'Decorative Arts',
+          description: 'Height: 95 cm Width: 70 cm',
           extra: 'ignored'
         },
         null,
@@ -113,7 +148,15 @@ describe('roomStaging utilities (#436)', () => {
           slug: 'gilt-mirror',
           price: 680,
           image: img,
-          category: 'Decorative Arts'
+          category: 'Decorative Arts',
+          dimensions: {
+            heightCm: 95,
+            widthCm: 70,
+            depthCm: null,
+            diameterCm: null,
+            source: 'parsed',
+            summary: '95 × 70 cm'
+          }
         }
       ])
       expect(storage.setItem).toHaveBeenCalledWith(
@@ -159,7 +202,15 @@ describe('roomStaging utilities (#436)', () => {
           slug: '',
           price: null,
           image: '',
-          category: ''
+          category: '',
+          dimensions: {
+            heightCm: 52,
+            widthCm: 30,
+            depthCm: null,
+            diameterCm: null,
+            source: 'default',
+            summary: 'Est. ~52 × 30 cm'
+          }
         }
       ])
     })

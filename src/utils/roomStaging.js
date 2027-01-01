@@ -1,7 +1,40 @@
+import { extractProductDimensions, formatDimensionsSummary } from './productDimensions'
+
 export const MAX_STAGED_PRODUCTS = 3
 export const MAX_ROOM_GENERATIONS = 5
 export const SAVED_PRODUCTS_STORAGE_KEY = 'lecrin_saved_products'
 export const STAGE_QUOTA_STORAGE_KEY = 'lecrin_stage_quota_used'
+
+const VALID_DIMENSION_SOURCES = new Set(['parsed', 'mixed', 'default'])
+
+function normalizeDimensions (dimensions) {
+  if (!dimensions || typeof dimensions !== 'object') return null
+  if (!VALID_DIMENSION_SOURCES.has(dimensions.source)) return null
+
+  const toNullableCm = (val) => (typeof val === 'number' && Number.isFinite(val) && val > 0 ? val : null)
+  const normalized = {
+    heightCm: toNullableCm(dimensions.heightCm),
+    widthCm: toNullableCm(dimensions.widthCm),
+    depthCm: toNullableCm(dimensions.depthCm),
+    diameterCm: toNullableCm(dimensions.diameterCm),
+    source: dimensions.source
+  }
+
+  const hasAny = normalized.heightCm !== null ||
+    normalized.widthCm !== null ||
+    normalized.depthCm !== null ||
+    normalized.diameterCm !== null
+  if (!hasAny) return null
+
+  const summary = typeof dimensions.summary === 'string' && dimensions.summary.trim()
+    ? dimensions.summary.trim()
+    : formatDimensionsSummary(normalized)
+
+  return {
+    ...normalized,
+    summary
+  }
+}
 
 export function normalizeSavedProduct (product) {
   if (!product || typeof product !== 'object') return null
@@ -22,13 +55,16 @@ export function normalizeSavedProduct (product) {
     ? product.price
     : null
 
+  const dimensions = normalizeDimensions(product.dimensions) || extractProductDimensions(product)
+
   return {
     id: rawId,
     name: rawName,
     slug: typeof product.slug === 'string' ? product.slug.trim() : '',
     price,
     image,
-    category: typeof product.category === 'string' ? product.category.trim() : ''
+    category: typeof product.category === 'string' ? product.category.trim() : '',
+    dimensions
   }
 }
 
