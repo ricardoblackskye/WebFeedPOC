@@ -29,14 +29,19 @@ export async function fetchRoomStagingQuota () {
   }
 }
 
-export async function stageRoomWithProducts ({ roomImage, products }) {
+export async function stageRoomWithProducts ({ roomImage, products, roomScale }) {
+  const payload = { roomImage, products }
+  if (roomScale) {
+    payload.roomScale = roomScale
+  }
+
   let response
   try {
     response = await fetch(STAGE_ROOM_ENDPOINT, {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ roomImage, products })
+      body: JSON.stringify(payload)
     })
   } catch {
     throw new Error(FALLBACK_STAGE_ERROR)
@@ -62,6 +67,7 @@ export async function stageRoomWithProducts ({ roomImage, products }) {
     mimeType: data?.mimeType || 'image/png',
     used: data?.used,
     limit: data?.limit,
-    remaining: data?.remaining
+    remaining: data?.remaining,
+    scaleContext: data?.scaleContext ?? null
   }
 }

@@ -182,9 +182,15 @@ describe('StageProductsPage (#436)', () => {
         products: [
           {
             name: '19th Century Stoneware Pitcher',
-            imageUrl: `${WIX_MEDIA_BASE}/pitcher.jpg`
+            imageUrl: `${WIX_MEDIA_BASE}/pitcher.jpg`,
+            dimensions: expect.objectContaining({
+              summary: expect.any(String)
+            })
           }
-        ]
+        ],
+        roomScale: {
+          scaleAdjustment: 'true'
+        }
       })
     })
 
@@ -283,5 +289,136 @@ describe('StageProductsPage (#436)', () => {
     expect(screen.getByText(/0 of 5 generations remaining/i)).toBeDefined()
     expect(screen.getByText(/membership/i)).toBeDefined()
     expect(addProductsBtn.disabled).toBe(true)
+  })
+
+  it('renders cached product dimensions summary in the saved products list', () => {
+    seedSavedProducts([
+      {
+        ...SAMPLE_PRODUCTS[0],
+        dimensions: {
+          heightCm: 102,
+          widthCm: 57,
+          depthCm: 43,
+          diameterCm: null,
+          source: 'parsed',
+          summary: '102 × 57 × 43 cm'
+        }
+      }
+    ])
+
+    renderPage()
+
+    expect(screen.getByText('102 × 57 × 43 cm')).toBeDefined()
+  })
+
+  it('passes optional ceiling height, scale adjustment, and product dimensions to stageRoomWithProducts', async () => {
+    const productDimensions = {
+      heightCm: 92,
+      widthCm: 62,
+      depthCm: 60,
+      diameterCm: null,
+      source: 'parsed',
+      summary: '92 × 62 × 60 cm'
+    }
+    seedSavedProducts([
+      {
+        ...SAMPLE_PRODUCTS[0],
+        dimensions: productDimensions
+      }
+    ])
+    vi.spyOn(roomImageUtils, 'prepareRoomImage').mockResolvedValue({
+      base64: 'cm9vbS1pbWFnZQ==',
+      mimeType: 'image/jpeg',
+      previewUrl: 'data:image/jpeg;base64,cm9vbS1pbWFnZQ=='
+    })
+    const stageSpy = vi.spyOn(roomStagingService, 'stageRoomWithProducts').mockResolvedValue({
+      imageBase64: 'c3RhZ2VkLWltYWdl',
+      mimeType: 'image/png',
+      used: 1,
+      limit: 5,
+      remaining: 4,
+      scaleContext: {
+        anchors: [
+          { name: 'door frame', estimatedHeightCm: 205 },
+          { name: 'sofa', estimatedHeightCm: 85 }
+        ],
+        ceilingHeightCm: 260,
+        scaleAdjustment: 'smaller'
+      }
+    })
+
+    renderPage()
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /19th century stoneware pitcher/i }))
+
+    const fileInput = screen.getByLabelText(/choose a room photo/i)
+    const file = new File(['room-bytes'], 'living-room.jpg', { type: 'image/jpeg' })
+    fireEvent.change(fileInput, { target: { files: [file] } })
+
+    const ceilingInput = await screen.findByLabelText(/ceiling height/i)
+    fireEvent.change(ceilingInput, { target: { value: '260' } })
+
+    const smallerBtn = screen.getByRole('button', { name: /^smaller$/i })
+    fireEvent.click(smallerBtn)
+    expect(smallerBtn.getAttribute('aria-pressed')).toBe('true')
+
+    fireEvent.click(screen.getByRole('button', { name: /^add products$/i }))
+
+    await waitFor(() => {
+      expect(stageSpy).toHaveBeenCalledWith({
+        roomImage: {
+          base64: 'cm9vbS1pbWFnZQ==',
+          mimeType: 'image/jpeg'
+        },
+        products: [
+          {
+            name: '19th Century Stoneware Pitcher',
+            imageUrl: `${WIX_MEDIA_BASE}/pitcher.jpg`,
+            dimensions: productDimensions
+          }
+        ],
+        roomScale: {
+          ceilingHeightCm: 260,
+          scaleAdjustment: 'smaller'
+        }
+      })
+    })
+  })
+
+  it('renders the Scaled using note when scaleContext anchors are returned', async () => {
+    seedSavedProducts(SAMPLE_PRODUCTS.slice(0, 1))
+    vi.spyOn(roomImageUtils, 'prepareRoomImage').mockResolvedValue({
+      base64: 'cm9vbS1pbWFnZQ==',
+      mimeType: 'image/jpeg',
+      previewUrl: 'data:image/jpeg;base64,cm9vbS1pbWFnZQ=='
+    })
+    vi.spyOn(roomStagingService, 'stageRoomWithProducts').mockResolvedValue({
+      imageBase64: 'c3RhZ2VkLWltYWdl',
+      mimeType: 'image/png',
+      used: 1,
+      limit: 5,
+      remaining: 4,
+      scaleContext: {
+        anchors: [
+          { name: 'door frame', estimatedHeightCm: 205 },
+          { name: 'sofa', estimatedHeightCm: 85 }
+        ],
+        ceilingHeightCm: 250,
+        scaleAdjustment: 'true'
+      }
+    })
+
+    renderPage()
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /19th century stoneware pitcher/i }))
+    const fileInput = screen.getByLabelText(/choose a room photo/i)
+    const file = new File(['room-bytes'], 'living-room.jpg', { type: 'image/jpeg' })
+    fireEvent.change(fileInput, { target: { files: [file] } })
+
+    const addProductsBtn = await screen.findByRole('button', { name: /^add products$/i })
+    fireEvent.click(addProductsBtn)
+
+    const scaleNote = await screen.findByText(/scaled using: door frame \(~205 cm\), sofa \(~85 cm\)/i)
+    expect(scaleNote).toBeDefined()
   })
 })

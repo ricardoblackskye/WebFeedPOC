@@ -24,6 +24,29 @@ function getBrowserStorage () {
   }
 }
 
+const SCALE_ADJUSTMENT_OPTIONS = [
+  { value: 'smaller', label: 'Smaller' },
+  { value: 'true', label: 'True to scale' },
+  { value: 'larger', label: 'Larger' }
+]
+
+function formatAnchorSummary (anchors) {
+  if (!Array.isArray(anchors) || anchors.length === 0) return ''
+  return anchors
+    .map((anchor) => {
+      if (!anchor?.name) return null
+      if (typeof anchor.estimatedHeightCm === 'number' && anchor.estimatedHeightCm > 0) {
+        return `${anchor.name} (~${Math.round(anchor.estimatedHeightCm)} cm)`
+      }
+      if (typeof anchor.estimatedWidthCm === 'number' && anchor.estimatedWidthCm > 0) {
+        return `${anchor.name} (~${Math.round(anchor.estimatedWidthCm)} cm)`
+      }
+      return anchor.name
+    })
+    .filter(Boolean)
+    .join(', ')
+}
+
 function getDownloadExtension (mimeType) {
   if (mimeType === 'image/jpeg') return 'jpg'
   if (mimeType === 'image/webp') return 'webp'
@@ -41,6 +64,8 @@ function StageProductsPage () {
   const [quotaLimit, setQuotaLimit] = useState(MAX_ROOM_GENERATIONS)
 
   const [roomImage, setRoomImage] = useState(null)
+  const [ceilingHeightInput, setCeilingHeightInput] = useState('')
+  const [scaleAdjustment, setScaleAdjustment] = useState('true')
   const [uploadError, setUploadError] = useState(null)
   const [staging, setStaging] = useState(false)
   const [stageError, setStageError] = useState(null)
@@ -130,6 +155,15 @@ function StageProductsPage () {
     setStageError(null)
 
     try {
+      const rawCeiling = Number(ceilingHeightInput)
+      const parsedCeiling =
+        ceilingHeightInput.trim() !== '' &&
+        Number.isFinite(rawCeiling) &&
+        rawCeiling >= 180 &&
+        rawCeiling <= 500
+          ? Math.round(rawCeiling)
+          : undefined
+
       const result = await stageRoomWithProducts({
         roomImage: {
           base64: roomImage.base64,
@@ -137,15 +171,21 @@ function StageProductsPage () {
         },
         products: selectedProducts.map((product) => ({
           name: product.name,
-          imageUrl: product.image
-        }))
+          imageUrl: product.image,
+          ...(product.dimensions ? { dimensions: product.dimensions } : {})
+        })),
+        roomScale: {
+          ...(parsedCeiling ? { ceilingHeightCm: parsedCeiling } : {}),
+          scaleAdjustment
+        }
       })
 
       const dataUrl = `data:${result.mimeType};base64,${result.imageBase64}`
       setStagedResult({
         imageBase64: result.imageBase64,
         mimeType: result.mimeType,
-        dataUrl
+        dataUrl,
+        scaleContext: result.scaleContext ?? null
       })
       setViewMode('staged')
 
@@ -209,6 +249,7 @@ function StageProductsPage () {
   }
 
   const canGenerate = Boolean(roomImage) && selectedProducts.length > 0 && !staging && !quotaReached
+  const anchorSummary = formatAnchorSummary(stagedResult?.scaleContext?.anchors)
 
   return (
     <div className="stage-page">
@@ -288,6 +329,9 @@ function StageProductsPage () {
                       {typeof product.price === 'number' && (
                         <span className="stage-product-price">£{product.price.toFixed(2)}</span>
                       )}
+                      {product.dimensions?.summary && (
+                        <span className="stage-product-dimensions">{product.dimensions.summary}</span>
+                      )}
                     </span>
                   </label>
                   <button
@@ -361,6 +405,45 @@ function StageProductsPage () {
             </button>
           </div>
           <p className="stage-zoom-hint">Click image to view full size</p>
+
+          <div className="stage-scale-controls">
+            <div className="stage-scale-field">
+              <label htmlFor="stage-ceiling-height" className="stage-scale-label">
+                Ceiling height (cm, optional)
+              </label>
+              <input
+                id="stage-ceiling-height"
+                type="number"
+                min="180"
+                max="500"
+                placeholder="Auto (~250)"
+                className="stage-scale-input"
+                value={ceilingHeightInput}
+                onChange={(event) => setCeilingHeightInput(event.target.value)}
+              />
+            </div>
+
+            <div className="stage-scale-field">
+              <span className="stage-scale-label">Scale tweak</span>
+              <div className="stage-scale-toggle" role="group" aria-label="Scale adjustment">
+                {SCALE_ADJUSTMENT_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    className={
+                      scaleAdjustment === option.value
+                        ? 'stage-scale-btn is-active'
+                        : 'stage-scale-btn'
+                    }
+                    aria-pressed={scaleAdjustment === option.value}
+                    onClick={() => setScaleAdjustment(option.value)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
 
           <div className="stage-actions">
             <button
@@ -440,6 +523,9 @@ function StageProductsPage () {
             )}
           </div>
           <p className="stage-zoom-hint">Click image to view full size</p>
+          {anchorSummary && (
+            <p className="stage-scale-note">Scaled using: {anchorSummary}</p>
+          )}
 
           <div className="stage-result-footer">
             <a
