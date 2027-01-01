@@ -28,7 +28,7 @@ export function validateRoomImageFile (file) {
 
 function readFileAsDataUrl (file) {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader()
+    const reader = new globalThis.FileReader()
     reader.onload = () => {
       if (typeof reader.result === 'string') {
         resolve(reader.result)
@@ -61,7 +61,7 @@ function parseDataUrl (dataUrl, fallbackMimeType) {
 
 function downscaleWithCanvas (dataUrl, fallbackMimeType) {
   return new Promise((resolve) => {
-    if (typeof document === 'undefined' || typeof Image === 'undefined') {
+    if (typeof document === 'undefined' || typeof globalThis.Image === 'undefined') {
       resolve(parseDataUrl(dataUrl, fallbackMimeType))
       return
     }
@@ -79,7 +79,7 @@ function downscaleWithCanvas (dataUrl, fallbackMimeType) {
       return
     }
 
-    const img = new Image()
+    const img = new globalThis.Image()
     img.onload = () => {
       try {
         const width = img.naturalWidth || img.width
