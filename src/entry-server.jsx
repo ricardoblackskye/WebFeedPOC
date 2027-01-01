@@ -12,6 +12,7 @@ import JournalPage from './pages/JournalPage.jsx'
 import JournalDetailPage from './pages/JournalDetailPage.jsx'
 import FooterContentPage, { FOOTER_CMS_ROUTES } from './pages/FooterContentPage.jsx'
 import ContactPage from './pages/ContactPage.jsx'
+import StageProductsPage from './pages/StageProductsPage.jsx'
 
 // Re-export for the prerender script to use
 export { fetchWixProducts } from './services/wixService.js'
@@ -57,6 +58,7 @@ export function render(url, data = {}) {
               />
             ))}
             <Route path="contact" element={<ContactPage />} />
+            <Route path="stage-products" element={<StageProductsPage />} />
           </Route>
           </Routes>
         </StaticRouter>

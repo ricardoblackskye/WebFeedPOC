@@ -1,13 +1,35 @@
 import { Link } from 'react-router-dom'
 import PropTypes from 'prop-types'
+import { useSavedProducts } from '../hooks/useSavedProducts'
 import { stripHtml, truncateWords } from '../utils/helpers'
 import './ProductCard.css'
 
-function ProductCard({ product, onAddToCart }) {
+function ProductCard({ product, onAddToCart, isSaved, onToggleSave }) {
+  const fallbackSaved = useSavedProducts()
+
+  let saved
+  if (typeof isSaved === 'function') {
+    saved = Boolean(isSaved(product.id))
+  } else if (typeof isSaved === 'boolean') {
+    saved = isSaved
+  } else {
+    saved = fallbackSaved.isSaved(product.id)
+  }
+
   const handleAddToCart = (e) => {
     e.stopPropagation() // Prevent card click when clicking "Add to Cart"
     e.preventDefault()
     onAddToCart(product)
+  }
+
+  const handleToggleSave = (e) => {
+    e.stopPropagation()
+    e.preventDefault()
+    if (typeof onToggleSave === 'function') {
+      onToggleSave(product)
+    } else {
+      fallbackSaved.toggleSaved(product)
+    }
   }
 
   const plainDescription = stripHtml(product.description)
@@ -76,12 +98,23 @@ function ProductCard({ product, onAddToCart }) {
         <span className="product-price">
           £{product.price.toFixed(2)}
         </span>
-        <button
-          className="add-to-cart-btn"
-          onClick={handleAddToCart}
-        >
-          Add to Cart
-        </button>
+        <div className="product-footer-actions">
+          <button
+            type="button"
+            className={`save-item-btn${saved ? ' saved' : ''}`}
+            aria-pressed={saved}
+            onClick={handleToggleSave}
+          >
+            {saved ? 'Saved' : 'Save item'}
+          </button>
+          <button
+            type="button"
+            className="add-to-cart-btn"
+            onClick={handleAddToCart}
+          >
+            Add to Cart
+          </button>
+        </div>
       </div>
     </article>
   )
@@ -103,6 +136,8 @@ ProductCard.propTypes = {
     }),
   }).isRequired,
   onAddToCart: PropTypes.func.isRequired,
+  isSaved: PropTypes.oneOfType([PropTypes.bool, PropTypes.func]),
+  onToggleSave: PropTypes.func,
 }
 
 export default ProductCard

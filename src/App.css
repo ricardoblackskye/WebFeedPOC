@@ -233,20 +233,27 @@
   border-radius: 2px;
 }
 
-/* Narrow-desktop single-row transition: widen side padding and tighten link
-   gaps/wordmark slightly so adjacent nav links retain clearance right above 1180px. */
-@media (width >= 1181px) and (width <= 1260px) {
+/* Narrow-desktop single-row transition: tighten side padding, link gaps,
+   tracking and wordmark slightly so all right-side nav links (including
+   Stage a Room #436) retain clearance from 1181px through 1360px. */
+@media (width >= 1181px) and (width <= 1360px) {
   .app-header-bar {
-    padding: 0.6rem 1.5rem;
+    padding: 0.6rem 1.25rem;
   }
 
   .app-nav,
   .app-header-right {
-    gap: 1.15rem;
+    gap: 0.95rem;
+  }
+
+  .app-nav a,
+  .cart-btn {
+    font-size: 0.68rem;
+    letter-spacing: 0.11em;
   }
 
   .brand-wordmark {
-    width: clamp(150px, 21vw, 260px);
+    width: clamp(150px, 18vw, 235px);
   }
 }
 

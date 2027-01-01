@@ -17,6 +17,7 @@ import JournalDetailPage from './pages/JournalDetailPage.jsx'
 import ReleasenotesPage from './pages/ReleasenotesPage.jsx'
 import FooterContentPage, { FOOTER_CMS_ROUTES } from './pages/FooterContentPage.jsx'
 import ContactPage from './pages/ContactPage.jsx'
+import StageProductsPage from './pages/StageProductsPage.jsx'
 import './index.css'
 
 const queryClient = new QueryClient({
@@ -59,6 +60,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               />
             ))}
             <Route path="contact" element={<ContactPage />} />
+            <Route path="stage-products" element={<StageProductsPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

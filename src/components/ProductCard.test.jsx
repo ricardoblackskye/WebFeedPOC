@@ -17,14 +17,16 @@ describe('ProductCard', () => {
 
   beforeEach(() => {
     mockAddToCart.mockClear()
+    localStorage.clear()
   })
 
-  const renderCard = (product = mockProduct) => {
+  const renderCard = (product = mockProduct, extraProps = {}) => {
     return render(
       <MemoryRouter>
-        <ProductCard 
-          product={product} 
+        <ProductCard
+          product={product}
           onAddToCart={mockAddToCart}
+          {...extraProps}
         />
       </MemoryRouter>
     )
@@ -82,5 +84,32 @@ describe('ProductCard', () => {
     const article = container.querySelector('article.product-card')
     expect(article).toBeDefined()
     expect(article).not.toBeNull()
+  })
+
+  it('toggles Save item button between unsaved and Saved using fallback storage', () => {
+    renderCard()
+
+    const saveButton = screen.getByRole('button', { name: 'Save item' })
+    expect(saveButton.getAttribute('aria-pressed')).toBe('false')
+
+    fireEvent.click(saveButton)
+    expect(saveButton.textContent).toBe('Saved')
+    expect(saveButton.getAttribute('aria-pressed')).toBe('true')
+
+    fireEvent.click(saveButton)
+    expect(saveButton.textContent).toBe('Save item')
+    expect(saveButton.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('calls onToggleSave and reflects isSaved prop when provided', () => {
+    const onToggleSave = vi.fn()
+    renderCard(mockProduct, { isSaved: true, onToggleSave })
+
+    const saveButton = screen.getByRole('button', { name: 'Saved' })
+    expect(saveButton.getAttribute('aria-pressed')).toBe('true')
+
+    fireEvent.click(saveButton)
+    expect(onToggleSave).toHaveBeenCalledWith(mockProduct)
+    expect(onToggleSave).toHaveBeenCalledTimes(1)
   })
 })

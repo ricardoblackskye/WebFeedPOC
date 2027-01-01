@@ -2,7 +2,7 @@ import PropTypes from 'prop-types'
 import ProductCard from './ProductCard'
 import './ProductList.css'
 
-function ProductList({ products, onAddToCart }) {
+function ProductList({ products, onAddToCart, isSaved, onToggleSave }) {
   return (
     <div className="product-list">
       {products.map(product => (
@@ -10,6 +10,8 @@ function ProductList({ products, onAddToCart }) {
           key={product.id}
           product={product}
           onAddToCart={onAddToCart}
+          isSaved={typeof isSaved === 'function' ? isSaved(product.id) : undefined}
+          onToggleSave={onToggleSave}
         />
       ))}
     </div>
@@ -23,6 +25,8 @@ ProductList.propTypes = {
     })
   ).isRequired,
   onAddToCart: PropTypes.func.isRequired,
+  isSaved: PropTypes.func,
+  onToggleSave: PropTypes.func,
 }
 
 export default ProductList

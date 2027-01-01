@@ -8,6 +8,7 @@ import SectionLink from './components/SectionLink'
 import { useWixProducts } from './hooks/useWixProducts'
 import { useWixCart } from './hooks/useWixCart'
 import { useWixHeaderContent } from './hooks/useWixHeaderContent'
+import { useSavedProducts } from './hooks/useSavedProducts'
 import { filterPromotedProducts } from './utils/promotedProducts'
 import { generateOrganizationSchema, generateWebSiteSchema, SITE_NAME } from './utils/structuredData'
 import './App.css'
@@ -31,6 +32,13 @@ function App({ initialProducts }) {
     updateQuantity,
     totals,
   } = useWixCart()
+  const {
+    savedProducts,
+    isSaved,
+    toggleSaved,
+    removeSaved,
+    clearSaved,
+  } = useSavedProducts()
 
   const location = useLocation()
   const isHome = location.pathname === '/'
@@ -147,6 +155,7 @@ function App({ initialProducts }) {
             >
               <Link to="/about">Our Story</Link>
               <Link to="/journal">The Journal</Link>
+              <Link to="/stage-products">Stage a Room</Link>
             </nav>
             <button
               type="button"
@@ -175,7 +184,21 @@ function App({ initialProducts }) {
       <div className="app">
         <main className="app-main">
           <section className="products-section" id="products">
-            <Outlet context={{ products, loading, error, categories, productCounts, addToCart }} />
+            <Outlet
+              context={{
+                products,
+                loading,
+                error,
+                categories,
+                productCounts,
+                addToCart,
+                savedProducts,
+                isSaved,
+                toggleSaved,
+                removeSaved,
+                clearSaved,
+              }}
+            />
           </section>
 
           <aside className="cart-section" id="cart-drawer" data-drawer-open={cartDrawerOpen}>
