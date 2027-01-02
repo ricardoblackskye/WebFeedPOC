@@ -140,3 +140,9 @@ button:focus-visible {
     outline-color: var(--color-gold-light);
   }
 }
+
+/* Hidden fallback iframe for Google Tag Manager (#441) */
+.gtm-noscript-frame {
+  display: none;
+  visibility: hidden;
+}
