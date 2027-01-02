@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage'
 import * as wixHook from './hooks/useWixProducts'
 import * as wixHeaderHook from './hooks/useWixHeaderContent'
 import * as sitePromotionHook from './hooks/useSitePromotion'
+import * as featureFlags from './utils/featureFlags'
 import { DEFAULT_HEADER_JEWEL_BOX } from './data/headerJewelBox'
 
 // Mock Stripe
@@ -440,6 +441,25 @@ describe('#420 blue header bar and home landing', () => {
     expect(document.querySelector('header a[href="/architecture"]')).toBeNull()
 
     expect(document.querySelector('.app-header-bar .cart-btn').textContent).toContain('Basket (0)')
+  })
+
+  it('hides the Stage a Room link when isRoomStagingEnabled returns false (#444)', () => {
+    const productsSpy = vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({ products: [], loading: false, error: null })
+    const flagSpy = vi.spyOn(featureFlags, 'isRoomStagingEnabled').mockReturnValue(false)
+
+    let view
+    try {
+      view = renderApp()
+
+      const right = document.querySelector('.app-nav-right')
+      expect(right.querySelector('a[href="/about"]').textContent).toBe('Our Story')
+      expect(right.querySelector('a[href="/journal"]').textContent).toBe('The Journal')
+      expect(right.querySelector('a[href="/stage-products"]')).toBeNull()
+    } finally {
+      view?.unmount()
+      flagSpy.mockRestore()
+      productsSpy.mockRestore()
+    }
   })
 
   it('Shop collection scrolls to the top of the products on the home route', () => {

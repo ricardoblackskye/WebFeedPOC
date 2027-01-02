@@ -91,7 +91,7 @@ describe('Cloudflare Wrangler configuration (#414)', () => {
       directory: './dist',
       binding: 'ASSETS',
       not_found_handling: 'single-page-application',
-      run_worker_first: ['/api/*']
+      run_worker_first: ['/api/*', '/stage-products', '/stage-products/*']
     }))
   })
 
@@ -977,6 +977,36 @@ describe('Cloudflare Worker entrypoint (worker/index.js) (#414)', () => {
 
     const noAssetsResponse = await worker.fetch(request, {})
     expect(noAssetsResponse.status).toBe(404)
+  })
+
+  it('redirects GET /stage-products and /stage-products/ with 302 to / by default and passes through when ENABLE_ROOM_STAGING is true (#444)', async () => {
+    const assetResponse = new globalThis.Response('<html>Stage a Room</html>', {
+      status: 200,
+      headers: { 'content-type': 'text/html' }
+    })
+    const assetsFetch = vi.fn().mockResolvedValue(assetResponse)
+
+    for (const pathname of ['/stage-products', '/stage-products/']) {
+      const response = await worker.fetch(
+        new globalThis.Request(`https://www.lecrinmaison.co.uk${pathname}`, { method: 'GET' }),
+        { ASSETS: { fetch: assetsFetch } }
+      )
+      expect(response.status).toBe(302)
+      expect(response.headers.get('location')).toBe('/')
+      expect(response.headers.get('cache-control')).toBe('no-store')
+    }
+
+    expect(assetsFetch).not.toHaveBeenCalled()
+
+    const enabledReq = new globalThis.Request('https://www.lecrinmaison.co.uk/stage-products', { method: 'GET' })
+    const enabledRes = await worker.fetch(enabledReq, {
+      ENABLE_ROOM_STAGING: 'true',
+      ASSETS: { fetch: assetsFetch }
+    })
+    expect(assetsFetch).toHaveBeenCalledTimes(1)
+    expect(assetsFetch).toHaveBeenCalledWith(enabledReq)
+    expect(enabledRes.status).toBe(200)
+    expect(await enabledRes.text()).toBe('<html>Stage a Room</html>')
   })
 
   it('emits structured JSON observability log on /api/* requests without logging secrets, cookies, or tokens', async () => {

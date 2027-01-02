@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import { useSavedProducts } from '../hooks/useSavedProducts'
+import { isRoomStagingEnabled } from '../utils/featureFlags'
 import { stripHtml, truncateWords } from '../utils/helpers'
 import './ProductCard.css'
 
@@ -102,14 +103,16 @@ function ProductCard({ product, onAddToCart, isSaved, onToggleSave, promotion })
           £{product.price.toFixed(2)}
         </span>
         <div className="product-footer-actions">
-          <button
-            type="button"
-            className={`save-item-btn${saved ? ' saved' : ''}`}
-            aria-pressed={saved}
-            onClick={handleToggleSave}
-          >
-            {saved ? 'Saved' : 'Save item'}
-          </button>
+          {isRoomStagingEnabled() && (
+            <button
+              type="button"
+              className={`save-item-btn${saved ? ' saved' : ''}`}
+              aria-pressed={saved}
+              onClick={handleToggleSave}
+            >
+              {saved ? 'Saved' : 'Save item'}
+            </button>
+          )}
           <button
             type="button"
             className="add-to-cart-btn"

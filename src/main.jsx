@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
@@ -18,6 +18,7 @@ import ReleasenotesPage from './pages/ReleasenotesPage.jsx'
 import FooterContentPage, { FOOTER_CMS_ROUTES } from './pages/FooterContentPage.jsx'
 import ContactPage from './pages/ContactPage.jsx'
 import StageProductsPage from './pages/StageProductsPage.jsx'
+import { isRoomStagingEnabled } from './utils/featureFlags.js'
 import './index.css'
 
 const queryClient = new QueryClient({
@@ -60,7 +61,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               />
             ))}
             <Route path="contact" element={<ContactPage />} />
-            <Route path="stage-products" element={<StageProductsPage />} />
+            <Route
+              path="stage-products"
+              element={isRoomStagingEnabled() ? <StageProductsPage /> : <Navigate to="/" replace />}
+            />
           </Route>
         </Routes>
       </BrowserRouter>

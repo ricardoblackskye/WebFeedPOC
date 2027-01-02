@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
+import * as featureFlags from '../utils/featureFlags'
 
 describe('ProductCard', () => {
   const mockProduct = {
@@ -111,6 +112,16 @@ describe('ProductCard', () => {
     fireEvent.click(saveButton)
     expect(onToggleSave).toHaveBeenCalledWith(mockProduct)
     expect(onToggleSave).toHaveBeenCalledTimes(1)
+  })
+
+  it('hides .save-item-btn when isRoomStagingEnabled returns false (#444)', () => {
+    const flagSpy = vi.spyOn(featureFlags, 'isRoomStagingEnabled').mockReturnValue(false)
+    try {
+      const { container } = renderCard()
+      expect(container.querySelector('.save-item-btn')).toBeNull()
+    } finally {
+      flagSpy.mockRestore()
+    }
   })
 
   it('renders a promotion badge inside .product-image when promotion.badgeLabel is provided', () => {

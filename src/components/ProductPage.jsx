@@ -5,6 +5,7 @@ import { Helmet } from 'react-helmet-async'
 import { stripHtml } from '../utils/helpers'
 import { generateProductSchema, generateBreadcrumbSchema, SITE_NAME } from '../utils/structuredData'
 import { toAbsoluteUrl } from '../utils/wixSeo'
+import { isRoomStagingEnabled } from '../utils/featureFlags'
 import { useSavedProducts } from '../hooks/useSavedProducts'
 import StockIndicator from './StockIndicator'
 import ImageModal from './ImageModal'
@@ -256,14 +257,16 @@ function ProductPage({ products, onAddToCart, isSaved, onToggleSave, promotion }
             >
               {cartButtonLabel}
             </button>
-            <button
-              type="button"
-              className={`product-page-save-btn${saved ? ' saved' : ''}`}
-              aria-pressed={saved}
-              onClick={handleToggleSave}
-            >
-              {saved ? 'Saved' : 'Save item'}
-            </button>
+            {isRoomStagingEnabled() && (
+              <button
+                type="button"
+                className={`product-page-save-btn${saved ? ' saved' : ''}`}
+                aria-pressed={saved}
+                onClick={handleToggleSave}
+              >
+                {saved ? 'Saved' : 'Save item'}
+              </button>
+            )}
           </div>
 
           <Link to="/" className="product-page-back">← Continue Shopping</Link>
