@@ -103,3 +103,54 @@ describe('#215 .mega-linter.yml disables the dictionary spell check', () => {
     expect(cfg.DISABLE_LINTERS).not.toContain('SPELL_LYCHEE')
   })
 })
+
+// ---------------------------------------------------------------------------
+// #442: CI pipeline optimisations
+// ---------------------------------------------------------------------------
+describe('#442 CI pipeline optimisations', () => {
+  it('ci.yml defines PR-only concurrency cancellation', () => {
+    const wf = loadYaml('.github/workflows/ci.yml')
+    expect(wf.concurrency, 'concurrency block defined').toBeDefined()
+    expect(wf.concurrency.group).toContain('github.workflow')
+    expect(wf.concurrency.group).toContain('github.ref')
+    expect(wf.concurrency['cancel-in-progress']).toContain("github.event_name == 'pull_request'")
+  })
+
+  it('ci.yml test job runs Vitest once per event (mutually exclusive coverage on PRs)', () => {
+    const wf = loadYaml('.github/workflows/ci.yml')
+    const steps = wf.jobs.test.steps || []
+    const plainStep = steps.find((s) => s.run === 'npx vitest run')
+    const coverageStep = steps.find((s) => s.run === 'npx vitest run --coverage')
+
+    expect(plainStep, 'plain vitest step present').toBeDefined()
+    expect(plainStep.if).toBe("github.event_name != 'pull_request'")
+
+    expect(coverageStep, 'coverage vitest step present').toBeDefined()
+    expect(coverageStep.if).toBe("github.event_name == 'pull_request'")
+  })
+
+  it('ci.yml e2e job shards Playwright across 4 parallel runners with unique artifact names', () => {
+    const wf = loadYaml('.github/workflows/ci.yml')
+    const e2e = wf.jobs.e2e
+    expect(e2e.strategy, 'e2e strategy defined').toBeDefined()
+    expect(e2e.strategy['fail-fast']).toBe(false)
+    expect(e2e.strategy.matrix.shard).toEqual([1, 2, 3, 4])
+
+    const steps = e2e.steps || []
+    const e2eStep = steps.find((s) => s.run && s.run.includes('test:e2e'))
+    expect(e2eStep, 'e2e run step present').toBeDefined()
+    expect(e2eStep.run).toContain('--shard="' + '$' + '{SHARD}/4"')
+    expect(e2eStep.env.SHARD).toBe('$' + '{{ matrix.shard }}')
+
+    const uploadStep = steps.find((s) => s.uses && s.uses.startsWith('actions/upload-artifact'))
+    expect(uploadStep, 'upload-artifact step present').toBeDefined()
+    expect(uploadStep.with.name).toBe('playwright-report-shard-' + '$' + '{{ matrix.shard }}')
+  })
+
+  it('mega-linter.yml restricts push trigger to main while keeping pull_request on main', () => {
+    const wf = loadYaml('.github/workflows/mega-linter.yml')
+    expect(wf.on.push).toBeDefined()
+    expect(wf.on.push.branches).toEqual(['main'])
+    expect(wf.on.pull_request.branches).toEqual(['main'])
+  })
+})
