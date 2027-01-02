@@ -1,6 +1,6 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
-import { StaticRouter, Routes, Route } from 'react-router-dom'
+import { StaticRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App.jsx'
@@ -13,6 +13,7 @@ import JournalDetailPage from './pages/JournalDetailPage.jsx'
 import FooterContentPage, { FOOTER_CMS_ROUTES } from './pages/FooterContentPage.jsx'
 import ContactPage from './pages/ContactPage.jsx'
 import StageProductsPage from './pages/StageProductsPage.jsx'
+import { isRoomStagingEnabled } from './utils/featureFlags.js'
 
 // Re-export for the prerender script to use
 export { fetchWixProducts } from './services/wixService.js'
@@ -58,7 +59,10 @@ export function render(url, data = {}) {
               />
             ))}
             <Route path="contact" element={<ContactPage />} />
-            <Route path="stage-products" element={<StageProductsPage />} />
+            <Route
+              path="stage-products"
+              element={isRoomStagingEnabled() ? <StageProductsPage /> : <Navigate to="/" replace />}
+            />
           </Route>
           </Routes>
         </StaticRouter>

@@ -11,6 +11,7 @@ import { useWixHeaderContent } from './hooks/useWixHeaderContent'
 import { useSitePromotion } from './hooks/useSitePromotion'
 import { useSavedProducts } from './hooks/useSavedProducts'
 import { filterPromotedProducts } from './utils/promotedProducts'
+import { isRoomStagingEnabled } from './utils/featureFlags'
 import { generateOrganizationSchema, generateWebSiteSchema, SITE_NAME } from './utils/structuredData'
 import { toAbsoluteUrl } from './utils/wixSeo'
 import './App.css'
@@ -171,7 +172,9 @@ function App({ initialProducts }) {
             >
               <Link to="/about">Our Story</Link>
               <Link to="/journal">The Journal</Link>
-              <Link to="/stage-products">Stage a Room</Link>
+              {isRoomStagingEnabled() && (
+                <Link to="/stage-products">Stage a Room</Link>
+              )}
             </nav>
             <button
               type="button"

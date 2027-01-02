@@ -90,6 +90,17 @@ export default {
       return response
     }
 
+    const roomStagingEnabled = String(env?.ENABLE_ROOM_STAGING || '').trim().toLowerCase() === 'true'
+    if (normalizedPath === '/stage-products' && !roomStagingEnabled) {
+      return new globalThis.Response(null, {
+        status: 302,
+        headers: {
+          location: '/',
+          'cache-control': 'no-store'
+        }
+      })
+    }
+
     if (env?.ASSETS && typeof env.ASSETS.fetch === 'function') {
       return env.ASSETS.fetch(request)
     }

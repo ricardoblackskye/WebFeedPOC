@@ -5,6 +5,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { HelmetProvider } from 'react-helmet-async'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import ProductPage from './ProductPage'
+import * as featureFlags from '../utils/featureFlags'
 
 vi.mock('../utils/helpers', () => ({
   stripHtml: (html) => (html || '').replace(/<[^>]*>/g, ''),
@@ -140,6 +141,16 @@ describe('ProductPage Save item button', () => {
     fireEvent.click(saveButton)
     expect(onToggleSave).toHaveBeenCalledWith(mockProduct)
     expect(onToggleSave).toHaveBeenCalledTimes(1)
+  })
+
+  it('hides .product-page-save-btn when isRoomStagingEnabled returns false (#444)', () => {
+    const flagSpy = vi.spyOn(featureFlags, 'isRoomStagingEnabled').mockReturnValue(false)
+    try {
+      const { container } = renderProductPage()
+      expect(container.querySelector('.product-page-save-btn')).toBeNull()
+    } finally {
+      flagSpy.mockRestore()
+    }
   })
 })
 
