@@ -13,6 +13,7 @@ import WixRichContent from '../components/WixRichContent'
 import JournalCategoryTags from '../components/JournalCategoryTags'
 import Pagination from '../components/Pagination'
 import { SITE_NAME } from '../utils/structuredData'
+import { toAbsoluteUrl } from '../utils/wixSeo'
 import './JournalPage.css'
 
 const fetchJournalPostsStable = fetchJournalPosts
@@ -95,7 +96,7 @@ function JournalPage() {
           name="description"
           content={`Stories, provenance notes, and curatorial essays from ${SITE_NAME}.`}
         />
-        <link rel="canonical" href="/journal" />
+        <link rel="canonical" href={toAbsoluteUrl('/journal')} />
       </Helmet>
 
       <h2 className="journal-heading">

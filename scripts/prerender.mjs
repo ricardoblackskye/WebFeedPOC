@@ -104,7 +104,7 @@ async function prerender () {
   }
 
   // Step 6: Determine all routes
-  const routes = ['/']
+  const routes = ['/', '/about', '/journal', '/stage-products']
   const categories = [...new Set(products.map(p => p.category).filter(Boolean))].sort((a, b) => a.localeCompare(b))
   products.forEach(p => {
     if (p.slug) routes.push(`/products/${p.slug}`)

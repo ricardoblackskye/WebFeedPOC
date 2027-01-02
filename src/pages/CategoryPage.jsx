@@ -5,6 +5,7 @@ import ProductList from '../components/ProductList'
 import SortControls from '../components/SortControls'
 import Pagination from '../components/Pagination'
 import { generateItemListSchema, generateBreadcrumbSchema, SITE_NAME } from '../utils/structuredData'
+import { toAbsoluteUrl } from '../utils/wixSeo'
 
 const PRODUCTS_PER_PAGE = 12
 
@@ -75,7 +76,7 @@ function CategoryPage() {
       <Helmet>
         <title>{decodedCategory} | {SITE_NAME}</title>
         <meta name="description" content={metaDescription} />
-        <link rel="canonical" href={`/category/${encodeURIComponent(decodedCategory)}`} />
+        <link rel="canonical" href={toAbsoluteUrl(`/category/${encodeURIComponent(decodedCategory)}`)} />
         <meta property="og:title" content={`${decodedCategory} — ${SITE_NAME}`} />
         <meta property="og:description" content={metaDescription} />
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>

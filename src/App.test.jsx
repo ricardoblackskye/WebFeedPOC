@@ -569,3 +569,59 @@ describe('#420 blue header bar and home landing', () => {
     }
   })
 })
+
+describe('Google Tag Manager SPA page_view tracking (#441)', () => {
+  it('pushes a page_view event with page_path and page_location to window.dataLayer on render and navigation', async () => {
+    const productsSpy = vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: [],
+      loading: false,
+      error: null,
+    })
+    window.dataLayer = []
+
+    const view = render(
+      <HelmetProvider>
+        <MemoryRouter initialEntries={['/about?ref=nav']}>
+          <Routes>
+            <Route path="/" element={<App />}>
+              <Route index element={<HomePage />} />
+              <Route path="about" element={<div>About Content</div>} />
+              <Route path="journal" element={<div>Journal Content</div>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </HelmetProvider>
+    )
+
+    try {
+      await waitFor(() => {
+        expect(window.dataLayer).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              event: 'page_view',
+              page_path: '/about?ref=nav',
+              page_location: 'https://www.lecrinmaison.co.uk/about?ref=nav',
+            }),
+          ])
+        )
+      })
+
+      fireEvent.click(screen.getByRole('link', { name: 'The Journal' }))
+
+      await waitFor(() => {
+        expect(window.dataLayer).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              event: 'page_view',
+              page_path: '/journal',
+              page_location: 'https://www.lecrinmaison.co.uk/journal',
+            }),
+          ])
+        )
+      })
+    } finally {
+      view.unmount()
+      productsSpy.mockRestore()
+    }
+  })
+})

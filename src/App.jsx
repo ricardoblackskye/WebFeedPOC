@@ -12,6 +12,7 @@ import { useSitePromotion } from './hooks/useSitePromotion'
 import { useSavedProducts } from './hooks/useSavedProducts'
 import { filterPromotedProducts } from './utils/promotedProducts'
 import { generateOrganizationSchema, generateWebSiteSchema, SITE_NAME } from './utils/structuredData'
+import { toAbsoluteUrl } from './utils/wixSeo'
 import './App.css'
 
 const FOOTER_LINKS = [
@@ -61,6 +62,19 @@ function App({ initialProducts }) {
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [cartDrawerOpen])
 
+  // Push SPA page_view events to Google Tag Manager dataLayer on route change (#441).
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const pagePath = `${location.pathname}${location.search}`
+    window.dataLayer = window.dataLayer || []
+    window.dataLayer.push({
+      event: 'page_view',
+      page_path: pagePath,
+      page_location: toAbsoluteUrl(pagePath),
+      page_title: typeof document !== 'undefined' ? document.title : '',
+    })
+  }, [location.pathname, location.search])
+
   // Extract unique categories from products
   const categories = useMemo(() => {
     const uniqueCategories = [...new Set(products.map(p => p.category).filter(Boolean))]
@@ -97,7 +111,7 @@ function App({ initialProducts }) {
         <title>{SITE_NAME} — Curated Antiques, Tableware &amp; Rare Objects of Sanctuary</title>
         <meta name="description" content="Discover curated 18th & 19th century antiques, tableware, and objects of rare sanctuary from L'Écrin Maison." />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href="/" />
+        <link rel="canonical" href={toAbsoluteUrl('/')} />
         <meta property="og:site_name" content={SITE_NAME} />
         <meta property="og:type" content="website" />
         <meta property="og:title" content={`${SITE_NAME} — Curated Antiques, Tableware & Rare Objects of Sanctuary`} />

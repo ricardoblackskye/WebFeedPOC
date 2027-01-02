@@ -412,3 +412,12 @@ describe('Site-wide promotion banner Warm Stone styling (#438)', () => {
     expect(bannerCss).not.toMatch(/color:\s*var\(--color-linen\)/)
   })
 })
+
+describe('Google Tag Manager integration (#441)', () => {
+  it('embeds GTM-K5XX7F7J script and noscript snippet in index.html', () => {
+    const html = read('index.html')
+    expect(html).toContain('GTM-K5XX7F7J')
+    expect(html).toContain('googletagmanager.com/gtm.js')
+    expect(html).toContain('googletagmanager.com/ns.html?id=GTM-K5XX7F7J')
+  })
+})

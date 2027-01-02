@@ -4,6 +4,7 @@ import { useParams, Link } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { stripHtml } from '../utils/helpers'
 import { generateProductSchema, generateBreadcrumbSchema, SITE_NAME } from '../utils/structuredData'
+import { toAbsoluteUrl } from '../utils/wixSeo'
 import { useSavedProducts } from '../hooks/useSavedProducts'
 import StockIndicator from './StockIndicator'
 import ImageModal from './ImageModal'
@@ -48,7 +49,12 @@ function ProductPage({ products, onAddToCart, isSaved, onToggleSave, promotion }
   const displayImages = getDisplayImages(product)
 
   const plainDescription = stripHtml(product.description)
-  const metaDescription = plainDescription.substring(0, 155)
+  const pageTitle = product.seo?.title || `${product.name} | ${SITE_NAME}`
+  const metaDescription = product.seo?.description || plainDescription.substring(0, 155)
+  const ogTitle = product.seo?.ogTitle || product.seo?.title || product.name
+  const ogDescription = product.seo?.ogDescription || metaDescription
+  const ogImage = product.seo?.ogImage || product.image
+  const canonicalUrl = toAbsoluteUrl(`/products/${product.slug}`)
 
   const productSchema = generateProductSchema(product)
   const breadcrumbSchema = generateBreadcrumbSchema([
@@ -110,20 +116,22 @@ function ProductPage({ products, onAddToCart, isSaved, onToggleSave, promotion }
   return (
     <div className="product-page">
       <Helmet>
-        <title>{product.name} | {SITE_NAME}</title>
+        <title>{pageTitle}</title>
         <meta name="description" content={metaDescription} />
-        <link rel="canonical" href={`/products/${product.slug}`} />
-        <meta property="og:title" content={product.name} />
-        <meta property="og:description" content={metaDescription} />
+        {product.seo?.keywords && <meta name="keywords" content={product.seo.keywords} />}
+        {product.seo?.robots && <meta name="robots" content={product.seo.robots} />}
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:title" content={ogTitle} />
+        <meta property="og:description" content={ogDescription} />
         <meta property="og:type" content="product" />
-        <meta property="og:url" content={`/products/${product.slug}`} />
-        {product.image && <meta property="og:image" content={product.image} />}
+        <meta property="og:url" content={canonicalUrl} />
+        {ogImage && <meta property="og:image" content={ogImage} />}
         <meta property="product:price:amount" content={product.price} />
         <meta property="product:price:currency" content="GBP" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={product.name} />
-        <meta name="twitter:description" content={metaDescription} />
-        {product.image && <meta name="twitter:image" content={product.image} />}
+        <meta name="twitter:title" content={ogTitle} />
+        <meta name="twitter:description" content={ogDescription} />
+        {ogImage && <meta name="twitter:image" content={ogImage} />}
         <script type="application/ld+json">{JSON.stringify(productSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
       </Helmet>
@@ -295,6 +303,15 @@ ProductPage.propTypes = {
     era: PropTypes.string,
     dimensions: PropTypes.string,
     material: PropTypes.string,
+    seo: PropTypes.shape({
+      title: PropTypes.string,
+      description: PropTypes.string,
+      keywords: PropTypes.string,
+      robots: PropTypes.string,
+      ogTitle: PropTypes.string,
+      ogDescription: PropTypes.string,
+      ogImage: PropTypes.string,
+    }),
   })).isRequired,
   onAddToCart: PropTypes.func.isRequired,
   isSaved: PropTypes.oneOfType([PropTypes.bool, PropTypes.func]),

@@ -5,6 +5,7 @@ import { fetchAboutUs, fetchAboutLEcrinMaison } from '../services/wixContentServ
 import { extractRichContent } from './FooterContentPage'
 import { resolveWixImageUrl } from '../utils/helpers'
 import { SITE_NAME } from '../utils/structuredData'
+import { toAbsoluteUrl } from '../utils/wixSeo'
 import './AboutPage.css'
 
 // Stable references so useWixContent keeps consistent query keys across renders
@@ -47,7 +48,7 @@ function AboutPage() {
       <Helmet>
         <title>About Us | {SITE_NAME}</title>
         <meta name="description" content={`Learn more about ${SITE_NAME} — our story, our passion for curated antiques, tableware, and objects of sanctuary, and the team behind the collection.`} />
-        <link rel="canonical" href="/about" />
+        <link rel="canonical" href={toAbsoluteUrl('/about')} />
       </Helmet>
 
       <h2 className="about-heading">
