@@ -111,6 +111,7 @@ describe('wixService', () => {
           inStock: true,
         },
         hasVariants: false,
+        seo: null,
       })
     })
 
@@ -234,6 +235,48 @@ describe('wixService', () => {
       expect(products[0].category).toBe('Furniture')
       expect(products[0].categories).toEqual(['Furniture', 'Promotions'])
     })
+
+    it('extracts seo metadata from product.seoData', async () => {
+      mockFind.mockResolvedValueOnce({
+        items: [
+          {
+            _id: 'seo-1',
+            name: 'Teak Coffee Table',
+            description: 'Mid century table',
+            price: { price: 450 },
+            media: null,
+            productType: 'Furniture',
+            collectionIds: ['col1'],
+            sku: null,
+            stock: { trackInventory: false, quantity: 0, inStock: true },
+            seoData: {
+              tags: [
+                { type: 'title', children: 'Custom Teak Table SEO Title', disabled: false },
+                {
+                  type: 'meta',
+                  props: { name: 'description', content: 'Custom Teak Table description.' },
+                  disabled: false,
+                },
+                {
+                  type: 'meta',
+                  props: { property: 'og:title', content: 'Custom OG Title' },
+                  disabled: false,
+                },
+              ],
+            },
+          },
+        ],
+        hasNext: () => false,
+      })
+
+      const products = await fetchWixProducts()
+
+      expect(products[0].seo).toEqual({
+        title: 'Custom Teak Table SEO Title',
+        description: 'Custom Teak Table description.',
+        ogTitle: 'Custom OG Title',
+      })
+    })
   })
 
   describe('fetchWixProduct', () => {
@@ -276,6 +319,38 @@ describe('wixService', () => {
           quantity: 3,
           inStock: true,
         },
+        seo: null,
+      })
+    })
+
+    it('extracts seo metadata from product.seoData', async () => {
+      mockGetProduct.mockResolvedValueOnce({
+        _id: 'seo-2',
+        name: 'Antique Mirror',
+        description: 'Gilded mirror',
+        price: { price: 320 },
+        media: null,
+        productType: 'Art',
+        collectionIds: ['col2'],
+        sku: 'SKU-002',
+        stock: { trackInventory: false, quantity: 0, inStock: true },
+        seoData: {
+          tags: [
+            { type: 'title', children: 'Antique Mirror SEO', disabled: false },
+            {
+              type: 'meta',
+              props: { name: 'description', content: 'Gilded French mirror.' },
+              disabled: false,
+            },
+          ],
+        },
+      })
+
+      const product = await fetchWixProduct('seo-2')
+
+      expect(product.seo).toEqual({
+        title: 'Antique Mirror SEO',
+        description: 'Gilded French mirror.',
       })
     })
 
