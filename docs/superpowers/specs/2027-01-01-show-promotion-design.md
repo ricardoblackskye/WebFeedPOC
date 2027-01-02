@@ -20,23 +20,18 @@ Prices shown on the site stay the full catalog price. The discount is still appl
 1. **Source of truth:** A Wix CMS collection on the **Content site** (`VITE_WIX_CONTENT_CLIENT_ID`), so the Product Owner can start, change or end a promotion in Wix without a redeploy.
 2. **Product-level placement:** A note on the product details page (under the price) plus a small badge on product cards.
 
-## 3. Wix CMS Collection (created by the Product Owner in Wix)
+## 3. Wix CMS Collection (live schema verified 2027-01-02)
 
-Live probe on 2027-01-01: no promotion collection exists yet (`SitePromotion`, `SitePromotions`, `Promotion`, `Promotions` all return `WDE0025`). The Product Owner creates it:
+Live probe on 2027-01-02 confirmed `SitePromotion` exists on the **Store site** (`VITE_WIX_CLIENT_ID`) with Read = Anyone and the following fields:
 
-- **Collection ID:** `SitePromotion`
-- **Permissions:** Read = **Anyone** (required for the headless visitor client)
-- **Fields:**
-
-| Field key | Type | Purpose | Example |
+| Field key | Type | Purpose | Live value |
 |---|---|---|---|
-| `title` | Text | Internal name | `New Year Sale` |
-| `active` | Boolean | Master on/off switch | `true` |
-| `bannerText` | Text | Home page banner | `Limited time: 25% off all pieces, applied automatically at checkout.` |
-| `productNote` | Text | Product details note | `25% off applied automatically at checkout.` |
-| `badgeLabel` | Text | Product card badge | `25% off` |
-| `startDate` | Date and Time (optional) | Auto-start | — |
-| `endDate` | Date and Time (optional) | Auto-end | — |
+| `title` | Text | Promotion heading | `25% Off All Products` |
+| `isActive` | Boolean | Master on/off switch | `true` |
+| `promotionDetails` | Rich Text | Home page banner details (HTML stripped to plain text) | `Get 25% off all products! Offer applied at checkout.` |
+| `productMessage` | Text | Product details page note | `Get 25% off this item!` |
+| `startDate` | Date and Time (optional) | Auto-start | `2027-01-01T12:00:00.000Z` |
+| `endDate` | Date and Time (optional) | Auto-end | `2027-01-31T12:00:00.000Z` |
 
 If the collection is missing, empty, or has no active row, the site renders exactly as it does today (no banner, note, or badge) and logs no user-facing error.
 

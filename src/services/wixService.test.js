@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { fetchWixProducts, fetchWixProduct } from '../services/wixService'
+import { fetchWixProducts, fetchWixProduct, fetchSitePromotion } from '../services/wixService'
 
 // Mock the Wix SDK modules
 const mockFind = vi.fn()
@@ -7,6 +7,8 @@ const mockLimit = vi.fn(() => ({ find: mockFind }))
 const mockQueryProducts = vi.fn(() => ({ limit: mockLimit }))
 const mockQueryCollections = vi.fn()
 const mockGetProduct = vi.fn()
+const mockItemsFind = vi.fn()
+const mockItemsQuery = vi.fn(() => ({ find: mockItemsFind }))
 
 vi.mock('@wix/sdk', () => ({
   createClient: vi.fn(() => ({
@@ -17,6 +19,9 @@ vi.mock('@wix/sdk', () => ({
     collections: {
       queryCollections: mockQueryCollections,
     },
+    items: {
+      query: mockItemsQuery,
+    },
   })),
   OAuthStrategy: vi.fn((config) => config),
 }))
@@ -24,6 +29,10 @@ vi.mock('@wix/sdk', () => ({
 vi.mock('@wix/stores', () => ({
   products: {},
   collections: {},
+}))
+
+vi.mock('@wix/data', () => ({
+  items: {},
 }))
 
 describe('wixService', () => {
@@ -276,6 +285,39 @@ describe('wixService', () => {
       await expect(fetchWixProduct('1')).rejects.toThrow(
         'Wix API credentials not configured'
       )
+    })
+  })
+
+  describe('fetchSitePromotion', () => {
+    it('queries SitePromotion collection and returns items', async () => {
+      const promoItems = [
+        {
+          _id: 'promo-1',
+          _publishStatus: 'PUBLISHED',
+          isActive: true,
+          title: '25% Off All Products',
+        },
+      ]
+      mockItemsFind.mockResolvedValueOnce({ items: promoItems })
+
+      const result = await fetchSitePromotion()
+
+      expect(mockItemsQuery).toHaveBeenCalledWith('SitePromotion')
+      expect(result).toEqual(promoItems)
+    })
+
+    it('throws error when API credentials not configured', async () => {
+      vi.stubEnv('VITE_WIX_CLIENT_ID', '')
+
+      await expect(fetchSitePromotion()).rejects.toThrow(
+        'Wix API credentials not configured'
+      )
+    })
+
+    it('throws error on SDK failure', async () => {
+      mockItemsFind.mockRejectedValueOnce(new Error('Data SDK error'))
+
+      await expect(fetchSitePromotion()).rejects.toThrow('Data SDK error')
     })
   })
 })
