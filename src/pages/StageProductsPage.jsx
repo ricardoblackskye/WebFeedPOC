@@ -13,6 +13,7 @@ import {
 import { prepareRoomImage } from '../utils/roomImage'
 import { fetchRoomStagingQuota, stageRoomWithProducts } from '../services/roomStagingService'
 import { SITE_NAME } from '../utils/structuredData'
+import { toAbsoluteUrl } from '../utils/wixSeo'
 import './StageProductsPage.css'
 
 function getBrowserStorage () {
@@ -259,7 +260,7 @@ function StageProductsPage () {
           name="description"
           content={`Preview how curated antiques from ${SITE_NAME} look inside your own room using AI room staging.`}
         />
-        <link rel="canonical" href="/stage-products" />
+        <link rel="canonical" href={toAbsoluteUrl('/stage-products')} />
       </Helmet>
 
       <div className="stage-page-header">

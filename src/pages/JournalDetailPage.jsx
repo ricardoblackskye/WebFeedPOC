@@ -12,6 +12,7 @@ import {
 import WixRichContent from '../components/WixRichContent'
 import JournalCategoryTags from '../components/JournalCategoryTags'
 import { SITE_NAME } from '../utils/structuredData'
+import { toAbsoluteUrl } from '../utils/wixSeo'
 import './JournalPage.css'
 
 const fetchJournalPostsStable = fetchJournalPosts
@@ -42,7 +43,7 @@ function JournalDetailPage() {
           name="description"
           content={post?.excerpt || `Read journal stories from ${SITE_NAME}.`}
         />
-        {post && <link rel="canonical" href={`/journal/${encodeURIComponent(post.slug)}`} />}
+        {post && <link rel="canonical" href={toAbsoluteUrl(`/journal/${encodeURIComponent(post.slug)}`)} />}
       </Helmet>
 
       <nav className="journal-breadcrumb" aria-label="Breadcrumb">

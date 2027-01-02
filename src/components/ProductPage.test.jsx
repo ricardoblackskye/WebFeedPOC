@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { HelmetProvider } from 'react-helmet-async'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import ProductPage from './ProductPage'
@@ -14,6 +14,7 @@ vi.mock('../utils/structuredData', () => ({
   generateProductSchema: () => ({}),
   generateBreadcrumbSchema: () => ({}),
   SITE_NAME: 'WebFeedPOC',
+  SITE_URL: 'https://www.lecrinmaison.co.uk',
 }))
 
 const productImages = ['https://example.com/camera.jpg', 'https://example.com/camera-2.jpg']
@@ -170,5 +171,52 @@ describe('ProductPage Promotion Note (#438)', () => {
       promotion: { id: 'promo-2', title: 'Sale', productMessage: '' },
     })
     expect(emptyContainer.querySelector('.product-page-promo-note')).toBeNull()
+  })
+})
+
+describe('ProductPage Wix SEO metadata (#441)', () => {
+  it('renders Wix product.seo title, description, keywords, robots, and absolute canonical/og:url in Helmet', async () => {
+    const productWithSeo = {
+      ...mockProduct,
+      seo: {
+        title: 'Custom Wix SEO Camera Title',
+        description: 'Custom Wix SEO meta description for the camera.',
+        keywords: 'vintage camera, antique film camera',
+        robots: 'index, follow',
+        ogTitle: 'Custom OG Camera Title',
+        ogDescription: 'Custom OG Camera Description',
+        ogImage: 'https://www.lecrinmaison.co.uk/images/custom-og-camera.jpg',
+      },
+    }
+
+    renderProductPage(productWithSeo)
+
+    await waitFor(() => {
+      expect(document.title).toBe('Custom Wix SEO Camera Title')
+    })
+
+    const metaDesc = document.head.querySelector('meta[name="description"]')
+    expect(metaDesc?.getAttribute('content')).toBe('Custom Wix SEO meta description for the camera.')
+
+    const metaKeywords = document.head.querySelector('meta[name="keywords"]')
+    expect(metaKeywords?.getAttribute('content')).toBe('vintage camera, antique film camera')
+
+    const metaRobots = document.head.querySelector('meta[name="robots"]')
+    expect(metaRobots?.getAttribute('content')).toBe('index, follow')
+
+    const canonical = document.head.querySelector('link[rel="canonical"]')
+    expect(canonical?.getAttribute('href')).toBe('https://www.lecrinmaison.co.uk/products/vintage-camera')
+
+    const ogUrl = document.head.querySelector('meta[property="og:url"]')
+    expect(ogUrl?.getAttribute('content')).toBe('https://www.lecrinmaison.co.uk/products/vintage-camera')
+
+    const ogTitle = document.head.querySelector('meta[property="og:title"]')
+    expect(ogTitle?.getAttribute('content')).toBe('Custom OG Camera Title')
+
+    const ogDescription = document.head.querySelector('meta[property="og:description"]')
+    expect(ogDescription?.getAttribute('content')).toBe('Custom OG Camera Description')
+
+    const ogImage = document.head.querySelector('meta[property="og:image"]')
+    expect(ogImage?.getAttribute('content')).toBe('https://www.lecrinmaison.co.uk/images/custom-og-camera.jpg')
   })
 })

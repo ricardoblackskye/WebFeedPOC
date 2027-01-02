@@ -1,6 +1,7 @@
 import { createClient, OAuthStrategy } from '@wix/sdk'
 import { products, collections } from '@wix/stores'
 import { items } from '@wix/data'
+import { extractWixSeo } from '../utils/wixSeo'
 
 /**
  * Creates a Wix headless client using the official SDK
@@ -86,6 +87,7 @@ export async function fetchWixProducts() {
         },
         // Flag for future variant-selection UI — always false while filter above is active
         hasVariants: (product.productOptions?.length ?? 0) > 0,
+        seo: extractWixSeo(product.seoData),
       }
     })
   } catch (error) {
@@ -137,6 +139,7 @@ export async function fetchWixProduct(productId) {
         quantity: product.stock?.quantity || 0,
         inStock: product.stock?.inStock !== false, // Default to true if not specified
       },
+      seo: extractWixSeo(product.seoData),
     }
   } catch (error) {
     console.error('Failed to fetch Wix product:', error)
