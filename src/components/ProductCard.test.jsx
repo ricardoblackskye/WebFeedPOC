@@ -112,4 +112,31 @@ describe('ProductCard', () => {
     expect(onToggleSave).toHaveBeenCalledWith(mockProduct)
     expect(onToggleSave).toHaveBeenCalledTimes(1)
   })
+
+  it('renders a promotion badge inside .product-image when promotion.badgeLabel is provided', () => {
+    const { container } = renderCard(mockProduct, {
+      promotion: {
+        id: 'promo-1',
+        title: '10% Off',
+        badgeLabel: '10% Off',
+      },
+    })
+
+    const badge = container.querySelector('.product-image .product-card-promo-badge')
+    expect(badge).not.toBeNull()
+    expect(badge.textContent).toBe('10% Off')
+    // Catalog price stays unchanged
+    expect(screen.getByText('£99.99')).toBeDefined()
+  })
+
+  it('does not render a promotion badge when promotion is omitted or lacks badgeLabel', () => {
+    const { container, unmount } = renderCard()
+    expect(container.querySelector('.product-card-promo-badge')).toBeNull()
+    unmount()
+
+    const { container: noBadgeContainer } = renderCard(mockProduct, {
+      promotion: { id: 'promo-2', title: 'Sale', badgeLabel: '' },
+    })
+    expect(noBadgeContainer.querySelector('.product-card-promo-badge')).toBeNull()
+  })
 })

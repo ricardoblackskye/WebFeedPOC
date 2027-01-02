@@ -4,7 +4,7 @@ import { useSavedProducts } from '../hooks/useSavedProducts'
 import { stripHtml, truncateWords } from '../utils/helpers'
 import './ProductCard.css'
 
-function ProductCard({ product, onAddToCart, isSaved, onToggleSave }) {
+function ProductCard({ product, onAddToCart, isSaved, onToggleSave, promotion }) {
   const fallbackSaved = useSavedProducts()
 
   let saved
@@ -69,6 +69,9 @@ function ProductCard({ product, onAddToCart, isSaved, onToggleSave }) {
     <article className="product-card">
       <Link to={`/products/${product.slug}`} className="product-card-link">
         <div className="product-image">
+          {promotion?.badgeLabel && (
+            <span className="product-card-promo-badge">{promotion.badgeLabel}</span>
+          )}
           {product.image ? (
             <img
               src={product.image}
@@ -138,6 +141,13 @@ ProductCard.propTypes = {
   onAddToCart: PropTypes.func.isRequired,
   isSaved: PropTypes.oneOfType([PropTypes.bool, PropTypes.func]),
   onToggleSave: PropTypes.func,
+  promotion: PropTypes.shape({
+    id: PropTypes.string,
+    title: PropTypes.string,
+    bannerText: PropTypes.string,
+    productMessage: PropTypes.string,
+    badgeLabel: PropTypes.string,
+  }),
 }
 
 export default ProductCard

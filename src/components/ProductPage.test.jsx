@@ -141,3 +141,34 @@ describe('ProductPage Save item button', () => {
     expect(onToggleSave).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('ProductPage Promotion Note (#438)', () => {
+  it('renders the promotion note directly under the price block when promotion.productMessage is provided', () => {
+    const { container } = renderProductPage(mockProduct, {
+      promotion: {
+        id: 'promo-1',
+        title: '10% Off',
+        productMessage: '10% off at checkout — discount applied automatically.',
+      },
+    })
+
+    const priceBlock = container.querySelector('.product-page-price')
+    const promoNote = screen.getByRole('status')
+    expect(promoNote.classList.contains('product-page-promo-note')).toBe(true)
+    expect(promoNote.textContent).toBe('10% off at checkout — discount applied automatically.')
+    expect(priceBlock.nextElementSibling).toBe(promoNote)
+    // Catalog price stays unchanged
+    expect(screen.getByText('£199.99')).toBeDefined()
+  })
+
+  it('does not render a promotion note when promotion is omitted or has no productMessage', () => {
+    const { container, unmount } = renderProductPage()
+    expect(container.querySelector('.product-page-promo-note')).toBeNull()
+    unmount()
+
+    const { container: emptyContainer } = renderProductPage(mockProduct, {
+      promotion: { id: 'promo-2', title: 'Sale', productMessage: '' },
+    })
+    expect(emptyContainer.querySelector('.product-page-promo-note')).toBeNull()
+  })
+})

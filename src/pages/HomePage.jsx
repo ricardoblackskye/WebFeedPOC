@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async'
 import ProductList from '../components/ProductList'
 import ProductModal from '../components/ProductModal'
 import CategoryFilter from '../components/CategoryFilter'
+import PromotionBanner from '../components/PromotionBanner'
 import SortControls from '../components/SortControls'
 import Pagination from '../components/Pagination'
 import { generateItemListSchema } from '../utils/structuredData'
@@ -20,6 +21,7 @@ function HomePage() {
     addToCart,
     isSaved,
     toggleSaved,
+    promotion,
   } = useOutletContext()
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -114,6 +116,8 @@ function HomePage() {
         </Helmet>
       )}
 
+      <PromotionBanner promotion={promotion} />
+
       {!loading && categories.length > 0 && (
         <CategoryFilter
           categories={categories}
@@ -146,6 +150,7 @@ function HomePage() {
             onAddToCart={addToCart}
             isSaved={isSaved}
             onToggleSave={toggleSaved}
+            promotion={promotion}
           />
           <Pagination
             currentPage={currentPage}

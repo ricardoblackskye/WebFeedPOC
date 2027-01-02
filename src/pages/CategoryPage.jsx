@@ -10,7 +10,7 @@ const PRODUCTS_PER_PAGE = 12
 
 function CategoryPage() {
   const { categoryName } = useParams()
-  const { products, loading, addToCart, isSaved, toggleSaved } = useOutletContext()
+  const { products, loading, addToCart, isSaved, toggleSaved, promotion } = useOutletContext()
 
   const [sortBy, setSortBy] = useState('name-asc')
   const [searchTerm, setSearchTerm] = useState('')
@@ -113,6 +113,7 @@ function CategoryPage() {
             onAddToCart={addToCart}
             isSaved={isSaved}
             onToggleSave={toggleSaved}
+            promotion={promotion}
           />
           <Pagination
             currentPage={currentPage}

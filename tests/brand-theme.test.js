@@ -400,3 +400,15 @@ describe('Stage a Room page Warm Stone styling & routing (#436)', () => {
     expect(stageCss).toMatch(/@media\s*\(width\s*<=\s*768px\)/)
   })
 })
+
+describe('Site-wide promotion banner Warm Stone styling (#438)', () => {
+  it('styles .promotion-banner as a Warm Stone surface with dark tile ink and no linen text', () => {
+    const bannerCss = read('src/components/PromotionBanner.css')
+    const bannerBlock = bannerCss.match(/\.promotion-banner\s*\{[^}]*\}/)?.[0] ?? ''
+
+    expect(bannerBlock).toMatch(/background:\s*var\(--color-surface\)/)
+    expect(bannerBlock).toMatch(/color:\s*var\(--color-tile-text\)/)
+    expect(bannerBlock).not.toMatch(/var\(--color-linen\)/)
+    expect(bannerCss).not.toMatch(/color:\s*var\(--color-linen\)/)
+  })
+})

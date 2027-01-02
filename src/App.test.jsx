@@ -6,6 +6,7 @@ import App from './App'
 import HomePage from './pages/HomePage'
 import * as wixHook from './hooks/useWixProducts'
 import * as wixHeaderHook from './hooks/useWixHeaderContent'
+import * as sitePromotionHook from './hooks/useSitePromotion'
 import { DEFAULT_HEADER_JEWEL_BOX } from './data/headerJewelBox'
 
 // Mock Stripe
@@ -23,6 +24,13 @@ vi.mock('./hooks/useWixHeaderContent', async () => {
     })),
   }
 })
+
+vi.mock('./hooks/useSitePromotion', () => ({
+  useSitePromotion: vi.fn(() => ({
+    promotion: null,
+    loading: false,
+  })),
+}))
 
 function renderApp(initialEntries = ['/']) {
   return render(
@@ -516,6 +524,47 @@ describe('#420 blue header bar and home landing', () => {
         headerContent: DEFAULT_HEADER_JEWEL_BOX,
         headerLoading: false,
         headerError: null,
+      }))
+    }
+  })
+
+  it('renders PromotionBanner above the product grid when useSitePromotion returns an active promotion (#438)', () => {
+    const productsSpy = vi.spyOn(wixHook, 'useWixProducts').mockReturnValue({
+      products: promotedFixture,
+      loading: false,
+      error: null,
+    })
+    vi.mocked(sitePromotionHook.useSitePromotion).mockReturnValue({
+      promotion: {
+        id: 'promo-1',
+        title: '10% Off Autumn Event',
+        bannerText: 'Enjoy 10% off at checkout on all antiques.',
+        productMessage: '10% off applied automatically at checkout.',
+        badgeLabel: '10% Off',
+      },
+      loading: false,
+    })
+
+    let view
+    try {
+      view = renderApp()
+
+      const banner = screen.getByRole('status')
+      expect(banner.classList.contains('promotion-banner')).toBe(true)
+      expect(banner.textContent).toContain('10% Off Autumn Event')
+      expect(banner.textContent).toContain('Enjoy 10% off at checkout on all antiques.')
+
+      const productList = document.querySelector('.product-list')
+      expect(productList).not.toBeNull()
+      expect(
+        banner.compareDocumentPosition(productList) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+    } finally {
+      view?.unmount()
+      productsSpy.mockRestore()
+      vi.mocked(sitePromotionHook.useSitePromotion).mockImplementation(() => ({
+        promotion: null,
+        loading: false,
       }))
     }
   })

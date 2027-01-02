@@ -22,7 +22,7 @@ function getAvailabilitySchema(stock) {
   return 'https://schema.org/InStock'
 }
 
-function ProductPage({ products, onAddToCart, isSaved, onToggleSave }) {
+function ProductPage({ products, onAddToCart, isSaved, onToggleSave, promotion }) {
   const { slug } = useParams()
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
   const [addedToCart, setAddedToCart] = useState(false)
@@ -188,6 +188,12 @@ function ProductPage({ products, onAddToCart, isSaved, onToggleSave }) {
             <meta itemProp="availability" content={availabilitySchema} />
           </div>
 
+          {promotion?.productMessage && (
+            <p className="product-page-promo-note" role="status">
+              {promotion.productMessage}
+            </p>
+          )}
+
           {product.sku && (
             <div className="product-page-sku">
               SKU: <span itemProp="sku">{product.sku}</span>
@@ -293,6 +299,13 @@ ProductPage.propTypes = {
   onAddToCart: PropTypes.func.isRequired,
   isSaved: PropTypes.oneOfType([PropTypes.bool, PropTypes.func]),
   onToggleSave: PropTypes.func,
+  promotion: PropTypes.shape({
+    id: PropTypes.string,
+    title: PropTypes.string,
+    bannerText: PropTypes.string,
+    productMessage: PropTypes.string,
+    badgeLabel: PropTypes.string,
+  }),
 }
 
 export default ProductPage
