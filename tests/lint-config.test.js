@@ -139,12 +139,12 @@ describe('#442 CI pipeline optimisations', () => {
     const steps = e2e.steps || []
     const e2eStep = steps.find((s) => s.run && s.run.includes('test:e2e'))
     expect(e2eStep, 'e2e run step present').toBeDefined()
-    expect(e2eStep.run).toContain('--shard="${SHARD}/4"')
-    expect(e2eStep.env.SHARD).toBe('${{ matrix.shard }}')
+    expect(e2eStep.run).toContain('--shard="' + '$' + '{SHARD}/4"')
+    expect(e2eStep.env.SHARD).toBe('$' + '{{ matrix.shard }}')
 
     const uploadStep = steps.find((s) => s.uses && s.uses.startsWith('actions/upload-artifact'))
     expect(uploadStep, 'upload-artifact step present').toBeDefined()
-    expect(uploadStep.with.name).toBe('playwright-report-shard-${{ matrix.shard }}')
+    expect(uploadStep.with.name).toBe('playwright-report-shard-' + '$' + '{{ matrix.shard }}')
   })
 
   it('mega-linter.yml restricts push trigger to main while keeping pull_request on main', () => {
