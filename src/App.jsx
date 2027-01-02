@@ -8,6 +8,7 @@ import SectionLink from './components/SectionLink'
 import { useWixProducts } from './hooks/useWixProducts'
 import { useWixCart } from './hooks/useWixCart'
 import { useWixHeaderContent } from './hooks/useWixHeaderContent'
+import { useSitePromotion } from './hooks/useSitePromotion'
 import { useSavedProducts } from './hooks/useSavedProducts'
 import { filterPromotedProducts } from './utils/promotedProducts'
 import { generateOrganizationSchema, generateWebSiteSchema, SITE_NAME } from './utils/structuredData'
@@ -43,6 +44,7 @@ function App({ initialProducts }) {
   const location = useLocation()
   const isHome = location.pathname === '/'
   const { headerContent, headerLoading } = useWixHeaderContent({ enabled: isHome })
+  const { promotion } = useSitePromotion()
 
   const [navOpen, setNavOpen] = useState(false)
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false)
@@ -197,6 +199,7 @@ function App({ initialProducts }) {
                 toggleSaved,
                 removeSaved,
                 clearSaved,
+                promotion,
               }}
             />
           </section>

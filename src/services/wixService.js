@@ -1,5 +1,6 @@
 import { createClient, OAuthStrategy } from '@wix/sdk'
 import { products, collections } from '@wix/stores'
+import { items } from '@wix/data'
 
 /**
  * Creates a Wix headless client using the official SDK
@@ -13,7 +14,7 @@ function createWixClient() {
   }
 
   return createClient({
-    modules: { products, collections },
+    modules: { products, collections, items },
     auth: OAuthStrategy({ clientId }),
   })
 }
@@ -139,6 +140,21 @@ export async function fetchWixProduct(productId) {
     }
   } catch (error) {
     console.error('Failed to fetch Wix product:', error)
+    throw error
+  }
+}
+
+/**
+ * Fetches promotion rows from the Store site's SitePromotion CMS collection (#438).
+ */
+export async function fetchSitePromotion() {
+  const wixClient = createWixClient()
+
+  try {
+    const result = await wixClient.items.query('SitePromotion').find()
+    return result.items
+  } catch (error) {
+    console.error('Failed to fetch SitePromotion collection:', error)
     throw error
   }
 }
